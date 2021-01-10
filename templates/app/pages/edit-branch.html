@@ -63,7 +63,7 @@
 
                                     <div class="uk-grid" data-uk-grid-margin>
                                         <div class="uk-width-medium-1-2">
-                                            <label for="user_name">Business name</label>
+                                            <label for="user_name">Name</label>
                                             <input class="md-input" id="user_name" required type="text" name="name" ng-model="name">
                                         </div>
                                         <div class="uk-width-medium-1-2 ">
@@ -85,10 +85,7 @@
                                             <input ng-if="!branch.active" type="checkbox" data-switchery id="user_edit_active" name="active" value="1">
                                             <label for="user_edit_active" class="inline-label">Active</label>
                                         </div>
-                                        <div class="uk-width-medium-1-2" ng-if="logged_user_type == 'system_designer' || logged_user_type == 'admin'">
-                                            <label for="commission">Commission (%)</label>
-                                            <input class="md-input" type="text" id="commission" name="commission" value="((branch.commission))"/>
-                                        </div>
+
                                         <div class="uk-width-medium-1-2">
                                             <input type="hidden" name="web_address" value="((branch.web_address))">
                                             <input type="hidden" name="country" value="((branch.country))">

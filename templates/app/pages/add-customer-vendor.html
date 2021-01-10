@@ -45,31 +45,27 @@
                                     </h3>
                                     <div class="uk-grid" data-uk-grid-margin>
                                         <div class="uk-width-medium-1-2">
-                                            <label for="company">Company name</label>
-                                            <input class="md-input" type="text" name="company_name" id="company" required >
+                                            <label for="company">Name</label>
+                                            <input class="md-input" type="text" name="name" id="company" required ng-model="name" >
                                         </div>
+                                        <div class="uk-width-medium-1-2">
+                                            <label for="birth_date">Birth date</label>
+                                            <input class="md-input" type="text" data-uk-datepicker="{format:'YYYY-MM-DD'}" name="birth_date" id="birth_date" required>
+                                        </div>
+                                        <div class="uk-width-medium-1-2" data-uk-tooltip="" title="Gender">
+                                            <select name="gender" class="gender-selectize" required>
+                                                <option value="">Gender</option>
+                                            </select>
+                                        </div>
+                                        
+
                                         <div class="uk-width-medium-1-2">
                                             <label>Address</label>
                                             <input class="md-input" name="address_line_1" >
                                         </div>
-                                        <div class="uk-width-medium-1-2" ng-if="user_type == 'customer'">
-                                            <label>Address in english</label>
-                                            <input class="md-input" name="english_address" value="">
-                                        </div>
                                         <div class="uk-width-medium-1-2">
                                             <label for="user_name">Contact person</label>
-                                            <input class="md-input" id="user_name" type="text" name="name" ng-model="name" required >
-                                        </div>
-                                        <div class="uk-width-medium-1-2" ng-if="user_type == 'customer'">
-                                            <div class="uk-input-group tag-chooser" data-uk-tooltip="" title="Location">
-                                                <select name="area" >
-                                                    <option value="">Location</option>
-                                                </select>
-                                                <span class="uk-input-group-addon">
-                                                    <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete">delete_forever</i>
-                                                    <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save">save</i>
-                                                </span>
-                                            </div>
+                                            <input class="md-input" id="user_name" type="text" name="contact_person"  required >
                                         </div>
                                         <div class="uk-width-medium-1-2">
                                             <label for="mobile">Mobile</label>
@@ -81,9 +77,11 @@
                                         </div>
 
 
-                                        <input type="hidden" name="contact_person" >
                                         <input type="hidden" name="business_category" >
                                         <input type="hidden" name="email" >
+                                        <input type="hidden" name="location" >
+                                        <input type="hidden" name="english_address" >
+                                        <input type="hidden" name="company_name" >
                                         <input type="hidden" name="address_line_2" >
 
                                     </div>

@@ -2427,3 +2427,7 @@ span.fancytree-title .uk-dropdown p {
 	position: relative;
 	z-index: 10;
 }
+.prescription-blocks .md-input.autosized {
+	min-height: 50px ;
+	height: 50px;
+}

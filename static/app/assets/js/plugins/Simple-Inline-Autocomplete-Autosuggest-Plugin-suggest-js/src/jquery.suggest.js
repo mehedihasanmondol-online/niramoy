@@ -32,6 +32,10 @@
           onAccept:function () {
 
           },
+          onInitialize:function () {
+
+          },
+
 
           addOptions:function (options_array=[]) {
             source = Models.unique_array(source.concat(options_array));
@@ -224,6 +228,7 @@
         // insert the suggestion helpers within the wrapper
         $suggest.insertAfter($this);
         $more.insertAfter($suggest);
+        settings.onInitialize($this);
 
     });
 

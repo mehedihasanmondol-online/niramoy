@@ -429,6 +429,7 @@
             autosize($textarea);
             $textarea.addClass('autosized');
         },
+
         select_elements: function(parent) {
 
             var $selectize = parent ? $(parent).find("[data-md-selectize-delayed]") : $("[data-md-selectize],.data-md-selectize");

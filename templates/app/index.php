@@ -46,7 +46,7 @@
     $browser_name = $common->getBrowser()['name'];
     $compress = 1;
     $local_servers = array(
-        "vendor-base-ecommerce.com",
+        "niramoy-rx.com",
         "localhost",
     );
 //    if (strlen($common->index_number_in_list($local_servers,$server_name)) and $browser_name == "Mozilla Firefox"){
@@ -222,9 +222,7 @@
 
             </div>
         </div>
-        <div>
-            <ng-include src="'templates/app/body-parts/cart.html'" ng-if="logged_user_type !== 'system_designer' && logged_user_type !== 'admin' && logged_user_type !== 'seller'"></ng-include>
-        </div>
+
         <div id="page_content" class="left-margin-remove-small" ng-if="!page_access && logged">
             <ng-include ng-if="denied_page_switch" src="'templates/app/pages/505.html'"></ng-include>
         </div>

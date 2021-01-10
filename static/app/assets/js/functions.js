@@ -6834,6 +6834,7 @@ Models.tag_chooser = function ($http,$scope,call_back,options,$rootScope=null) {
     Object.assign(default_options,options);
     let multiple = default_options.multiple;
     $(default_options.class_name).not(".active").each(function () {
+        let list = [];
         let tag_chooser = $(this);
         tag_chooser.addClass("active");
         let action = {};
@@ -6884,6 +6885,7 @@ Models.tag_chooser = function ($http,$scope,call_back,options,$rootScope=null) {
                                 label:item.tag
                             };
                             instance.addOption(obj);
+                            list.push(obj);
                         }
 
                         //// set default
@@ -6959,7 +6961,7 @@ Models.tag_chooser = function ($http,$scope,call_back,options,$rootScope=null) {
             };
         }
         Object.assign(selectize_options,default_options.selectize_options);
-        let list = [];
+
         let element = tag_chooser.find("select");
 
 
@@ -10297,6 +10299,143 @@ Models.get_document_save_transports = function ($rootScope,call_back) {
     }
 };
 
+Models.tag_finder = function ($http,$rootScope,options = {}) {
+    let default_options = {
+        key_name:null,
+        type:"",
+        parent_ids:[],
+        element:".tag-finder"
+    };
+    Object.assign(default_options,options);
+    if ($rootScope[default_options.key_name] === undefined){
+        $rootScope[default_options.key_name] = {
+            items:[],
+            skip:0
+        };
+    }
+
+    function search(that,keyword,call_back=function () {}){
+        let other = {};
+        Models.request_sender($http,"get","estimate_tags",function (response) {
+            if (response.find_data !== undefined){
+                $rootScope[default_options.key_name].skip += response.limit;
+                $rootScope[default_options.key_name].items.concat(response.find_data);
+                let suggetions =  [];
+                for (let item of response.find_data){
+                    suggetions.push(item.tag);
+                }
+                that.addOptions(suggetions);
+                call_back();
+
+            }
+        },["'"+keyword+"'","'"+default_options.type+"'",0,"'"+default_options.parent_ids+"'"],other);
+    }
+
+    $(default_options.element).not("[suggest-active]").suggest([],{
+        onInitialize:function(elem){
+            altair_forms.textarea_autosize();
+            $(elem).attr("suggest-active",true);
+        },
+        onKeyDown:function (element,before_source,e) {
+            let that = this;
+            if (e.which !== 8){
+                let value = $(element).val();
+                let search_result = Models.search_in_array(before_source,value);
+                if (!search_result.length && e.which === 13){
+                    search(that,value,function () {
+
+                    });
+                }
+
+            }
+            else{
+                autosize.update(element);
+            }
+            /// hide delete button
+            let parent = $(element).closest(".suggest-input");
+            let delete_button = parent.find(".delete");
+            delete_button.addClass("uk-hidden");
+
+
+        },
+        onAccept:function (element,source) {
+            let that = this;
+            autosize.update($(element));
+            element = $(element);
+            let value = element.val();
+            let parent = element.closest(".suggest-input");
+            let before_delete_button = parent.find(".delete");
+            if (!before_delete_button.length){
+                parent.append("<i class='material-icons delete' data-uk-tooltip='' title='Remove from template'>delete_forever</i>");
+            }
+            let delete_button = parent.find(".delete");
+            delete_button.removeClass("uk-hidden");
+            delete_button.click(function (e) {
+                Models.confirm(function () {
+                    let other = {
+                        data:{
+                            document_type:$scope.doc_type,
+                            document_type_option:$scope.document_sub_type,
+                            type:type,
+                            value:value
+                        }
+                    };
+                    Models.request_sender($http,"other","document_helper_delete",function (data) {
+                        if (data.status){
+                            // Models.notify("Deleted");
+                        }else{
+                            Models.notify("Delete failed");
+                        }
+                    },[],other);
+                    that.deleteOption(value);
+                    element.val("");
+                    delete_button.addClass("uk-hidden");
+                    autosize.update(element);
+                })
+            });
+
+        }
+    });
+
+    // Models.tags_maker(default_options.element,{
+    //     onInitialize:function () {
+    //         let that = this;
+    //         let items  = $rootScope[default_options.key_name];
+    //         if (!items.length){
+    //             search(that,"");
+    //         }
+    //         else{
+    //             for (let item of items){
+    //                 item.label = item.tag;
+    //                 item.value = item.id;
+    //                 that.addOption(item);
+    //             }
+    //         }
+    //
+    //         $(that.$wrapper).on("keyup","input",function (e) {
+    //             let keyCode = e.keyCode || e.which;
+    //             if ($(this).val() !== ''){
+    //                 if (e.altKey && e.ctrlKey && keyCode === 78) {
+    //                     e.preventDefault();
+    //                     search(that,$(this).val());
+    //                     // Ctrl+Alt+n pressed
+    //                     return false;
+    //                 }
+    //             }
+    //
+    //         });
+    //     },
+    //     onType:function (value) {
+    //         let that = this;
+    //         if (!that.currentResults.total){
+    //             search(that,value);
+    //         }
+    //
+    //     },
+    // });
+};
+
+
 Models.get_document_save_customers = function ($rootScope,call_back) {
     if ($rootScope.document_save_customers !== undefined){
         call_back($rootScope.document_save_customers);
@@ -11970,6 +12109,12 @@ Models.list_of_add_buttons = function () {
             name:"Add item",
             label:"items"
         },
+        {
+            link:"add-drug",
+            name:"Add drug",
+            label:"drugs"
+        },
+
         {
             link:"add-slider",
             name:"Add slider",

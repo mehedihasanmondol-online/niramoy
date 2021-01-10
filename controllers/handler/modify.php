@@ -730,7 +730,8 @@
                     $sql = "member_id=:member_id,name=:name,company_name=:company_name,email=:email,mobile=:mobile,alternate_name = :alternate_name,
                     address_line_1=:address_line_1,address_line_2=:address_line_2,active=:active,time=:time,image=:image,
                     area=:area,nid=:nid,trade_license=:trade_license,ware_house_type=:ware_house_type,english_address=:english_address,
-                     second_contact=:second_contact,contact_person=:contact_person,bangla_company_name=:bangla_company_name,sales_person=:sales_person
+                     second_contact=:second_contact,contact_person=:contact_person,bangla_company_name=:bangla_company_name,sales_person=:sales_person,
+                     birth_date = :birth_date,gender=:gender  
                      $business_category where user_id = :user_id";
                     $data[':image'] = $profile_file_name;
                     $data[':nid'] = $nid_file_name;
@@ -1081,6 +1082,144 @@
                             }
                         }catch (Exception $exception){
                             $return_object['errors'][] = "Item data update fail for ".$exception->getMessage();
+                        }
+
+
+                    }
+                }
+
+            }
+            return $return_object;
+        }
+        function edit_drug(){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $common = $this->common;
+            $drug_id = $before_image = $before_image_delete_path = "";
+            if (!isset($_REQUEST['drug_id'])){
+                $return_object['errors'][] = "drug id not defined";
+            }
+            else{
+                $drug_id = $_REQUEST['drug_id'];
+            }
+            if (!isset($_REQUEST['before_image'])){
+                $return_object['errors'][] = "Before image not defined";
+            }
+            else{
+                $before_image = $_REQUEST['before_image'];
+            }
+
+
+            require_once project_root."controllers/handler/security.php";
+            if ($common->error_in_object($return_object)){
+                return $return_object;
+            }
+
+            $validation = $this->validator->drug_info_validator();
+            if (!$validation['status']){
+                $messages = $validation['messages'];
+                $errors = $validation['errors'];
+                $return_object['errors'] = $errors;
+                $return_object['messages'] = $messages;
+
+            }
+            else {
+                $data = $validation['data'];
+                if (!$data){
+                    $return_object['errors'][] = "drug data not set";
+                }
+                if(!$common->error_in_object($return_object)){
+
+                    //drug image upload
+                    $drug_image = "";
+                    if (isset($_FILES['image']['name']) and !empty($_FILES['image']['name'])){
+                        $upload_image = $common->image_uploader("image","drug",'drug');
+                        if ($upload_image['status']){
+                            $upload_data = $upload_image['upload_data'];
+                            $drug_image = $upload_data['file_path'];
+                            $before_image_delete_path = project_root.$before_image;
+                        }
+                    }
+                    else{
+                        $drug_image = $before_image;
+                    }
+
+                    if (!$common->error_in_object($return_object)){
+
+                        $data[':image'] = $drug_image;
+                        $data[':drug_id'] = $drug_id;
+                        $sql ="name=:name,drug_type=:drug_type,genetic_name=:genetic_name,company_name=:company_name,global=:global,image=:image,active=:active       
+                         where drug_id=:drug_id";
+
+                        try {
+                            $send = $common->modifier("drugs", $sql, $data);
+                            if ($send) {
+                                // delete before files
+                                if ($before_image_delete_path){
+                                    $delete = $common->file_deleter($before_image_delete_path);
+                                    if (!$delete){
+                                        $return_object['errors'][] = "Before image not deleted";
+                                    }
+                                }
+                                $sql = "left join tags on tags.id = drug_strengths.strength 
+                                where drug_strengths.drug_id = :drug_id and drug_strengths.active != :delete";
+                                $before_strengths = $this->common->retriever("drug_strengths","drug_strengths.*,tags.tag as strength_name",$sql,array(
+                                    ":drug_id" => $drug_id,
+                                    ":delete" => 2
+                                ),true);
+                                // deactivate before strengths
+                                $deactivate = $common->modifier("drug_strengths","active = :delete where drug_id = :drug_id",array(
+                                    ":drug_id" => $drug_id,
+                                    ":delete" => 2
+                                ));
+                                $update_entries = array();
+                                $strength_entries = array();
+                                foreach ($_REQUEST['strengths'] as $strength){
+                                    $filter = $common->filter_in_array($before_strengths,array(
+                                        "strength" => $strength
+                                    ),false);
+                                    if ($filter){
+                                        $update_entries[] = array(
+                                            ":drug_id" => $drug_id,
+                                            ":strength" => $strength,
+                                            ":active" => 1,
+                                        );
+                                    }
+                                    else{
+                                        $strength_entries[] = array(
+                                            ":drug_id" => $drug_id,
+                                            ":strength" => $strength,
+                                            ":time" => $common->custom_time(),
+                                            ":active" => 1,
+                                        );
+                                    }
+
+                                }
+                                if ($strength_entries){
+                                    $columns = "drug_id,strength,time,active";
+                                    $values = ":drug_id,:strength,:time,:active";
+                                    $save_strength = $common->creator("drug_strengths",$columns,$values,$strength_entries,true);
+                                }
+                                if ($update_entries){
+                                    $sql = "active = :active where drug_id=:drug_id and strength=:strength";
+                                    $activate_strength = $common->modifier("drug_strengths",$sql,$update_entries,true);
+                                }
+
+
+
+                                $return_object['messages'][] = "Data successfully updated.";
+                                $return_object['status'] = 1;
+                                $return_object['drug_id'] = $drug_id;
+
+                            }
+                            else{
+                                $return_object['errors'][] = "drug update fail ";
+                            }
+                        }catch (Exception $exception){
+                            $return_object['errors'][] = "drug data update fail for ".$exception->getMessage();
                         }
 
 

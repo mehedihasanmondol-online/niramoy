@@ -95,6 +95,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         delivery_change:0,
                         undelivered_cancel:0,
                         customer_order:0,
+                        prescription:0,
                     };
                     $scope.document_add_permission = 0;
                     if (logged_user_type === "system_designer"){
@@ -106,7 +107,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                             $scope.default_document_sub_type = "payment";
                         }
                         else if ($scope.doc_type === "service"){
-                            $scope.default_document_sub_type = "one_time_service";
+                            $scope.default_document_sub_type = "prescription";
                         }
                         else if ($scope.doc_type === "sms"){
                             $scope.default_document_sub_type = "sms_recharge";
@@ -206,7 +207,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         }
 
                     };
-                    // $scope.document_add_permission_checker($scope.default_document_sub_type);
+                    $scope.document_add_permission_checker($scope.default_document_sub_type);
                     if ($scope.default_document_sub_type === "cash_bill"){
                         $scope.document_add_permission = 1;
                     }
@@ -286,6 +287,8 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                                 this.removeOption("collection");
                                                 this.removeOption("tax_payment");
                                                 this.removeOption("receipt_memo");
+                                                this.removeOption("one_time_service");
+                                                this.removeOption("recurring_service");
                                             }
                                             else{
                                                 Models.notify("Document type options undefined");

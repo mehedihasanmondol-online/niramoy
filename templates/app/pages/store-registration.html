@@ -65,7 +65,7 @@
                                             </h3>
                                             <div class="uk-grid" data-uk-grid-margin>
                                                 <div class="uk-width-medium-1-1">
-                                                    <label for="user_name">Business name</label>
+                                                    <label for="user_name">Name</label>
                                                     <input class="md-input" id="user_name" required type="text" name="name" ng-model="name">
                                                 </div>
                                                 <div class="uk-width-medium-1-1 ">
@@ -76,13 +76,19 @@
                                                     <label for="email">Email</label>
                                                     <input class="md-input" type="text" id="email" name="email"/>
                                                 </div>
+                                                <div class="uk-width-medium-1-1 parsley-row">
+                                                    <div class="uk-input-group speciality-chooser" data-uk-tooltip="" title="Speciality">
+                                                        <select name="speciality[]" multiple>
+                                                            <option value="">Select speciality</option>
+                                                        </select>
+                                                        <span class="uk-input-group-addon">
+                                                            <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
+                                                            <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
+                                                        </span>
+                                                    </div>
+                                                </div>
 
-                                                <!--<div class="uk-width-medium-1-1 ">-->
-                                                <!--<input type="checkbox" checked data-switchery id="user_edit_active" name="active" value="1">-->
-                                                <!--<label for="user_edit_active" class="inline-label">Active</label>-->
-                                                <!--</div>-->
                                                 <div class="uk-width-medium-1-1">
-                                                    <input type="hidden" name="contact_number">
                                                     <input type="hidden" name="web_address">
                                                     <input type="hidden" name="country">
                                                     <input type="hidden"  name="post_code"/>
@@ -92,6 +98,25 @@
                                             </div>
                                         </div>
                                         <div class="uk-width-medium-1-2">
+                                            <h3 class="full_width_in_card heading_c">
+                                                Chamber info
+                                            </h3>
+                                            <div class="uk-grid" data-uk-grid-margin>
+                                                <div class="uk-width-medium-1-1">
+                                                    <label for="chamber_name">Chamber name</label>
+                                                    <input class="md-input" id="chamber_name" required type="text" name="chamber_name">
+                                                </div>
+                                                <div class="uk-width-medium-1-1">
+                                                    <label for="chamber_address">Chamber Address</label>
+                                                    <input class="md-input" id="chamber_address" required type="text" name="chamber_address">
+                                                </div>
+
+                                                <div class="uk-width-medium-1-1">
+                                                    <label for="contact_number">Contact number</label>
+                                                    <input class="md-input" id="contact_number" required type="tel" name="contact_number">
+                                                </div>
+
+                                            </div>
                                             <h3 class="full_width_in_card heading_c">
                                                 Login info
                                             </h3>
@@ -107,6 +132,7 @@
                                                     <span class="password-show-button"><i class="material-icons md-icon">remove_red_eye</i> </span>
                                                 </div>
                                             </div>
+
 
                                         </div>
 

@@ -118,6 +118,21 @@
             </div>
         </div>
     </script>
+    <script class="drug-action" type="dataTableData">
+        <div class="uk-button-dropdown" data-uk-dropdown="{mode:'click',pos:'left-top'}">
+            <i class="material-icons md-icon">more_vert</i>
+            <div class="uk-dropdown uk-dropdown-small">
+                <ul class="uk-nav uk-nav-dropdown">
+                    <li><a  class="allow-offline" href="drug/{{drug_id}}"><i class="material-icons">find_in_page</i> View</a></li>
+                    <li><a  class="allow-offline" href="edit-drug/{{drug_id}}"><i class="material-icons">create</i> Edit</a></li>
+                    {{#ifCond logged_user_type '==' 'system_designer'}}
+                    <li><a href="#" class='delete'><i class="material-icons">delete_forever</i> Delete</a></li>
+                    {{/ifCond}}
+                </ul>
+            </div>
+        </div>
+    </script>
+    
     <script class="sub-domain-action" type="dataTableData">
         <div class="uk-button-dropdown" data-uk-dropdown="{mode:'click',pos:'left-top'}">
             <i class="material-icons md-icon">more_vert</i>

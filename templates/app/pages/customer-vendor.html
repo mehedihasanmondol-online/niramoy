@@ -37,30 +37,34 @@
                                         </h3>
                                         <div class="uk-grid" data-uk-grid-margin>
                                             <div class="uk-width-medium-1-2">
-                                                <label><b>Company name</b></label>
+                                                <label><b>Name</b></label>
                                                 <br>
-                                                ((user.company_name))
+                                                ((user.name))
                                             </div>
+
+                                            <div class="uk-width-medium-1-2">
+                                                <label><b>Birth date</b></label>
+                                                <br>
+                                                ((user.birth_date))
+                                            </div>
+                                            <div class="uk-width-medium-1-2">
+                                                <label><b>Gender</b></label>
+                                                <br>
+                                                ((user.gender))
+                                            </div>
+
+
 
                                             <div class="uk-width-medium-1-2">
                                                 <label ><b>Address</b></label>
                                                 <br>
                                                 ((user.address_line_1))
                                             </div>
-                                            <div class="uk-width-medium-1-2" ng-if="user_type == 'customer'">
-                                                <label><b>Address in english</b></label>
-                                                <br>
-                                                ((user.english_address))
-                                            </div>
-                                            <div class="uk-width-medium-1-2" ng-if="user_type == 'customer'">
-                                                <label ><b>Location</b></label>
-                                                <br>
-                                                ((user.area_name))
-                                            </div>
+
                                             <div class="uk-width-medium-1-2">
                                                 <label><b>Contact person</b></label>
                                                 <br>
-                                                ((user.name))
+                                                ((user.contact_person))
                                             </div>
 
                                             <div class="uk-width-medium-1-2">
@@ -72,11 +76,6 @@
                                                 <label><b>2nd contact</b></label>
                                                 <br>
                                                 ((user.second_contact))
-                                            </div>
-                                            <div class="uk-width-medium-1-2" ng-if="user_type == 'customer'">
-                                                <label><b>Sales person</b></label>
-                                                <br>
-                                                ((user.sales_person_name))
                                             </div>
 
 

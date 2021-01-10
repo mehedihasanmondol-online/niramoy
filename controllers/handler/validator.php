@@ -70,6 +70,10 @@
             if ($controller_type !== "system_designer" and $controller_type !== "admin" and $controller_type !== "seller" and $controller_type !== "customer_controller"){
                 $rules['department'] = "required";
             }
+            if ($controller_type == "seller"){
+                $rules['speciality'] = "required";
+            }
+
             $same_user = false;
             $maximum_device_allow = 0;
             if (isset($_REQUEST['maximum_device_allow'])){
@@ -488,9 +492,9 @@
             $rules = [
                 'name'                  => 'required',
                 'member_id'             => 'required',
-                'company_name'          => 'required',
+                'birth_date'          => 'required',
+                'gender'          => 'required',
                 'address_line_1'        => 'required',
-//                'email'                 => 'required|email',
                 'mobile'                => 'required|integer',
             ];
 
@@ -511,13 +515,7 @@
                 unset($rules['address_line_1']);
                 unset($rules['address_line_2']);
             }
-            if($user_type == "customer"){
-//                $rules['bangla_company_name'] = "required";
-//                $rules['sales_person'] = "required";
-            }
-            else{
-//                $rules['ware_house_type'] = "required";
-            }
+
 
             if (!$edit){
                 if ($user_type == ""){
@@ -588,7 +586,7 @@
 
                 $data = array(
                     ":name" => $_REQUEST['name'],
-                    ":company_name" => $_REQUEST['company_name'],
+                    ":company_name" => $_REQUEST['name'],
                     ":member_id" => $_REQUEST['member_id'],
                     ":mobile" => $_REQUEST['mobile'],
                     ":email" => $_REQUEST['email'],
@@ -606,6 +604,8 @@
                     ":sales_person" => $_REQUEST['sales_person'],
                     ":english_address" => $_REQUEST['english_address'],
                     ":alternate_name" => $_REQUEST['alternate_name'],
+                    ":birth_date" => $_REQUEST['birth_date'],
+                    ":gender" => $_REQUEST['gender'],
                 );
 
                 if ($edit){
@@ -1025,6 +1025,92 @@
 
                 $return_object['data'] = $data;
                 
+
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+
+        function drug_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $rules = [
+                'name' => 'required',
+                'strengths' => 'array|required',
+                'type' => 'required',
+                'genetic_name' => 'required',
+                'company' => 'required',
+
+            ];
+            $edit = 0;
+            if (isset($_REQUEST['edit'])){
+                $edit = 1;
+            }
+
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            else {
+                $active = 1;
+                if (isset($_REQUEST['active'])){
+                    $active = $_REQUEST['active'];
+                }
+                $global = 1;
+                if (isset($_REQUEST['global'])){
+                    $global = $_REQUEST['global'];
+                }
+                
+                $data = array(
+                    ":name" => $_REQUEST['name'],
+                    ":drug_type" => $_REQUEST['type'],
+                    ":genetic_name" => $_REQUEST['genetic_name'],
+                    ":company_name" => $_REQUEST['company'],
+                    ":global" => $global,
+                    ":active" => $active,
+                    ":time" => $this->common->custom_time(),
+                    ":image" => $this->common->default_image("drug"),
+
+                );
+                if ($edit){
+                    unset($data[':time']);
+                }
+
+                // drug name existence
+                try{
+                    $name = $_REQUEST['name'];
+                    if ($name){
+                        $sql = " where name = :name and active != :active ";
+                        $sql_data = array(
+                            ":name" => $name,
+                            ":active" => 2,
+                        );
+                        /// editable is true item model will be with not self item id
+                        if (isset($_REQUEST['edit'])){
+                            $sql .= " and drug_id != :drug_id";
+                            $sql_data[":drug_id"] = $_REQUEST['drug_id'];
+                        }
+                        $check_name = $this->common->retriever("drugs","drug_id",$sql,$sql_data);
+                        if ($check_name){
+                            $return_object['messages'][] = "Drug name already exist";
+                            $return_object['status'] = 0;
+                        }
+                    }
+
+                }catch (Exception $exception){
+                    $return_object['errors'][] = "Drug name check error for ".$exception->getMessage();
+                }
+
+
+                $return_object['data'] = $data;
+
 
             }
             if (!$this->common->error_in_object($return_object)){
@@ -1975,8 +2061,11 @@
                 'name' => 'required',
                 'address' => 'required',
                 'mobile' => 'required',
-                'email' => 'required',
+//                'email' => 'required',
                 'password' => 'required',
+                'chamber_address' => 'required',
+                'speciality' => 'required',
+                'chamber_name' => 'required',
             ];
 
             $validation = $this->validate($rules);

@@ -1,6 +1,6 @@
 // Add store
 app.register.controller("store_registration",['$scope','$http','$rootScope','service','$location','$route','$timeout','$routeParams',function ($scope,$http,$rootScope,service,$location,$route,$timeout,$routeParams) {
-    $scope.page_title = "Store registration";
+    $scope.page_title = "Doctor registration";
     Models.get_basic_info($http,$rootScope,function () {
         $timeout(function () {
             Models.init_requirement();
@@ -28,7 +28,15 @@ app.register.controller("store_registration",['$scope','$http','$rootScope','ser
             Models.dropify({},".profile-dropify");
             $(".profile .image-messages .width").text(upload_image_size.width);
             $(".profile .image-messages .height").text(upload_image_size.height);
+            let options = {
+                type:"speciality",
+                class_name:".speciality-chooser",
+                multiple:true,
+                editable:false,
+            };
+            Models.tag_chooser($http,$scope,function (element) {
 
+            },options);
 
         });
 

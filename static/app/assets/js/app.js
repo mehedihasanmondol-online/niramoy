@@ -5,10 +5,10 @@ let static_dir = "static/app/assets/";
 let app = angular.module("heeshab",["ngRoute","ngSanitize"]);
 /// url key for find location / keyword like /home and page is html file for which is content of this page
 let urls = {
-    home:{"url":"/","page":"home"},
+    home:{"url":"/","page":"home","controllers":["home","data-table"]},
     test:{"url":"/test","page":"test"},
-    home2:{"url":"/home","page":"home"},
-    home3:{"url":"/index","page":"home"},
+    home2:{"url":"/home","page":"home","controllers":["home","data-table"]},
+    home3:{"url":"/index","page":"home","controllers":["home","data-table"]},
     logout:{"url":"/logout","page":"logout"},
     not_found:{"url":"/404","page":"404"},
     undefined_branch:{"url":"/branch-error","page":"branch-error"},
@@ -24,11 +24,15 @@ let urls = {
     login_info_helper:{"url":"/login-info-helper","page":"login-info-helper"},
     controllers:{"url":"/handlers/:controller_type?","page":"handlers"},
     add_item:{"url":"/add-item","page":"add-item"},
+    add_drug:{"url":"/add-drug","page":"add-drug"},
     item:{"url":"/item/:item_id","page":"item"},
+    drug:{"url":"/drug/:drug_id","page":"drug"},
     item_public_view:{"url":"/item-details/:item_id","page":"item-details","controllers":["item","data-table"]},
     edit_item:{"url":"/edit-item/:item_id","page":"edit-item"},
+    edit_drug:{"url":"/edit-drug/:drug_id","page":"edit-drug"},
     settings:{"url":"/settings","page":"settings"},
     items:{"url":"/items","page":"data-table"},
+    drugs:{"url":"/drugs","page":"data-table"},
     vendors:{"url":"/vendors","page":"data-table"},
     customers:{"url":"/customers","page":"data-table"},
     companies:{"url":"/companies","page":"data-table"},
@@ -68,10 +72,11 @@ let urls = {
     order:{"url":"/order/:document_sub_type?/:document_id?/:public_view?/:from_main_db?/:receiver_id?","page":"document"},
     bill:{"url":"/bill/:document_sub_type?/:document_id?/:public_view?/:from_main_db?","page":"document"},
     receipt:{"url":"/receipt/:document_sub_type?/:document_id?/:public_view?/:from_main_db?","page":"document"},
-    service:{"url":"/service/:document_sub_type?/:document_id?/:public_view?/:from_main_db?","page":"document"},
+    service:{"url":"/service/:document_sub_type?/:document_id?/:public_view?/:from_main_db?/:receiver_id?","page":"document"},
     sms:{"url":"/sms/:document_sub_type?/:document_id?/:public_view?/:from_main_db?","page":"document"},
     manufacture:{"url":"/manufacture/:document_sub_type?/:document_id?/:public_view?/:from_main_db?","page":"document"},
     recognition:{"url":"/recognition/:document_sub_type?/:document_id?/:public_view?/:from_main_db?","page":"document"},
+
     add_vendor:{"url":"/add-vendor","page":"add-customer-vendor"},
     add_customer:{"url":"/add-customer","page":"add-customer-vendor"},
     add_company:{"url":"/add-company/:referral_token?","page":"add-customer-vendor"},
@@ -187,7 +192,7 @@ let urls = {
     stock_report:{"url":"/stock-report","page":"stock-report"},
     item_report:{"url":"/item-report","page":"item-report"},
     local_purchase_report:{"url":"/local-purchase-report","page":"local-purchase-report"},
-    store_registration:{"url":"/store-registration","page":"store-registration"},
+    store_registration:{"url":"/doctor-registration","page":"store-registration"},
     store:{"url":"/store/:member_id","page":"store"},
 
 };
@@ -829,7 +834,7 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
         "",
         "home",
         "registration",
-        "store-registration",
+        "doctor-registration",
         "customer-registration",
         "customer",
         "company",
@@ -1000,7 +1005,7 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
                             branch.value = branch.branch_id;
                             instance.addOption(branch);
                         }
-                        if ($rootScope.logged_user_type == "customer_controller"){
+                        if ($rootScope.logged_user_type == "seller"){
                             if (branches.length === 1){
                                 $(instance.$control).addClass("single-option-selectize");
                             }
@@ -1146,6 +1151,9 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
                                         // Not online, set the connection status to false
                                         setConnected(false);
                                     }
+                                }
+                                if (Models.page_name($location) !== "login"){
+                                    $(".stickyHeaderBag,.menu_section").removeClass("uk-hidden");
                                 }
 
                             });

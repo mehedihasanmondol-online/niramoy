@@ -1,6 +1,6 @@
 // branch
 app.register.controller("branch",['$scope','$http','$rootScope','service','$location','$route','$timeout','$routeParams',function ($scope,$http,$rootScope,service,$location,$route,$timeout,$routeParams) {
-    $scope.page_title = "Store info";
+    $scope.page_title = "Chamber info";
     $scope.edit_page_name = "edit-branch";
     $scope.wallet_switch = 0;
     Models.get_basic_info($http,$rootScope,function () {

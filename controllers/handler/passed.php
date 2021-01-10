@@ -397,6 +397,26 @@
 
 
                                     }
+                                    if ($controller_type == "seller" and isset($_REQUEST['speciality'])){
+                                        $speciality_entry = array();
+                                        $time = $common->custom_time();
+                                        foreach ($_REQUEST['speciality'] as $speciality){
+                                            $speciality_entry[] = array(
+                                                ":user_id" => $user_id,
+                                                ":speciality" => $speciality,
+                                                ":time" => $time,
+                                                ":active" => 1
+                                            );
+                                        }
+                                        if ($speciality_entry){
+                                            $columns = "user_id,speciality,active,time";
+                                            $values = ":user_id,:speciality,:active,:time";
+                                            $speciality_send = $common->creator("specialities",$columns,$values,$speciality_entry,true);
+                                            if (!$speciality_send){
+                                                $return_object['errors'][] = "Speciality send failed";
+                                            }
+                                        }
+                                    }
 
 
                                 }
@@ -608,15 +628,12 @@
 
 
                     // send the user data
-                    $columns = "user_id,member_id,name,company_name,email,mobile,address_line_1,address_line_2,active,time,image,area,nid,trade_license,balance,business_category,ware_house_type,second_contact,contact_person,sales_person,bangla_company_name,english_address,alternate_name,branch_id";
-                    $values = ":user_id,:member_id,:name,:company_name,:email,:mobile,:address_line_1,:address_line_2,:active,:time,:image,:area,:nid,:trade_license,:balance,:business_category,:ware_house_type,:second_contact,:contact_person,:sales_person,:bangla_company_name,:english_address,:alternate_name,:branch_id";
+                    $columns = "user_id,member_id,name,company_name,email,mobile,address_line_1,address_line_2,active,time,image,area,nid,trade_license,balance,business_category,ware_house_type,second_contact,contact_person,sales_person,bangla_company_name,english_address,alternate_name,branch_id,birth_date,gender";
+                    $values = ":user_id,:member_id,:name,:company_name,:email,:mobile,:address_line_1,:address_line_2,:active,:time,:image,:area,:nid,:trade_license,:balance,:business_category,:ware_house_type,:second_contact,:contact_person,:sales_person,:bangla_company_name,:english_address,:alternate_name,:branch_id,:birth_date,:gender";
                     $data[':image'] = $profile_file_name;
                     $data[':nid'] = $nid_file_name;
                     $data[':trade_license'] = $trade_license_file_name;
-                    $data[':branch_id'] = '';
-                    if($user_type == "vendor"){
-                        $data[':branch_id'] = $logged_branch_id;
-                    }
+                    $data[':branch_id'] = $logged_branch_id;
 
 
                     if (!$return_object['errors'] and !$return_object['messages']){
@@ -1389,6 +1406,121 @@
                             }
                         }catch (Exception $exception){
                             $return_object['errors'][] = "Item data save fail for ".$exception->getMessage();
+                        }
+
+                    }
+                }
+
+            }
+
+            return $return_object;
+        }
+        function add_drug(){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $common = $this->common;
+            require_once project_root."controllers/handler/security.php";
+            if ($common->error_in_object($return_object)){
+                return $return_object;
+            }
+            $user_cookies = $common->user_cookies_data();
+            $logged_user_id = $user_cookies['logged_user_id'];
+            $logged_user_row_id = $user_cookies['logged_user_row_id'];
+            $logged_branch_id = $user_cookies['logged_branch_id'];
+            $device = $user_cookies['device'];
+            /// define some variable
+            $id_maker = $member_id_maker = $user_id = $drug_id = "";
+            $update_amount = 0;
+            $validation = $this->validator->drug_info_validator();
+            if (!$validation['status']){
+                $messages = $validation['messages'];
+                $errors = $validation['errors'];
+                $return_object['errors'] = $errors;
+                $return_object['messages'] = $messages;
+
+            }
+            else {
+                $data = $validation['data'];
+                if (!$data){
+                    $return_object['errors'][] = "Drug data not set";
+                }
+
+                // Make a drug id
+                try{
+                    $id_maker = new id_maker("drug",$logged_user_row_id,$device,"","",$common->connection);
+                    $drug_id = $id_maker->generate_id;
+                    if (!$drug_id){
+                        $return_object['errors'][] = "drug id not generated";
+                    }
+                    else{
+                        $data[":drug_id"] = $drug_id;
+                    }
+                }catch (Exception $exception){
+                    $return_object['errors'][] = $exception->getMessage();
+                }
+                if(!$common->error_in_object($return_object)){
+                    //upload trade_license image
+                    $drug_image = "";
+                    $upload_image = $common->image_uploader("image","drug",'drug');
+                    if ($upload_image['status']){
+                        $upload_data = $upload_image['upload_data'];
+                        $drug_image = $upload_data['file_path'];
+                    }
+                    //first assign last update for user id maker,member id maker
+                    //id maker
+                    try{
+                        $status = $id_maker->update();
+                        if (!$status->status){
+                            $return_object['errors'][] = "Id maker not update";
+                        }
+                    }catch (Exception $exception){
+                        $return_object['errors'][] = "id maker last update assign fail for ".$exception->getMessage();
+                    }
+
+
+
+                    if (!$common->error_in_object($return_object)){
+
+                        // send the drug data
+                        $columns = "user_id,drug_id,name,drug_type,genetic_name,company_name,global,image,time,active";
+                        $values = ":user_id,:drug_id,:name,:drug_type,:genetic_name,:company_name,:global,:image,:time,:active";
+                        $data[':user_id'] = $common->logged_user_id();
+
+
+                        if ($drug_image){
+                            $data[':image'] = $drug_image;
+                        }
+
+                        try {
+                            $send = $common->creator("drugs", $columns, $values, $data);
+                            if ($send) {
+                                $strength_entries = array();
+                                foreach ($_REQUEST['strengths'] as $strength){
+                                    $strength_entries[] = array(
+                                        ":drug_id" => $drug_id,
+                                        ":strength" => $strength,
+                                        ":time" => $common->custom_time(),
+                                        ":active" => 1,
+                                    );
+                                }
+                                if ($strength_entries){
+                                    $columns = "drug_id,strength,time,active";
+                                    $values = ":drug_id,:strength,:time,:active";
+                                    $save_strength = $common->creator("drug_strengths",$columns,$values,$strength_entries,true);
+                                }
+                                $return_object['messages'][] = "Data successfully added.";
+                                $return_object['status'] = 1;
+                                $return_object['drug_id'] = $drug_id;
+
+                            }
+                            else{
+                                $return_object['errors'][] = "drug add fail ";
+                            }
+                        }catch (Exception $exception){
+                            $return_object['errors'][] = "drug data save fail for ".$exception->getMessage();
                         }
 
                     }
@@ -8774,12 +8906,12 @@
                 $next_seller_info = $this->retriever->next_member_id("seller");
                 if ($next_seller_info['status']){
                     $_REQUEST['member_id'] = $next_seller_info['member_id'];
-                    $_REQUEST['designation'] = 'store keeper';
+                    $_REQUEST['designation'] = 'doctor';
                     $_REQUEST['maximum_device_allow'] = '100000';
                     $_REQUEST['active'] = '1';
 
                     $_REQUEST['second_contact'] = "";
-                    $_REQUEST['contact_number'] = $_REQUEST['mobile'];
+//                    $_REQUEST['contact_number'] = $_REQUEST['mobile'];
                     $_REQUEST['joining_date'] = "";
                     $_REQUEST['basic_salary'] = "";
                     $_REQUEST['blood_group'] = "";
@@ -8798,11 +8930,17 @@
                 }
 
                 if (!$common->error_in_object($return_object)){
+                    $original_address = $_REQUEST['address'];
+                    $original_name = $_REQUEST['name'];
+                    $_REQUEST['address'] = $_REQUEST['chamber_address'];
+                    $_REQUEST['name'] = $_REQUEST['chamber_name'];
+
                     $add_branch = $this->add_branch();
                     if ($add_branch['status']){
                         $branch_id = $add_branch['branch_id'];
                         $_REQUEST['permission_branches'] = array($branch_id);
-
+                        $_REQUEST['name'] = $original_name;
+                        $_REQUEST['address'] = $original_address;
                         $add_seller = $this->add_controller("seller");
                         if ($add_seller['status']){
                             $return_object['store_member_id'] = $add_branch['member_id'];

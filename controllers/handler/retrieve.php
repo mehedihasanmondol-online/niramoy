@@ -1020,6 +1020,13 @@
                                         $search_table = "customer_area";
                                         $search_column = "tag";
                                     }
+                                    elseif ( $table_name == "drugs" and $column_name == "genetic_name"){
+                                        $search_table = "tags";
+                                        $search_column = "tag";
+                                    }
+
+
+
 
 
 
@@ -1132,6 +1139,11 @@
                             $sql .= " and items.branch_id = :branch_id ";
                             $sql_data[':branch_id'] = $common->logged_branch_id();
                         }
+                        elseif ($table_name == "drugs"){
+                            $sql .= " and drugs.user_id = :user_id ";
+                            $sql_data[':user_id'] = $common->logged_user_id();
+                        }
+
                         elseif ($table_name == "customer_vendors" and $common->logged_user_type() == "seller"){
                             $sql .= " and customer_vendors.branch_id = :branch_id ";
                             $sql_data[':branch_id'] = $common->logged_branch_id();
@@ -1233,6 +1245,11 @@
                                         $dir_table = "customer_area";
                                         $dir_column = "tag";
                                     }
+                                    elseif ($table_name == "drugs" and $column_name == "genetic_name"){
+                                        $dir_table = "tags";
+                                        $dir_column = "tag";
+                                    }
+
 
 
 
@@ -1447,6 +1464,10 @@
                         elseif ($table_name == "sms_reports"){
                             $table_name_with_join .= " left join  customer_vendors on customer_vendors.user_id = sms_reports.user_id";
                             $columns = "sms_reports.*,customer_vendors.name as user_name";
+                        }
+                        elseif ($table_name == "drugs"){
+                            $table_name_with_join .= " left join  tags on tags.id = drugs.drug_type";
+                            $columns = "drugs.*,tags.tag as genetic_name";
                         }
 
                         elseif ($table_name == "notifications"){
@@ -2051,6 +2072,31 @@
             }
             return array();
         }
+        function drug_info($drug_id){
+            $sql = "
+            left join tags as type_info on type_info.id = drugs.drug_type 
+            left join tags as genetic_name_info on genetic_name_info.id = drugs.genetic_name 
+            left join tags as company_name_info on company_name_info.id = drugs.company_name 
+             ";
+            $sql_data = array(
+                ":drug_id" => $drug_id,
+            );
+            $columns = "drugs.*,type_info.tag as type_name,genetic_name_info.tag genetic_name_string,company_name_info.tag as company_name_string";
+
+            $result = $this->common->retriever("drugs",$columns,$sql,$sql_data);
+            if ($result){
+                $sql = "left join tags on tags.id = drug_strengths.strength 
+                where drug_strengths.drug_id = :drug_id and drug_strengths.active != :delete";
+                $strengths = $this->common->retriever("drug_strengths","drug_strengths.*,tags.tag as strength_name",$sql,array(
+                    ":drug_id" => $drug_id,
+                    ":delete" => 2
+                ),true);
+                $result['strengths'] = $strengths;
+                return $result;
+            }
+            return array();
+        }
+
         function item_rating_data($item_id){
             $result = array(
                 array(
@@ -8389,6 +8435,54 @@
 
 
         }
+        function estimate_tags($keyword,$type,$skip=0,$parent_ids=""){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            try{
+                $keyword = trim($keyword);
+                if (gettype($parent_ids) != 'array'){
+                    $parent_ids = explode(",",$parent_ids);
+                }
+                $join_parent_ids = $this->common->sql_in_maker($parent_ids);
+                
+                $sql = " 
+                 where tags.active = :active and tags.type = :type and 
+                (
+                tags.tag like :keyword 
+                ) 
+                ";
+
+                $sql_data = array(
+                    ":active" => 1,
+                    ":type" => $type,
+                    ":keyword" => "%".$keyword."%",
+                );
+                if ($join_parent_ids){
+                    $sql .= " and tags.parent_id in($join_parent_ids) ";
+                }
+                if ($this->common->logged_user_type() == "seller"){
+                    $sql .= " and tags.user_id = :user_id ";
+                    $sql_data[':user_id'] = $this->common->logged_user_id();
+                }
+                $limit = 100;
+                $sql .= " limit $skip,$limit ";
+
+                $columns = "tags.*";
+                $tags = $this->common->retriever("tags",$columns,$sql,$sql_data,true);
+                $return_object['find_data'] = $tags;
+                $return_object['status'] = 1;
+                $return_object['limit'] = $limit;
+            }catch (Exception $exception){
+                $return_object['errors'][] = $exception->getMessage();
+            }
+            return $return_object;
+
+
+        }
+
 
         function ware_houses(){
             $return_object = array(

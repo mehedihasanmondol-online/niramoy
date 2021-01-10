@@ -4,7 +4,7 @@ app.register.controller("customer_vendor",['$scope','$http','$rootScope','servic
     let page_name = Models.page_name($location);
     let user_type = "vendor";
     if (page_name === "customer"){
-        $scope.page_title = "Customer profile";
+        $scope.page_title = "Patient profile";
         user_type = 'customer';
     }
     else if (page_name === "company"){
@@ -32,6 +32,8 @@ app.register.controller("customer_vendor",['$scope','$http','$rootScope','servic
                 }
             }
 
+            data.gender = Models.readable_text(data.gender);
+            data.birth_date = moment(data.birth_date).format("Do MMM  YYYY ");
             // console.log(data);
             $scope.user = data;
             Models.init_requirement();

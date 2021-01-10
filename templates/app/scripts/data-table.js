@@ -64,6 +64,64 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
 
                     ];
                 }
+                else if (page_name === "drugs"){
+                    $scope.query_data = {
+                    };
+                    $scope.page_title = "Drugs";
+                    $scope.collection_name = "drugs";
+                    $scope.columnDefs = [
+                        {
+                            targets:-1,
+                            render:function (data) {
+                                let html = $(".drug-action").html();
+                                let logged_user_type = Models.logged_user_type($rootScope);
+                                data.logged_user_type = logged_user_type;
+                                let template = Handlebars.compile(html)(data);
+                                return template;
+                            },
+                            orderable:false
+                        },
+                        {
+                            targets:2,
+                            render:function (data) {
+                                let result = "";
+                                if (Number(data)){
+                                    result = "<span class='uk-badge uk-badge-success'>Yes</span>";
+                                }
+
+                                return result;
+                            },
+                            orderable:false
+                        },
+                    ];
+                    $scope.table_columns_format = [
+                        {
+                            label:"name",
+                            name:"Drug name"
+                        },
+                        {
+                            label:"genetic_name",
+                            name:"Genetic name"
+                        },
+                        {
+                            label:"global",
+                            name:"Global"
+                        },
+
+
+                        {
+                            label:"time",
+                            name:"Time"
+                        },
+
+                        {
+                            label:null,
+                            name:"Action"
+                        },
+
+                    ];
+                }
+
                 else if (page_name === "vendors"){
 
                     $scope.query_data = {

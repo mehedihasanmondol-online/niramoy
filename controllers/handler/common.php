@@ -1254,6 +1254,7 @@
             $data = array(
                 "profile" => "static/app/assets/img/default/profile.png",
                 "item" => "static/app/assets/img/default/item.png",
+                "drug" => "static/app/assets/img/default/drug.png",
                 "logo" => "static/app/assets/img/default/logo.png",
                 "banner" => "static/app/assets/img/default/banner.png",
                 "long_banner" => "static/app/assets/img/default/banner-long.jpg",
@@ -1664,6 +1665,7 @@
                 "show_room" =>"019",
                 "customer_controller" =>"019",
                 "courier" =>"020",
+                "drug" =>"021",
             );
             if ($type){
                 if (isset($data[$type])){
@@ -1772,6 +1774,7 @@
                 "customer_order" => "CO",
                 "wallet_recharge" => "WR",
                 "courier" => "CRR",
+                "prescription" => "PRN",
 
             );
 
@@ -6666,7 +6669,7 @@
                 "logout",
                 "profile",
                 "registration",
-                "store-registration",
+                "doctor-registration",
                 "customer-registration",
                 "customer",
                 "company",

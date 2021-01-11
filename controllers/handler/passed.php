@@ -3379,6 +3379,207 @@
             }
             return $return_object;
         }
+        function add_prescription(){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $common = $this->common;
+            $validation = $this->validator->prescription_info_validator();
+            if (!$validation['status']){
+                $messages = $validation['messages'];
+                $errors = $validation['errors'];
+                $return_object['errors'] = $errors;
+                $return_object['messages'] = $messages;
+
+            }
+            else{
+                $time = $common->custom_time();
+                $user_cookies = $common->user_cookies_data();
+                $logged_user_id = $user_cookies['logged_user_id'];
+                $logged_user_row_id = $user_cookies['logged_user_row_id'];
+                $device = $user_cookies['device'];
+                $logged_branch_id = $common->logged_branch_id();
+
+                /// define some variable
+                $id_maker = "";
+
+                $time = $common->custom_time();
+
+                $document_type = "service";
+                $document_sub_type = "prescription";
+                $delivery_change_data = array();
+                $advice_entries = array();
+                $complain_entries = array();
+                $investigation_entries = array();
+                $drug_entries = array();
+                
+                try{
+                    $document_creator = $common->document_creator($document_type,$document_sub_type);
+                    if ($document_creator) {
+                        $prescription_row_id = $document_creator["row_id"];
+                        $prescription_data = array(
+                            ":document_row_id" => $prescription_row_id,
+                            ":receiver_id" => $_REQUEST['receiver_id'],
+                            ":time" => $time,
+                            ":issue_date" => $_REQUEST['issue_date'],
+                            ":active" => 1,
+                            ":creator" => $logged_user_id,
+                        );
+
+                        /// prescription new items entries data
+                        foreach ($_REQUEST['drug_id'] as $index => $drug_id){
+                            $strength = $_REQUEST['strength'][$index];
+                            $drug_type = $_REQUEST['drug_type'][$index];
+                            $frequency = $_REQUEST['frequency'][$index];
+                            $serving = $_REQUEST['serving'][$index];
+                            $drug_name = $_REQUEST['drug_name'][$index];
+                            $note = $_REQUEST['note'][$index];
+                            $serving_type = $_REQUEST['serving_type'][$index];
+                            $drug_entries[] = array(
+                                ":document_row_id" => $prescription_row_id,
+                                ":drug_id" => $drug_id,
+                                ":active" => 1,
+                                ":time" => $time,
+                                ":strength" => $strength,
+                                ":drug_type" => $drug_type,
+                                ":frequency" => $frequency,
+                                ":serving" => $serving,
+                                ":serving_type" => $serving_type,
+                                ":note" => $note,
+                                ":drug_name" => $drug_name,
+                            );
+                        }
+                        if (!isset($_REQUEST['complain'])){
+                            $_REQUEST['complain'] = array();
+                        }
+                        if (!isset($_REQUEST['complain'])){
+                            $_REQUEST['complain'] = array();
+                        }
+                        if (!isset($_REQUEST['investigation'])){
+                            $_REQUEST['investigation'] = array();
+                        }
+                        if (!isset($_REQUEST['advice'])){
+                            $_REQUEST['advice'] = array();
+                        }
+
+                        /// prescription new complain entries data
+                        foreach ($_REQUEST['complain'] as $index => $complain){
+                            if ($complain){
+                                $suffer_from = $_REQUEST['suffer_from'][$index];
+                                $complain_entries[] = array(
+                                    ":document_row_id" => $prescription_row_id,
+                                    ":complain" => $complain,
+                                    ":suffer_from" => $suffer_from,
+                                    ":active" => 1,
+                                    ":time" => $time,
+                                );
+                            }
+
+                        }
+                        /// prescription new investigation entries data
+                        foreach ($_REQUEST['investigation'] as $index => $investigation){
+                            if ($investigation){
+                                $referred = $_REQUEST['referred'][$index];
+                                $investigation_entries[] = array(
+                                    ":document_row_id" => $prescription_row_id,
+                                    ":investigation" => $investigation,
+                                    ":referred" => $referred,
+                                    ":active" => 1,
+                                    ":time" => $time,
+                                );
+                            }
+
+                        }
+
+                        /// prescription new advice entries data
+                        foreach ($_REQUEST['advice'] as $index => $advice){
+                            if ($advice){
+                                $advice_entries[] = array(
+                                    ":document_row_id" => $prescription_row_id,
+                                    ":advice" => $advice,
+                                    ":active" => 1,
+                                    ":time" => $time,
+                                );
+                            }
+
+                        }
+                        try {
+                            $columns = "document_row_id,receiver_id,creator,time,active,issue_date";
+                            $values = ":document_row_id,:receiver_id,:creator,:time,:active,:issue_date";
+                            $save = $common->creator("prescriptions",$columns,$values,$prescription_data);
+                            if (!$save){
+                                $return_object['errors'][] = "Prescription data not saved";
+                            }
+                            else{
+                                if ($drug_entries){
+                                    $columns = "document_row_id,drug_id,active,time,strength,drug_type,frequency,serving,serving_type,note,drug_name";
+                                    $values = ":document_row_id,:drug_id,:active,:time,:strength,:drug_type,:frequency,:serving,:serving_type,:note,:drug_name";
+                                    $save = $common->creator("prescription_drugs",$columns,$values,$drug_entries,true);
+                                    if (!$save){
+                                        $return_object['errors'][] = "Drug item data not saved";
+                                    }
+                                    else{
+                                        /// advice
+                                        $columns = "document_row_id,advice,time,active";
+                                        $values = ":document_row_id,:advice,:time,:active";
+                                        $save = $common->creator("prescription_advices",$columns,$values,$advice_entries,true);
+                                        if (!$save){
+                                            $return_object['errors'][] = "Advice item data not saved";
+                                        }
+
+                                        /// complain
+                                        $columns = "document_row_id,complain,time,active,suffer_from";
+                                        $values = ":document_row_id,:complain,:time,:active,:suffer_from";
+                                        $save = $common->creator("prescription_complains",$columns,$values,$complain_entries,true);
+                                        if (!$save){
+                                            $return_object['errors'][] = "Complain item data not saved";
+                                        }
+
+                                        /// investigation
+                                        $columns = "document_row_id,referred,time,active,investigation";
+                                        $values = ":document_row_id,:referred,:time,:active,:investigation";
+                                        $save = $common->creator("prescription_investigations",$columns,$values,$investigation_entries,true);
+                                        if (!$save){
+                                            $return_object['errors'][] = "Investigation item data not saved";
+                                        }
+                                        if (!$common->error_in_object($return_object)){
+                                            // get gdn data
+                                            $sql = " where documents.id=:document_row_id";
+
+                                            $columns = "documents.*,
+                                            concat(extract(day from documents.time),' ',MONTHNAME(documents.time)) as doc_time
+                                            ";
+                                            $sql_data = array(
+                                                ":document_row_id" => $prescription_row_id,
+                                            );
+                                            $find = $common->retriever("documents",$columns,$sql,$sql_data);
+                                            $return_object['data'] = $find;
+                                            $return_object['status'] = 1;
+                                        }
+                                    }
+
+
+                                }
+                                else{
+                                    $return_object['errors'][] = "Change items not found";
+                                }
+                            }
+                        }catch (Exception $exception){
+                            $return_object['errors'][] = $exception->getMessage();
+                        }
+
+
+                    }
+                }catch (Exception $exception){
+                    $return_object['errors'] = $exception->getMessage();
+                }
+
+            }
+            return $return_object;
+        }
+
         function add_delivery_return(){
             $return_object = array(
                 "status" => 0,

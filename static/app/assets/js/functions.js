@@ -8942,7 +8942,7 @@ Models.document_helper_suggester = function (type,input_field,$scope,$http,docum
     });
 };
 
-Models.scroll_by_document_service = function (element) {
+Models.scroll_by_document_service = function (element,duration=150,options={}) {
     //first check this element is  object of selectize
     let selectize_wraper = element.$wrapper;
     let service_item_element = "";
@@ -8955,7 +8955,7 @@ Models.scroll_by_document_service = function (element) {
     let content_element = $(".header_double_height .md-card-single .md-card-content");
     //http://demos.flesler.com/jquery/scrollTo/
     //(where,animation duration,animation_object)
-    content_element.scrollTo(service_item_element,150);
+    content_element.scrollTo(service_item_element,duration,options);
 };
 Models.empty_service_item = function () {
     let result = false;
@@ -10348,9 +10348,6 @@ Models.tag_finder = function ($http,$rootScope,options = {}) {
                 }
 
             }
-            else{
-                autosize.update(element);
-            }
             /// hide delete button
             let parent = $(element).closest(".suggest-input");
             let delete_button = parent.find(".delete");
@@ -10435,6 +10432,107 @@ Models.tag_finder = function ($http,$rootScope,options = {}) {
     // });
 };
 
+
+Models.drug_finder = function ($http,$rootScope,options = {}) {
+    let default_options = {
+        key_name:null,
+        parent_ids:[],
+        element:".drug-finder",
+        onChange:function () {
+
+        }
+    };
+    Object.assign(default_options,options);
+    if ($rootScope[default_options.key_name] === undefined){
+        $rootScope[default_options.key_name] = {
+            items:[],
+            skip:0
+        };
+    }
+
+    function search(that,keyword,skip,call_back=function () {}){
+        let other = {};
+        Models.request_sender($http,"get","estimate_drugs",function (response) {
+            if (response.find_data !== undefined){
+                $rootScope[default_options.key_name].skip += response.limit;
+                $rootScope[default_options.key_name].items.concat(response.find_data);
+
+                for (let item of response.find_data){
+                    item.label = item.name;
+                    item.value = item.drug_id;
+                    that.addOption(item);
+                }
+                call_back();
+
+            }
+        },["'"+keyword+"'",skip],other);
+    }
+
+    Models.custom_selectize(default_options.element,{
+        create: function(input) {
+            return {
+                value: input,
+                label: input,
+                name: input,
+                drug_type: "",
+                genetic_name: "",
+                strengths:[]
+
+            }
+        },
+        onChange:function(value){
+            default_options.onChange(value,this);
+        },
+        onInitialize:function () {
+            let that = this;
+            let items  = $rootScope[default_options.key_name];
+            if (!items.length){
+                search(that,"",0);
+            }
+            else{
+                for (let item of items){
+                    item.label = item.tag;
+                    item.value = item.id;
+                    that.addOption(item);
+                }
+            }
+
+            $(that.$wrapper).on("keyup","input",function (e) {
+                let keyCode = e.keyCode || e.which;
+                if ($(this).val() !== ''){
+                    if (e.altKey && e.ctrlKey && keyCode === 78) {
+                        e.preventDefault();
+                        search(that,$(this).val(),$rootScope[default_options.key_name].skip);
+                        // Ctrl+Alt+n pressed
+                        return false;
+                    }
+                }
+
+            });
+        },
+        onType:function (value) {
+            let that = this;
+            if (!that.currentResults.total){
+                search(that,value,$rootScope[default_options.key_name].skip);
+            }
+
+        },
+        render: {
+            option: function(data, escape) {
+                return  '<div class="option">' +
+                    '' + escape(data.label) +
+                    '<span class="uk-display-block uk-text-small uk-text-muted">' + escape(data.genetic_name) + ''+'</span>' +
+                    '</div>';
+            },
+            item: function(data, escape) {
+                return '<div class="item">' +
+                    '' + escape(data.label) +
+                    '<span class="uk-display-block uk-text-small uk-text-muted ">' + escape(data.genetic_name) + ''+'</span>' +
+                    '</div>';
+            }
+        },
+    });
+};
 
 Models.get_document_save_customers = function ($rootScope,call_back) {
     if ($rootScope.document_save_customers !== undefined){

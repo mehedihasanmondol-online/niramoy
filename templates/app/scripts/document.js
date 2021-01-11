@@ -6,6 +6,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
         "static/app/assets/js/plugins/Simple-Inline-Autocomplete-Autosuggest-Plugin-suggest-js/src/jquery.suggest.js",
         "static/app/assets/js/js_jquery.scrollTo-min.js",
         "static/app/assets/js/pages/page_documents.js",
+        "static/app/bower_components/jquery.inputmask/dist/jquery.inputmask.bundle.js",
     ],function () {
         Models.get_basic_info($http,$rootScope,function () {
             Models.get_main_menus($http,$rootScope,function () {
@@ -1210,6 +1211,23 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                 },[],other);
 
                             }
+                            // add prescription
+                            else if($scope.document_sub_type === "prescription"){
+                                let other = {
+                                    form_name:$(this).closest("form"),
+                                };
+                                Models.request_sender($http,"post","add_prescription",function (data) {
+                                    if (data.status) {
+                                        let new_document_data = data.data;
+                                        $scope.rows.unshift(new_document_data);
+                                        $timeout(function () {
+                                            altair_documents.open_document($http, $scope);
+                                        });
+                                    }
+                                },[],other);
+
+                            }
+
 
                             // end sale return condition
                             else if($scope.document_sub_type === "distribution_bill"){
@@ -2185,47 +2203,29 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         e.stopImmediatePropagation();
                         let user_form = $(".new-user-form");
                         let name_field = user_form.find("[name='name']");
-                        let company_name_field = user_form.find("[name='company_name']");
                         let mobile_field = user_form.find("[name='mobile']");
-                        let email_field = user_form.find("[name='email']");
                         let address_line_1_field = user_form.find("[name='address_line_1']");
-                        let address_line_2_field = user_form.find("[name='address_line_2']");
-                        let english_address_field = user_form.find("[name='english_address']");
-                        let area_field = user_form.find("[name='area']");
-                        let sales_person = user_form.find("[name='sales_person']");
+                        let birth_date_field = user_form.find("[name='birth_date']");
+                        let gender_field = user_form.find("[name='gender']");
                         let name = name_field.val();
-                        let company_name = company_name_field.val();
-                        let email = email_field.val();
                         let mobile = mobile_field.val();
                         let address_line_1 = address_line_1_field.val();
-                        let address_line_2 = address_line_2_field.val();
-                        let english_address = english_address_field.val();
-                        let area = area_field.val();
+                        let birth_date = birth_date_field.val();
+                        let gender = gender_field.val();
                         let other = {
                             data:{
                                 name:name,
-                                email:email,
-                                company_name:company_name,
+                                gender:gender,
+                                birth_date:birth_date,
                                 mobile:mobile,
                                 address_line_1:address_line_1,
-                                address_line_2:address_line_2,
-                                english_address:english_address,
-                                area:area,
                                 active:1,
                                 from_document:1
                             }
                         };
-                        if (sales_person.length){
-                            other.data.sales_person = sales_person.val();
-                        }
                         $scope.rootScope = $rootScope;
                         Models.request_sender($http,"post","add_customer_vendor",function (data) {
                             if (data.status){
-                                Models.insert_customer_data_by_response_in_offline(data,$rootScope);
-                                let member_id = data.member_id;
-                                let other = {
-
-                                };
                                 Models.request_sender($http,"get","customer_vendor_info",function (data) {
                                     if (data.user_id !== undefined) {
                                         let user_selectize = $(".user-selector").get(0).selectize;
@@ -2236,23 +2236,24 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                         user_selectize.addOption(data);
                                         user_selectize.setValue(data.user_id,"silent");
                                         name_field.val("");
-                                        company_name_field.val("");
-                                        email_field.val("");
                                         mobile_field.val("");
                                         address_line_1_field.val("");
-                                        address_line_2_field.val("");
-                                        english_address_field.val("");
+                                        birth_date_field.val("");
                                         user_form.addClass("uk-hidden");
 
                                         let template = $(".user-template").html();
                                         let compile = Handlebars.compile(template)(data);
                                         $(".user-info").html(compile);
-                                        Models.empty_service_item();
+                                        Models.scroll_by_document_service(".prescription-blocks");
+                                        let first_complain = $(".complain-item:nth-of-type(1)");
+                                        first_complain.find("[name='complain[]']").focus();
+                                        $(".age").text(data.age);
+                                        $(".gender").text(data.gender);
                                     }
                                     else{
                                         Models.notify("user info not found");
                                     }
-                                },["'"+member_id+"'",true]);
+                                },["'"+data.member_id+"'",true]);
                             }
 
                             // console.log(data);

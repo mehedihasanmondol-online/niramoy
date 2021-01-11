@@ -496,6 +496,7 @@
                 'gender'          => 'required',
                 'address_line_1'        => 'required',
                 'mobile'                => 'required|integer',
+                'age'                => 'integer|positive_number',
             ];
 
             $_REQUEST['member_id'] = isset($_REQUEST['member_id']) ? $_REQUEST['member_id'] : "";
@@ -506,6 +507,8 @@
 
             $_REQUEST['english_address'] = isset($_REQUEST['english_address']) ? $_REQUEST['english_address'] : "";
             $_REQUEST['alternate_name'] = isset($_REQUEST['alternate_name']) ? $_REQUEST['alternate_name'] : "";
+            $_REQUEST['birth_date'] = isset($_REQUEST['birth_date']) ? $_REQUEST['birth_date'] : "";
+            $_REQUEST['age'] = isset($_REQUEST['age']) ? $_REQUEST['age'] : "";
 
 
             if (isset($_REQUEST['from_pos']) or isset($_REQUEST['from_sync'])){
@@ -526,17 +529,8 @@
 
             if (isset($_REQUEST['from_document'])){
                 unset($rules['member_id']);
-                unset($rules['name']);
 
                 $_REQUEST['member_id'] = "";
-                if($user_type == "customer"){
-                    unset($rules['bangla_company_name']);
-                    unset($rules['sales_person']);
-                }
-                else{
-                    unset($rules['ware_house_type']);
-                }
-
             }
 
             $messages = [
@@ -580,6 +574,7 @@
                 if (!isset($_REQUEST['area'])){
                     $_REQUEST['area'] = "";
                 }
+
 
 
 
@@ -3988,6 +3983,39 @@
             }
             return $return_object;
         }
+        function prescription_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $edit = false;
+            $rules = [
+                'receiver_id' => 'required',
+                'drug_id' => 'array|required',
+                'drug_id.*' => 'required',
+                'drug_name' => 'array|required',
+                'drug_name.*' => 'required',
+                'strength' => 'array|required',
+                'strength.*' => 'required',
+                'drug_type' => 'array|required',
+                'drug_type.*' => 'required',
+                'frequency' => 'array|required',
+                'frequency.*' => 'required',
+
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+
         function delivery_return_info_validator()
         {
             $return_object = array(

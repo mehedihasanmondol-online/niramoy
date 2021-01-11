@@ -138,6 +138,7 @@
               } else if (code == 38 && suggestions.index > 0) {
                 suggestions.suggest.html(suggestions.all[--suggestions.index]);
               }
+
               $(this).data('suggestions').index = suggestions.index;
             }
           }

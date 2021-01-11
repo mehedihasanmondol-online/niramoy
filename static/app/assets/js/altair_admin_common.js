@@ -421,6 +421,9 @@
             altair_forms.switches();
             altair_forms.dynamic_fields();
         },
+        masked_inputs: function () {
+            $maskedInput = $(".masked_input"), $maskedInput.length && $maskedInput.inputmask()
+        },
         textarea_autosize: function() {
             $textarea = $('textarea.md-input').not('.no_autosize');
             if($textarea.hasClass('autosized')) {

@@ -375,6 +375,8 @@
             controllers.name as sales_person_name,ware_house_info.tag as ware_house_type_name,show_room_users.show_room_id";
             $user_info = $this->common->retriever("customer_vendors",$columns,$sql,$data);
             if ($user_info){
+                $user_info['age'] = $this->common->age_calculator($user_info['birth_date']);
+                $user_info['gender'] = $this->common->readable_text($user_info['gender']);
                 return $user_info;
             }
             return array();
@@ -3278,9 +3280,14 @@
                     inner join payment_requests on payment_requests.id = payments.request_row_id 
                     inner join documents as root_document on root_document.id = payment_requests.document_row_id ";
                 }
+                elseif ($document_type == "service" and $type_option == "prescription"){
+                    $sql .= " inner join prescriptions on prescriptions.document_row_id = documents.id 
+                    left join customer_vendors on customer_vendors.user_id = prescriptions.receiver_id ";
+                }
                 elseif ($document_type == "service"){
                     $sql .= " inner join services on services.document_row_id = documents.id ";
                 }
+
 
 
 
@@ -3570,6 +3577,10 @@
                     elseif ($type_option == "sale_return"){
                         $columns .= ",customer_vendors.company_name as receiver_name,controllers.name as flag,customer_vendors.image as receiver_image";
                     }
+                    elseif ($type_option == "prescription"){
+                        $columns .= ",customer_vendors.company_name as receiver_name";
+                    }
+
                     elseif ($type_option == "payment"){
                         $columns .= ",branches.name as receiver_name,branches.member_id as flag";
                     }
@@ -4400,6 +4411,118 @@
             }
             return array();
         }
+        function prescription_info($document_id){
+            $sql = "left join documents on documents.id = prescriptions.document_row_id 
+            left join checked_documents on checked_documents.document_row_id=prescriptions.document_row_id 
+            left join controllers as check_user on checked_documents.user_id=check_user.user_id 
+            left join customer_vendors on customer_vendors.user_id = prescriptions.receiver_id  
+            left join controllers as prepare on prescriptions.creator=prepare.user_id 
+            left join branches on branches.branch_id = documents.branch_id 
+             where documents.document_id = :document_id ";
+            $data = array(
+                ":document_id" => $document_id
+            );
+
+            $columns = "prescriptions.*,customer_vendors.name as receiver_name,customer_vendors.address_line_1 as receiver_address_line_1,
+            customer_vendors.address_line_2 as receiver_address_line_2,customer_vendors.mobile as receiver_mobile,
+            documents.branch_id,customer_vendors.birth_date,customer_vendors.gender as receiver_gender,
+            branches.name as branch_name,branches.address as branch_address,
+            documents.type as document_type,documents.type_option,documents.member_id,
+            documents.check_status,
+            case when check_user.id is null then '' else check_user.name end as check_user_name,
+            case when check_user.id is null then '' else check_user.signature end as check_user_signature,
+            case when check_user.id is null then 0 else check_user.signature_switch end as check_user_signature_switch,
+            case when check_user.id is null then 0 else checked_documents.status end as check_status_text,
+            
+            case when prepare.id is null then '' else prepare.name end as prepare_user_name,
+            case when prepare.id is null then '' else prepare.signature end as prepare_signature,
+            case when prepare.id is null then 0 else prepare.signature_switch end as prepare_signature_switch 
+            
+            ";
+            $prescription_info = $this->common->retriever("prescriptions",$columns,$sql,$data);
+            if ($prescription_info){
+                $issue_date= $prescription_info['issue_date'];
+                $invoice_time = $prescription_info['time'];
+                if ($issue_date != "0000-00-00 00:00:00"){
+                    $invoice_time = $issue_date;
+                }
+                $document_type = $prescription_info['document_type'];
+                $print_date = $this->common->text_date_time();
+                $invoice_date = $this->common->text_date_time(TIME_FORMAT,$invoice_time);
+                $prescription_info['print_date'] = $print_date;
+                $prescription_info['invoice_date'] = $invoice_date;
+                $prescription_info['document_id'] = $document_id;
+
+                $prescription_info['receiver_age'] = $this->common->age_calculator($prescription_info['birth_date']);
+                $prescription_info['receiver_gender'] = $this->common->readable_text($prescription_info['receiver_gender']);
+
+                if ($prescription_info['check_status_text']){
+                    $prescription_info['check_status_text'] = $this->common->readable_text($prescription_info['check_status_text']);
+                }
+
+                /// for currency
+                $software_info = $this->software_info();
+                $currency = $software_info['currency'];
+                $prescription_info['currency'] = $currency;
+
+                $document_row_id = $prescription_info['document_row_id'];
+                $item_sql = "
+                where prescription_drugs.document_row_id = :document_row_id ";
+                $items = $this->common->retriever("prescription_drugs","prescription_drugs.*",$item_sql,array(
+                    ":document_row_id" => $document_row_id
+                ),true);
+                $prescription_info['drugs'] = $items;
+
+                // complain
+                $item_sql = "
+                where prescription_complains.document_row_id = :document_row_id ";
+                $items = $this->common->retriever("prescription_complains","prescription_complains.*",$item_sql,array(
+                    ":document_row_id" => $document_row_id
+                ),true);
+                foreach ($items as $index => $item){
+                    $items[$index]['suffer_from'] = $this->common->text_date_time("D M, Y",$item['suffer_from']);
+                }
+                $prescription_info['complains'] = $items;
+
+                // prescription_advices
+                $item_sql = "
+                where prescription_advices.document_row_id = :document_row_id ";
+                $items = $this->common->retriever("prescription_advices","prescription_advices.*",$item_sql,array(
+                    ":document_row_id" => $document_row_id
+                ),true);
+                $prescription_info['advices'] = $items;
+
+                // prescription_advices
+                $item_sql = "
+                where prescription_investigations.document_row_id = :document_row_id ";
+                $items = $this->common->retriever("prescription_investigations","prescription_investigations.*",$item_sql,array(
+                    ":document_row_id" => $document_row_id
+                ),true);
+                $prescription_info['investigations'] = $items;
+
+
+
+                $document_type_info = $this->initial_data->document_types($document_type);
+                if ($document_type_info){
+                    $recognition_option_name = $prescription_info['type_option'];
+                    $recognition_type_name = $document_type_info['name'];
+                    $prescription_info['document_type'] = $recognition_type_name;
+                    $options = $document_type_info['options'];
+                    $keys = array(
+                        "label"=> $recognition_option_name
+                    );
+                    $option_info = $this->initial_data->filter_in_array($options,$keys,false);
+                    if ($option_info){
+                        $prescription_info['type_option_name'] = $option_info['name'];
+                    }
+                }
+
+
+                return $prescription_info;
+            }
+            return array();
+        }
+
         function damage_out_info($document_id){
             $sql = "left join documents on documents.id = damage_outs.document_row_id 
             left join controllers on controllers.user_id = damage_outs.creator 
@@ -6854,6 +6977,10 @@
             elseif($document_type_option == "customer_order"){
                 $document_info = $retriever->order_info($document_id);
             }
+            elseif($document_type_option == "prescription"){
+                $document_info = $retriever->prescription_info($document_id);
+            }
+
 
             elseif($document_type_option == "undelivered_cash_sale"){
                 $remove_bonus_item = false;
@@ -7862,26 +7989,20 @@
                 if ($user_type == "customer" or $user_type == "vendor"  or $user_type == "ware_house"){
                     $id_type = $this->common->id_type($user_type);
                     $branch_id = $this->common->logged_branch_id();
-                    $sql = " left join tags on tags.id = customer_vendors.area 
-                    left join controllers on controllers.user_id = customer_vendors.sales_person 
-                    left join tags as ware_house_info on ware_house_info.id = customer_vendors.ware_house_type 
+                    $sql = " 
                      where customer_vendors.active = :active and 
                     (
-                    customer_vendors.member_id like :member_keyword or 
                     customer_vendors.name like :name_keyword or 
-                    customer_vendors.company_name like :company_keyword or 
-                    customer_vendors.alternate_name like :alternate_name_keyword or 
-                    customer_vendors.mobile like :mobile_keyword 
+                    customer_vendors.mobile like :mobile_keyword or 
+                    customer_vendors.birth_date like :birth_date_keyword 
                     ) ";
 
 
                     $sql_data = array(
                         ":active" => 1,
-                        ":member_keyword" => "%".$keyword."%",
                         ":name_keyword" => "%".$keyword."%",
                         ":mobile_keyword" => "%".$keyword."%",
-                        ":company_keyword" => "%".$keyword."%",
-                        ":alternate_name_keyword" => "%".$keyword."%",
+                        ":birth_date_keyword" => "%".$keyword."%",
                     );
                     if ($user_type != "ware_house"){
                         $sql .= " and customer_vendors.user_id like :user_id ";
@@ -7892,15 +8013,6 @@
                         $sql_data[':empty'] = "";
                     }
 
-                    $sales_person = "";
-                    if (isset($_REQUEST['sales_person'])){
-                        $sales_person = $_REQUEST['sales_person'];
-                    }
-
-                    if ($sales_person){
-                        $sql .= " and customer_vendors.sales_person = :sales_person ";
-                        $sql_data[':sales_person'] = $sales_person;
-                    }
 
                     if ($this->common->logged_user_type() == "seller"){
                         $sql .= " and customer_vendors.branch_id = :branch_id ";
@@ -7915,17 +8027,16 @@
                     }
 
 
-                    $columns = "customer_vendors.*,customer_vendors.ware_house_type as ware_house_type_id,tags.tag as area_name,ware_house_info.tag as ware_house_type,
-                    controllers.name as sales_person_name";
+                    $columns = "customer_vendors.*";
                     $customer_vendors = $this->common->retriever("customer_vendors",$columns,$sql,$sql_data,true);
                     $i = 0;
                     foreach($customer_vendors as $user){
                         $user_id = $user['user_id'];
                         $id_type = $this->common->id_type_name($user_id);
                         $customer_vendors[$i]["user_type"] = $id_type;
-                        $customer_vendors[$i]["user_wise_data"] = array(
+                        $customer_vendors[$i]['age'] = $this->common->age_calculator($user['birth_date']);
+                        $customer_vendors[$i]['gender'] = $this->common->readable_text($user['gender']);
 
-                        );
                         $i++;
                     }
                     $return_object['find_data'] = $customer_vendors;
@@ -8473,6 +8584,71 @@
                 $columns = "tags.*";
                 $tags = $this->common->retriever("tags",$columns,$sql,$sql_data,true);
                 $return_object['find_data'] = $tags;
+                $return_object['status'] = 1;
+                $return_object['limit'] = $limit;
+            }catch (Exception $exception){
+                $return_object['errors'][] = $exception->getMessage();
+            }
+            return $return_object;
+
+
+        }
+        function estimate_drugs($keyword,$skip=0,$parent_ids=""){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            try{
+                $join_parent_ids = "";
+                $keyword = trim($keyword);
+                if($parent_ids){
+                    if (gettype($parent_ids) != 'array'){
+                        $parent_ids = explode(",",$parent_ids);
+                    }
+                    $join_parent_ids = $this->common->sql_in_maker($parent_ids);
+                }
+
+                $sql = " left join tags as genetic  on genetic.id = drugs.genetic_name 
+                left join tags as drug_type on drug_type.id = drugs.drug_type 
+                left join tags as company on company.id = drugs.company_name  
+                 where drugs.active = :active and 
+                (
+                drugs.name like :keyword 
+                ) 
+                ";
+
+                $sql_data = array(
+                    ":active" => 1,
+                    ":keyword" => "%".$keyword."%",
+                );
+                if ($join_parent_ids){
+                    $sql .= " and drugs.parent_id in($join_parent_ids) ";
+                }
+                if ($this->common->logged_user_type() == "seller"){
+                    $sql .= " and drugs.user_id = :user_id ";
+                    $sql_data[':user_id'] = $this->common->logged_user_id();
+                }
+                $limit = 100;
+                $sql .= " limit $skip,$limit ";
+
+                $columns = "drugs.*,genetic.tag as genetic_name,drug_type.tag as drug_type,company.tag as company_name";
+                $drugs = $this->common->retriever("drugs",$columns,$sql,$sql_data,true);
+
+                $drug_ids = array();
+                foreach ($drugs as $drug){
+                    $drug_ids[] = $drug['drug_id'];
+                }
+                $join_drug_ids = $this->common->sql_in_maker($drug_ids);
+                $sql = "left join tags on tags.id =  drug_strengths.strength 
+                where drug_strengths.drug_id in($join_drug_ids) and drug_strengths.active != :delete";
+                $strengths = $this->common->retriever("drug_strengths","tags.tag as strength,tags.id,drug_strengths.drug_id",$sql,array(
+                    ":delete" => 2
+                ),true);
+                foreach ($drugs as $index => $drug){
+                    $drugs[$index]['strengths'] = $this->common->filter_in_array($strengths,array("drug_id" => $drug['drug_id']));
+                }
+                $return_object['find_data'] = $drugs;
                 $return_object['status'] = 1;
                 $return_object['limit'] = $limit;
             }catch (Exception $exception){

@@ -1280,6 +1280,7 @@ altair_documents  = {
                                                 user_info.value = user_info.user_id;
                                                 that.addOption(user_info);
                                             }
+                                            Models.scroll_by_document_service(".user-block");
                                             setTimeout(function () {
                                                 that.focus();
                                             },1000)
@@ -1287,6 +1288,11 @@ altair_documents  = {
                                         }
 
                                     },["'"+user_type+"'","''"]);
+                                }
+                                else{
+                                    setTimeout(function () {
+                                        that.focus();
+                                    },1000)
                                 }
                             });
 
@@ -1330,7 +1336,7 @@ altair_documents  = {
                                 else{
                                     Models.scroll_by_document_service(".prescription-blocks");
                                     let first_complain = $(".complain-item:nth-of-type(1)");
-                                    first_complain.find("[name='complain[]']").focus();
+                                    first_complain.find("[name='complain[]']").eq(0).focus();
 
                                     Models.request_sender($http,"get","get_user_documents",function (response) {
                                         // console.log(response);
@@ -1456,29 +1462,56 @@ altair_documents  = {
                                     label: input
                                 }
                             },
+                            onChange:function (value) {
+                                if (value !== ""){
+                                    let service_item_elem = $(this.$input).closest(".service-item");
+                                    service_item_elem.find("[name='drug_type[]']").focus();
+                                }
+                            }
                         });
                         Models.drug_finder($http,$rootScope,{
                             key_name:"document_drug",
                             onChange:function (value,instance) {
                                 let service_item_elem = $(instance.$input).closest(".service-item");
                                 let options = Models.get_list_from_selectize(instance);
-                                let strength_selectize = Models.get_selectize_instance(".strength-selectize");
-                                if (strength_selectize){
-                                    strength_selectize.clearOptions();
-                                    let filter = Models.filter_in_array(options,{value:value});
-                                    if (filter){
-                                        for (let item of filter.strengths){
-                                            item.label = item.strength;
-                                            item.value = item.strength;
-                                            strength_selectize.addOption(item);
-                                        }
-                                        service_item_elem.find("[name='drug_type[]']").val(filter.drug_type);
-                                        service_item_elem.find("[name='drug_name[]']").val(filter.name);
-                                        Models.init_requirement();
-
+                                let filter = Models.filter_in_array(options,{value:value});
+                                if (filter){
+                                    let strengths = [];
+                                    for (let item of filter.strengths){
+                                        item.label = item.strength;
+                                        item.value = item.strength;
+                                        strengths.push(item);
                                     }
 
+                                    let drug_type_sources = [];
+                                    for (let item of filter.drug_types){
+                                        item.label = item.drug_type;
+                                        item.value = item.drug_type;
+                                        drug_type_sources.push(item);
+                                    }
+
+                                    service_item_elem.find("[name='drug_name[]']").val(filter.name);
+                                    UIkit.autocomplete(service_item_elem.find("[name='drug_type[]']").closest("div").addClass("uk-autocomplete"),{
+                                        source:drug_type_sources,
+                                        minLength:1
+                                    });
+                                    UIkit.autocomplete(service_item_elem.find("[name='strength[]']").closest("div").addClass("uk-autocomplete"),{
+                                        source:strengths,
+                                        minLength:1
+                                    });
+                                    let filed_names = [
+                                        "strength","drug_type","frequency","serving","serving_type","note"
+                                    ];
+                                    for (let key of filed_names){
+                                        service_item_elem.find("[name='"+key+"[]']").val(filter.last_update[key]);
+                                    }
+                                    Models.init_requirement();
+                                    service_item_elem.find("[name='strength[]']").focus();
+
                                 }
+                                // if (value !== ""){
+                                //     strength_selectize.focus();
+                                // }
                                 Models.selectize_height_reinitialized(instance);
                             }
                         });
@@ -1528,8 +1561,14 @@ altair_documents  = {
                             element:".complain-selectize",
                             type:"complain"
                         });
+                        Models.tag_finder($http,$scope.root,{
+                            key_name: "document_suffer_from",
+                            element:".suffer-from-selectize",
+                            type:"suffer_from"
+                        });
 
-                        return services;
+                        let last_item = $invoice_services.find(".complain-item:nth-last-of-type(1)");
+                        return last_item;
 
 
                     };
@@ -1562,7 +1601,8 @@ altair_documents  = {
                             type:"referred"
                         });
 
-                        return services;
+                        let last_item = $invoice_services.find(".investigation-item:nth-last-of-type(1)");
+                        return last_item;
 
                     };
                     let append_advice_service = function() {
@@ -1588,7 +1628,8 @@ altair_documents  = {
                             type:"advice"
                         });
 
-                        return services;
+                        let last_item = $invoice_services.find(".advice-item:nth-last-of-type(1)");
+                        return last_item;
 
                     };
 
@@ -1609,6 +1650,13 @@ altair_documents  = {
                         e.preventDefault();
                         // append service to invoice form
                         let service = append_advice_service();
+                        service.find("input").eq(0).focus();
+                        let previous_service = Models.get_previous_element(service,".line-item","#invoice-form-content");
+                        if (previous_service){
+                            service = previous_service;
+                        }
+                        Models.scroll_by_document_service(service);
+
 
                     });
 
@@ -1617,14 +1665,27 @@ altair_documents  = {
                         e.stopImmediatePropagation();
                         e.preventDefault();
                         // append service to invoice form
-                        append_complain_service();
+                        let service = append_complain_service();
+                        service.find("input").eq(0).focus();
+                        let previous_service = Models.get_previous_element(service,".line-item","#invoice-form-content");
+                        if (previous_service){
+                            service = previous_service;
+                        }
+                        Models.scroll_by_document_service(service);
 
                     });
                     $('#document_form_append_investigation_btn').on('click', function (e) {
                         e.stopImmediatePropagation();
                         e.preventDefault();
                         // append service to invoice form
-                        append_investigation_service();
+                        let service = append_investigation_service();
+                        service.find("input").eq(0).focus();
+                        let previous_service = Models.get_previous_element(service,".line-item","#invoice-form-content");
+                        if (previous_service){
+                            service = previous_service;
+                        }
+
+                        Models.scroll_by_document_service(service);
 
                     });
 

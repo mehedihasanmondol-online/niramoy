@@ -1038,7 +1038,7 @@
             $rules = [
                 'name' => 'required',
                 'strengths' => 'array|required',
-                'type' => 'required',
+                'drug_types' => 'required|array',
                 'genetic_name' => 'required',
                 'company' => 'required',
 
@@ -1065,7 +1065,6 @@
                 
                 $data = array(
                     ":name" => $_REQUEST['name'],
-                    ":drug_type" => $_REQUEST['type'],
                     ":genetic_name" => $_REQUEST['genetic_name'],
                     ":company_name" => $_REQUEST['company'],
                     ":global" => $global,
@@ -1082,10 +1081,11 @@
                 try{
                     $name = $_REQUEST['name'];
                     if ($name){
-                        $sql = " where name = :name and active != :active ";
+                        $sql = " where name = :name and active != :active and user_id = :user_id ";
                         $sql_data = array(
                             ":name" => $name,
                             ":active" => 2,
+                            ":user_id" => $this->common->logged_user_id(),
                         );
                         /// editable is true item model will be with not self item id
                         if (isset($_REQUEST['edit'])){

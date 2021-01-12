@@ -32,6 +32,18 @@
           onAccept:function () {
 
           },
+          onFound:function () {
+
+          },
+          onNotFound:function () {
+
+          },
+          onTabResultNotFound:function () {
+
+          },
+
+
+
           onInitialize:function () {
 
           },
@@ -176,6 +188,9 @@
               $suggest.empty();
               return false;
             }
+            else{
+              settings.onTabResultNotFound(this,source,e)
+            }
           }
 
           // make sure the helper is empty
@@ -216,6 +231,10 @@
             if (suggestions.length > 1) {
               $more.show();
             }
+              settings.onFound(this,source,e);
+          }
+          else{
+              settings.onNotFound(this,source,e);
           }
         })
 

@@ -230,7 +230,7 @@
                     <label>Gender:</label> <span class="gender"></span>
                 </div>
             </div>
-            <div class="uk-grid uk-grid-divider grid-block" data-uk-grid-margin>
+            <div class="uk-grid uk-grid-divider grid-block user-block" data-uk-grid-margin>
                 <div class="uk-width-medium-8-10">
                     <div class="uk-input-group">
                         <div class="uk-input-group-addon" style="vertical-align: top;">
@@ -471,9 +471,8 @@
                 </div>
 
                 <div class="uk-width-medium-2-10" data-uk-tooltip="" title="Strength">
-                    <select class="strength-selectize" name="strength[]">
-                        <option value="">Strength</option>
-                    </select>
+                    <label>Strength</label>
+                    <input name="strength[]" class="md-input">
                 </div>
                 <div class="uk-width-medium-2-10">
                     <label>Drug type</label>
@@ -488,9 +487,8 @@
                     <input type="text" class="md-input" name="serving[]" >
                 </div>
                 <div class="uk-width-medium-2-10" data-uk-tooltip="" title="Day/Month">
-                    <select class="serving-type-selectize" name="serving_type[]" >
-                        <option value="">Day/Month</option>
-                    </select>
+                    <label>Day/Month</label>
+                    <input name="serving_type[]" class="md-input">
                 </div>
                 <div class="uk-width-medium-6-10">
                     <label>Note</label>
@@ -503,7 +501,7 @@
 </script>
 
 <script id="document_form_investigation_services" type="text/x-handlebars-template">
-    <div class="uk-grid investigation-item uk-margin-top" data-uk-grid-margin data-transport-number="{{service_id}}">
+    <div class="uk-grid investigation-item line-item uk-margin-top" data-uk-grid-margin data-transport-number="{{service_id}}">
         <div class="uk-width-medium-1-10 uk-text-center">
             <span class="block-delete-button"><i class="material-icons">delete_forever</i></span>
             <p class="uk-text-large">{{service_id}}.
@@ -513,12 +511,14 @@
         <div class="uk-width-medium-9-10">
             <div class="uk-grid uk-grid-small" data-uk-grid-margin>
                 <div class="uk-width-medium-6-10 parsley-row">
-                    <textarea class="investigation-selectize md-input" name="investigation[]" placeholder="Investigation" required></textarea>
+                    <label>Investigation</label>
+                    <input class="investigation-selectize md-input" name="investigation[]"  required>
                 </div>
 
 
                 <div class="uk-width-medium-4-10 parsley-row">
-                    <textarea class="referred-selectize md-input" name="referred[]" placeholder="Referred" ></textarea>
+                    <label>Referred</label>
+                    <input class="referred-selectize md-input" name="referred[]" >
                 </div>
 
             </div>
@@ -528,7 +528,7 @@
 
 </script>
 <script id="document_form_complain_services" type="text/x-handlebars-template">
-    <div class="uk-grid complain-item uk-margin-top" data-uk-grid-margin data-transport-number="{{service_id}}">
+    <div class="uk-grid complain-item line-item uk-margin-top" data-uk-grid-margin data-transport-number="{{service_id}}">
         <div class="uk-width-medium-1-10 uk-text-center">
             <span class="block-delete-button"><i class="material-icons">delete_forever</i></span>
             <p class="uk-text-large">{{service_id}}.
@@ -538,12 +538,14 @@
         <div class="uk-width-medium-9-10">
             <div class="uk-grid uk-grid-small" data-uk-grid-margin>
                 <div class="uk-width-medium-6-10 parsley-row">
-                    <textarea class="complain-selectize md-input" name="complain[]" placeholder="complain" required></textarea>
+                    <label>Complain</label>
+                    <input class="complain-selectize md-input" name="complain[]" required>
                 </div>
 
 
                 <div class="uk-width-medium-4-10 parsley-row">
-                    <input class="suffer-from md-input" name="suffer_from[]" data-uk-datepicker="{format:'YYYY-MM-DD'}" placeholder="Suffer from" >
+                    <label>Suffer from</label>
+                    <input class="suffer-from-selectize md-input" name="suffer_from[]">
                 </div>
 
             </div>
@@ -553,7 +555,7 @@
 
 </script>
 <script id="document_form_advice_services" type="text/x-handlebars-template">
-    <div class="uk-grid advice-item uk-margin-top" data-uk-grid-margin data-transport-number="{{service_id}}">
+    <div class="uk-grid advice-item line-item uk-margin-top" data-uk-grid-margin data-transport-number="{{service_id}}">
         <div class="uk-width-medium-1-10 uk-text-center">
             <span class="block-delete-button"><i class="material-icons">delete_forever</i></span>
             <p class="uk-text-large">{{service_id}}.
@@ -561,7 +563,8 @@
             </p>
         </div>
         <div class="uk-width-medium-9-10 parsley-row">
-            <textarea class="advice-selectize md-input" name="advice[]" placeholder="advice" required></textarea>
+            <label>Advice</label>
+            <input class="advice-selectize md-input" name="advice[]"  required>
         </div>
     </div>
 

@@ -2094,6 +2094,15 @@
                     ":delete" => 2
                 ),true);
                 $result['strengths'] = $strengths;
+                
+                $sql = "left join tags on tags.id = drug_types.drug_type 
+                where drug_types.drug_id = :drug_id and drug_types.active != :delete";
+                $drug_types = $this->common->retriever("drug_types","drug_types.*,tags.tag as drug_type_name",$sql,array(
+                    ":drug_id" => $drug_id,
+                    ":delete" => 2
+                ),true);
+                $result['drug_types'] = $drug_types;
+                
                 return $result;
             }
             return array();
@@ -8579,7 +8588,7 @@
                     $sql_data[':user_id'] = $this->common->logged_user_id();
                 }
                 $limit = 100;
-                $sql .= " limit $skip,$limit ";
+                $sql .= " order by tags.id desc limit $skip,$limit ";
 
                 $columns = "tags.*";
                 $tags = $this->common->retriever("tags",$columns,$sql,$sql_data,true);
@@ -8618,12 +8627,20 @@
                 ) 
                 ";
 
+
                 $sql_data = array(
                     ":active" => 1,
                     ":keyword" => "%".$keyword."%",
                 );
                 if ($join_parent_ids){
                     $sql .= " and drugs.parent_id in($join_parent_ids) ";
+                }
+                if (isset($_REQUEST['drug_ids'])){
+                    if (gettype($_REQUEST['drug_ids']) != 'array'){
+                        $_REQUEST['drug_ids'] = explode(",",$_REQUEST['drug_ids']);
+                    }
+                    $join_drug_ids = $this->common->sql_in_maker($_REQUEST['drug_ids']);
+                    $sql .= " and drugs.drug_id in($join_drug_ids) ";
                 }
                 if ($this->common->logged_user_type() == "seller"){
                     $sql .= " and drugs.user_id = :user_id ";
@@ -8645,9 +8662,47 @@
                 $strengths = $this->common->retriever("drug_strengths","tags.tag as strength,tags.id,drug_strengths.drug_id",$sql,array(
                     ":delete" => 2
                 ),true);
+
+                // drug type assign
+                $sql = "left join tags on tags.id =  drug_types.drug_type 
+                where drug_types.drug_id in($join_drug_ids) and drug_types.active != :delete";
+                $drug_types = $this->common->retriever("drug_types","tags.tag as drug_type,tags.id,drug_types.drug_id",$sql,array(
+                    ":delete" => 2
+                ),true);
+                // last update assign
+                $sql = "
+                where source in($join_drug_ids) and user_row_id = :user_id and type = :type ";
+                $last_updates = $this->common->retriever("last_updates","last_updates.*",$sql,array(
+                    ":type" => "drug_info",
+                    ":user_id" => $this->common->logged_user_id(),
+                ),true);
+
                 foreach ($drugs as $index => $drug){
+                    $drugs[$index]['drug_types'] = $this->common->filter_in_array($drug_types,array("drug_id" => $drug['drug_id']));
+
                     $drugs[$index]['strengths'] = $this->common->filter_in_array($strengths,array("drug_id" => $drug['drug_id']));
+
+
+                    $filter_last_update = $this->common->filter_in_array($last_updates,array("source" => $drug['drug_id']));
+                    $drugs[$index]['last_update'] = array();
+                    foreach ($filter_last_update as $item){
+                        $drugs[$index]['last_update'][$item['type_option']] = $item['value'];
+                    }
+                    if (!$filter_last_update){
+                        $drugs[$index]['last_update'] = array(
+                            "strength" => "",
+                            "drug_type" => "",
+                            "frequency" => "",
+                            "serving" => "",
+                            "serving_type" => "",
+                            "note" => "",
+                        );
+                    }
+
                 }
+
+
+                
                 $return_object['find_data'] = $drugs;
                 $return_object['status'] = 1;
                 $return_object['limit'] = $limit;

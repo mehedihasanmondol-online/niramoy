@@ -1151,7 +1151,7 @@
 
                         $data[':image'] = $drug_image;
                         $data[':drug_id'] = $drug_id;
-                        $sql ="name=:name,drug_type=:drug_type,genetic_name=:genetic_name,company_name=:company_name,global=:global,image=:image,active=:active       
+                        $sql ="name=:name,genetic_name=:genetic_name,company_name=:company_name,global=:global,image=:image,active=:active       
                          where drug_id=:drug_id";
 
                         try {
@@ -1207,6 +1207,54 @@
                                     $sql = "active = :active where drug_id=:drug_id and strength=:strength";
                                     $activate_strength = $common->modifier("drug_strengths",$sql,$update_entries,true);
                                 }
+
+                                /// deactivate drug types
+                                $sql = "left join tags on tags.id = drug_drug_types.drug_type 
+                                where drug_drug_types.drug_id = :drug_id and drug_drug_types.active != :delete";
+                                $before_drug_types = $this->common->retriever("drug_types","drug_types.*,tags.tag as drug_type_name",$sql,array(
+                                    ":drug_id" => $drug_id,
+                                    ":delete" => 2
+                                ),true);
+                                // deactivate before drug_types
+                                $deactivate = $common->modifier("drug_types","active = :delete where drug_id = :drug_id",array(
+                                    ":drug_id" => $drug_id,
+                                    ":delete" => 2
+                                ));
+                                $update_entries = array();
+                                $drug_type_entries = array();
+                                foreach ($_REQUEST['drug_types'] as $drug_type){
+                                    $filter = $common->filter_in_array($before_drug_types,array(
+                                        "drug_type" => $drug_type
+                                    ),false);
+                                    if ($filter){
+                                        $update_entries[] = array(
+                                            ":drug_id" => $drug_id,
+                                            ":drug_type" => $drug_type,
+                                            ":active" => 1,
+                                        );
+                                    }
+                                    else{
+                                        $drug_type_entries[] = array(
+                                            ":drug_id" => $drug_id,
+                                            ":drug_type" => $drug_type,
+                                            ":time" => $common->custom_time(),
+                                            ":active" => 1,
+                                        );
+                                    }
+
+                                }
+                                if ($drug_type_entries){
+                                    $columns = "drug_id,drug_type,time,active";
+                                    $values = ":drug_id,:drug_type,:time,:active";
+                                    $save_drug_type = $common->creator("drug_types",$columns,$values,$drug_type_entries,true);
+                                }
+                                if ($update_entries){
+                                    $sql = "active = :active where drug_id=:drug_id and drug_type=:drug_type";
+                                    $activate_drug_type = $common->modifier("drug_types",$sql,$update_entries,true);
+                                }
+
+
+
 
 
 

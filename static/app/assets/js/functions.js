@@ -10299,6 +10299,36 @@ Models.get_document_save_transports = function ($rootScope,call_back) {
     }
 };
 
+Models.get_next_element = function(current_input,element_name="input",parent="body"){
+    let inputs = $(parent).find(element_name);
+    let index_number = -1;
+    let result = null;
+    inputs.filter(function (index) {
+        if ($(current_input)[0] === this){
+            index_number = index;
+        }
+    });
+    if (index_number !== -1 && inputs[index_number + 1] !== undefined){
+        result = inputs[index_number + 1];
+    }
+    return result;
+};
+Models.get_previous_element = function(current_input,element_name="input",parent="body"){
+    let inputs = $(parent).find(element_name);
+    let index_number = -1;
+    let result = null;
+    inputs.filter(function (index) {
+        if ($(current_input)[0] === this){
+            index_number = index;
+        }
+    });
+    if (index_number !== -1 && inputs[index_number - 1] !== undefined){
+        result = inputs[index_number - 1];
+    }
+    return result;
+};
+
+
 Models.tag_finder = function ($http,$rootScope,options = {}) {
     let default_options = {
         key_name:null,
@@ -10310,16 +10340,34 @@ Models.tag_finder = function ($http,$rootScope,options = {}) {
     if ($rootScope[default_options.key_name] === undefined){
         $rootScope[default_options.key_name] = {
             items:[],
-            skip:0
+            skip:[]
         };
     }
 
     function search(that,keyword,call_back=function () {}){
+        let skip = 0;
+        let key_data = $rootScope[default_options.key_name];
+        let skip_data = key_data.skip;
+        let keyword_index = Models.index_number(key_data.skip,"keyword",keyword);
+        if (keyword_index !== -1){
+            skip = skip_data[keyword_index].amount;
+        }
+
+
         let other = {};
         Models.request_sender($http,"get","estimate_tags",function (response) {
             if (response.find_data !== undefined){
-                $rootScope[default_options.key_name].skip += response.limit;
-                $rootScope[default_options.key_name].items.concat(response.find_data);
+                let key_data = $rootScope[default_options.key_name];
+                let skip_data = key_data.skip;
+                let keyword_index = Models.index_number(key_data.skip,"keyword",keyword);
+                if (keyword_index !== -1){
+                    skip_data[keyword_index].amount += response.limit;
+                }
+                else{
+                    skip_data.push({keyword:keyword,amount:response.limit});
+                }
+
+                key_data.items = key_data.items.concat(response.find_data);
                 let suggetions =  [];
                 for (let item of response.find_data){
                     suggetions.push(item.tag);
@@ -10328,36 +10376,54 @@ Models.tag_finder = function ($http,$rootScope,options = {}) {
                 call_back();
 
             }
-        },["'"+keyword+"'","'"+default_options.type+"'",0,"'"+default_options.parent_ids+"'"],other);
+        },["'"+keyword+"'","'"+default_options.type+"'",skip,"'"+default_options.parent_ids+"'"],other);
     }
 
+    let last_input_names = ["suffer_from[]","referred[]","advice[]"];
     $(default_options.element).not("[suggest-active]").suggest([],{
         onInitialize:function(elem){
-            altair_forms.textarea_autosize();
+            // altair_forms.textarea_autosize();
             $(elem).attr("suggest-active",true);
-        },
-        onKeyDown:function (element,before_source,e) {
-            let that = this;
-            if (e.which !== 8){
-                let value = $(element).val();
-                let search_result = Models.search_in_array(before_source,value);
-                if (!search_result.length && e.which === 13){
-                    search(that,value,function () {
 
-                    });
-                }
-
+            let suggetions =  [];
+            for (let item of $rootScope[default_options.key_name].items){
+                suggetions.push(item.tag);
             }
-            /// hide delete button
+            this.addOptions(suggetions);
+        },
+        onNotFound:function(element,before_source,e){
+            let value = $(element).val();
+            search(this,value,function () {
+
+            });
             let parent = $(element).closest(".suggest-input");
             let delete_button = parent.find(".delete");
             delete_button.addClass("uk-hidden");
+        },
+        onFound:function(element,before_source,e){
+            let value = $(element).val();
+        },
 
+        onTabResultNotFound:function(element,before_source,e){
+            if ($(element).closest(".line-item").length){
+                let index = last_input_names.indexOf($(element).attr("name"));
+                if (index !== -1){
+                    Models.scroll_by_document_service($(element).closest(".line-item"));
+                }
+                let next_input = Models.get_next_element(element,"input","#invoice-form-content");
+                if (next_input){
+                    next_input.focus();
+                }
+
+            }
+        },
+
+        onKeyDown:function (element,before_source,e) {
 
         },
         onAccept:function (element,source) {
             let that = this;
-            autosize.update($(element));
+            // autosize.update($(element));
             element = $(element);
             let value = element.val();
             let parent = element.closest(".suggest-input");
@@ -10387,49 +10453,13 @@ Models.tag_finder = function ($http,$rootScope,options = {}) {
                     that.deleteOption(value);
                     element.val("");
                     delete_button.addClass("uk-hidden");
-                    autosize.update(element);
+                    // autosize.update(element);
                 })
             });
 
         }
     });
 
-    // Models.tags_maker(default_options.element,{
-    //     onInitialize:function () {
-    //         let that = this;
-    //         let items  = $rootScope[default_options.key_name];
-    //         if (!items.length){
-    //             search(that,"");
-    //         }
-    //         else{
-    //             for (let item of items){
-    //                 item.label = item.tag;
-    //                 item.value = item.id;
-    //                 that.addOption(item);
-    //             }
-    //         }
-    //
-    //         $(that.$wrapper).on("keyup","input",function (e) {
-    //             let keyCode = e.keyCode || e.which;
-    //             if ($(this).val() !== ''){
-    //                 if (e.altKey && e.ctrlKey && keyCode === 78) {
-    //                     e.preventDefault();
-    //                     search(that,$(this).val());
-    //                     // Ctrl+Alt+n pressed
-    //                     return false;
-    //                 }
-    //             }
-    //
-    //         });
-    //     },
-    //     onType:function (value) {
-    //         let that = this;
-    //         if (!that.currentResults.total){
-    //             search(that,value);
-    //         }
-    //
-    //     },
-    // });
 };
 
 
@@ -10470,13 +10500,24 @@ Models.drug_finder = function ($http,$rootScope,options = {}) {
 
     Models.custom_selectize(default_options.element,{
         create: function(input) {
+            let last_update = {};
+            let filed_names = [
+                "strength","drug_type","frequency","serving","serving_type","note"
+            ];
+            for (let key of filed_names){
+                last_update[key] = "";
+            }
             return {
                 value: input,
                 label: input,
                 name: input,
                 drug_type: "",
                 genetic_name: "",
-                strengths:[]
+                strengths:[],
+                drug_id:"",
+                drug_types:[],
+                last_update:last_update,
+
 
             }
         },

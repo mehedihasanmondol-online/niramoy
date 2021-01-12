@@ -332,27 +332,6 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                             }
                         });
 
-                        /// new line maker by ctrl+enter button
-                        $(document).on("keyup keydown","#document_form .service-item input",function (e) {
-                            let that = this;
-                            let keyCode = e.keyCode || e.which;
-                            /// new service add by ctrl+enter
-                            if (e.type === "keyup"){
-                                if (e.ctrlKey && e.keyCode === 13) {
-                                    // Ctrl-Enter pressed
-                                    let empty = Models.empty_service_item();
-                                    if(!empty){
-                                        $("#document_form_append_service_btn").click();
-                                    }
-
-                                }
-                            }
-                            // enter button submit off
-                            if (keyCode === 13) {
-                                e.preventDefault();
-                                return false;
-                            }
-                        });
                     };
                     $scope.clone_side_bar = function(){
                         $timeout(function () {
@@ -386,57 +365,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         let that = this;
                         let keyCode = e.keyCode || e.which;
                         /// new service add by ctrl+enter
-                        if (e.type === "keyup"){
-                            if (keyCode === 13 || keyCode === 40) {
-                                e.stopImmediatePropagation();
-                                // Enter pressed
-                                let field_name = $(this).attr("name");
-                                if (field_name === 'quantity[]'){
-                                    $(this).closest(".service-item").find("[name='rate[]']").focus().select();
-                                }
-                                else if(field_name === 'rate[]'){
-                                    let next_service_item = Models.next_service_item_elem($(this).closest(".service-item"));
-                                    if (next_service_item.length){
-                                        let next_selector = next_service_item.find(".document-service-name");
-                                        if (next_selector.get(0) !== undefined){
-                                            if (next_selector.get(0).selectize !== undefined){
-                                                let next_service_item = next_selector.get(0).selectize;
-                                                next_service_item.focus();
-                                                let previous_service_item = Models.previous_service_item_elem($(this).closest(".service-item"));
-                                                if (previous_service_item) {
-                                                    Models.scroll_by_document_service(previous_service_item);
-                                                }
-                                                else{
-                                                    Models.scroll_by_document_service($(this).closest(".service-item"));
-                                                }
-
-                                            }
-                                        }
-
-                                    }
-                                }
-
-                            }
-                            else if (keyCode === 38) {
-                                e.stopImmediatePropagation();
-                                // Up key pressed
-                                let field_name = $(this).attr("name");
-                                if (field_name === 'rate[]'){
-                                    $(this).closest(".service-item").find("[name='quantity[]']").focus().select();
-                                }
-                                else if(field_name === 'quantity[]'){
-                                    let previous_service_item = Models.previous_service_item_elem($(this).closest(".service-item"));
-                                    if (previous_service_item.length){
-                                        Models.scroll_by_document_service(previous_service_item);
-                                        previous_service_item.find("[name='rate[]']").focus().select();
-                                    }
-                                }
-
-                            }
-
-
-                        }
-                        else if(e.type === "keydown") {
+                        if(e.type === "keydown") {
                             if (e.ctrlKey && keyCode === 13) {
                                 e.stopImmediatePropagation();
                                 e.preventDefault();
@@ -453,12 +382,6 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                             }
                         }
 
-                        // enter button submit off
-                        if (keyCode === 13 || keyCode === 9) {
-                            e.stopImmediatePropagation();
-                            e.preventDefault();
-                            return false;
-                        }
                     });
 
                     $(document).on("keyup keydown","body",function (e) {
@@ -1223,6 +1146,26 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                         $timeout(function () {
                                             altair_documents.open_document($http, $scope);
                                         });
+                                        if (data.new_found !== undefined){
+                                            for (let key in data.new_found){
+                                                for(let item of data.new_found[key]){
+                                                    $rootScope["document_"+key].items.push(item);
+                                                }
+
+
+                                            }
+                                        }
+
+                                        let items = data.drugs;
+                                        for (let item of items){
+                                            let drug_id = item.drug_id;
+                                            let item_index = Models.find_index($rootScope['document_drug'].items,"drug_id",drug_id);
+                                            if (item_index !== -1){
+                                                $rootScope['document_drug'].items.splice(item_index,1);
+                                            }
+                                        }
+                                        $rootScope['document_drug'].items = $rootScope['document_drug'].items.concat(items);
+
                                     }
                                 },[],other);
 
@@ -2246,7 +2189,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                         $(".user-info").html(compile);
                                         Models.scroll_by_document_service(".prescription-blocks");
                                         let first_complain = $(".complain-item:nth-of-type(1)");
-                                        first_complain.find("[name='complain[]']").focus();
+                                        first_complain.find("[name='complain[]']").eq(0).focus();
                                         $(".age").text(data.age);
                                         $(".gender").text(data.gender);
                                     }

@@ -25,10 +25,15 @@ app.register.controller("edit_drug",['$scope','$http','$rootScope','service','$l
 
                 Models.image_size_adjustment();
                 Models.dropify();
+                let type_ids = [];
+                for(let item of $scope.item.drug_types){
+                    type_ids.push(item.drug_type);
+                }
                 let options = {
                     type:"drug_type",
                     class_name:".type-chooser",
-                    default_value:$scope.item.drug_type
+                    default_value:type_ids,
+                    multiple:true
                 };
                 Models.tag_chooser($http,$scope,function (element) {
 

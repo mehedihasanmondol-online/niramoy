@@ -2427,3 +2427,6 @@ span.fancytree-title .uk-dropdown p {
 	position: relative;
 	z-index: 10;
 }
+.selectize-control.user-selector,.selectize-control.user-selector .selectize-input.items {
+	min-height: 67px;
+}

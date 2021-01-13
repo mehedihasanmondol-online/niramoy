@@ -1,5 +1,6 @@
 // profile edit
 app.register.controller("edit-profile",['$scope','$http','$rootScope','service','$location','$route','$timeout','$routeParams',function ($scope,$http,$rootScope,service,$location,$route,$timeout,$routeParams) {
+    $scope.page_title = "Edit profile";
     Models.get_basic_info($http,$rootScope,function () {
         let user_id = $routeParams.user_id;
         let member_id = "";
@@ -22,6 +23,7 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
 
         Models.get_profile_content($http,$rootScope,$routeParams,function (data) {
             $scope.user = data;
+            $scope.user_type = Models.id_type_name($scope.user.user_id,$rootScope);
             if ($scope.user.login_schedule === ""){
                 $scope.user.login_schedule = null;
             }
@@ -57,23 +59,6 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
                 let options = {
                     type:"designation",
                     default_value:data.designation_id,
-                    // onChange:function (value,instance) {
-                    //     let options = Models.get_list_from_selectize(instance);
-                    //     let option_info = Models.custom_filter(options,"value",value);
-                    //     if (option_info !== undefined){
-                    //         let tag_name = option_info.label;
-                    //         if (tag_name === "MPO"){
-                    //             $scope.$apply(function () {
-                    //                 $scope.mpo_switch = 1;
-                    //             });
-                    //         }
-                    //         else{
-                    //             $scope.$apply(function () {
-                    //                 $scope.mpo_switch = 0;
-                    //             });
-                    //         }
-                    //     }
-                    // }
                 };
                 Models.tag_chooser($http,$scope,function (element) {
 
@@ -101,9 +86,25 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
 
                 },options);
 
-                // if (data.designation === "MPO"){
-                //     $scope.mpo_switch = 1;
-                // }
+                if ($scope.user_type == "seller"){
+                    let speciality_ids = [];
+                    for(let item of $scope.user.specialities){
+                        speciality_ids.push(item.speciality);
+                    }
+                    options = {
+                        type:"speciality",
+                        class_name:".speciality-chooser",
+                        multiple:true,
+                        editable:false,
+                        default_value:speciality_ids
+                    };
+
+                    Models.tag_chooser($http,$scope,function (element) {
+
+                    },options);
+                }
+
+
                 let weekly_calender = null;
                 let weekly_calender_init = null;
                 if (Number($scope.user.login_schedule_switch)){

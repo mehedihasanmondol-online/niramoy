@@ -321,6 +321,79 @@
                                     }catch (Exception $exception){
                                         $return_object['errors'][] = "Record activities failed for ".$exception->getMessage();
                                     }
+                                    //speciality update
+                                    if ($controller_type == "seller"){
+                                        if (isset($_REQUEST['speciality'])){
+                                            // set the user id in permission parts
+                                            $i = 0;
+                                            $specialities = $_REQUEST['speciality'];
+
+                                            /// check all menu id exist/assigned in permission parts
+                                            /// send new data for not existence accesses
+                                            $join = $common->sql_in_maker($specialities);
+                                            $check_sql = "where user_id=:user_id and speciality in($join)";
+                                            $check_sql_data = array(
+                                                ":user_id" => $user_id,
+                                            );
+                                            $check_finder = $this->common->retriever("specialities","speciality",$check_sql,$check_sql_data,true);
+                                            $new_entries = array();
+                                            $update_entries = array();
+                                            foreach ($specialities as $id){
+                                                $filter_keys = array(
+                                                    "speciality" => $id
+                                                );
+                                                $check_in_finder = $common->filter_in_array($check_finder,$filter_keys,false);
+                                                if (!$check_in_finder){
+                                                    $new_object = array(
+                                                        ":user_id" => $user_id,
+                                                        ":speciality" => $id,
+                                                        ":active" => 1,
+                                                        ":time" => $common->custom_time()
+                                                    );
+                                                    $new_entries[] = $new_object;
+                                                }
+                                                else{
+                                                    $update_entries[] =array(
+                                                        ":user_id" => $user_id,
+                                                        ":speciality" => $id,
+                                                        ":active" => 1,
+                                                    );
+                                                }
+                                            }
+                                            $deactivate_before = $common->modifier("specialities","active = :delete where user_id = :user_id",array(
+                                                ":user_id" => $user_id,
+                                                ":delete" => 2
+                                            ));
+
+                                            if ($new_entries){
+                                                $columns = "user_id,speciality,time,active";
+                                                $values = ":user_id,:speciality,:value,:time,:active";
+                                                try{
+                                                    $send = $common->creator("specialities",$columns,$values,$new_entries,true);
+                                                    if (!$send){
+                                                        $return_object['errors'][] = "New entry failed for permission branches";
+                                                    }
+                                                }catch (Exception $exception){
+                                                    $return_object['errors'][] = "speciality new entry failed for ".$exception->getMessage();
+                                                }
+
+                                            }
+                                            if ($update_entries){
+                                                $sql = "active = :active where user_id=:user_id and speciality=:speciality";
+                                                try{
+                                                    $send = $common->modifier("specialities",$sql,$update_entries,true);
+                                                    if (!$send){
+                                                        $return_object['errors'][] = "Update entry failed for permission branches";
+                                                    }
+                                                }catch (Exception $exception){
+                                                    $return_object['errors'][] = "speciality update entry failed for ".$exception->getMessage();
+                                                }
+
+                                            }
+
+
+                                        }
+                                    }
                                     /// access menu and permission part access data entry
                                     if ($_REQUEST['user_id'] !=$_SESSION['logged_user_id']){
                                         if ($controller_type == "admin" or $controller_type == "worker" or $controller_type == "seller"){
@@ -543,7 +616,12 @@
 
 
                                         }
+
                                     }
+                                    else{
+                                        $return_object['profile_info'] = $this->retriever->controller_info($user_id);
+                                    }
+
 
                                 }
                                 else{

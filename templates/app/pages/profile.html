@@ -55,6 +55,12 @@
                                                 <br>
                                                 ((user.email))
                                             </div>
+                                            <div class="uk-width-medium-1-2" ng-if="user_type == 'seller'">
+                                                <label><b>Speciality</b></label>
+                                                <br>
+                                                ((user.speciality))
+                                            </div>
+
                                             <div class="uk-width-medium-1-2" ng-if="user_type != 'seller'">
                                                 <label ><b>Second contact</b></label>
                                                 <br>

@@ -297,6 +297,18 @@
                             $user_info['store_member_id'] = $branch_info['member_id'];
                         }
                     }
+                    $sql = " left join tags on tags.id = specialities.speciality 
+                    where specialities.user_id = :user_id and specialities.active != :delete";
+                    $specialities = $this->common->retriever("specialities","specialities.*,tags.tag as speciality_name",$sql,array(
+                        ":user_id" => $user_id,
+                        ":delete" => 2
+                    ),true);
+                    $user_info['specialities'] = $specialities;
+                    $speciality_data = array();
+                    foreach($specialities as $item){
+                        $speciality_data[] = $item['speciality_name'];
+                    }
+                    $user_info['speciality'] = join(", ",$speciality_data);
                 }
 
 

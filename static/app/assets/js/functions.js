@@ -10405,6 +10405,7 @@ Models.tag_finder = function ($http,$rootScope,options = {}) {
         },
 
         onTabResultNotFound:function(element,before_source,e){
+            console.log("tab");
             if ($(element).closest(".line-item").length){
                 let index = last_input_names.indexOf($(element).attr("name"));
                 if (index !== -1){
@@ -10437,13 +10438,12 @@ Models.tag_finder = function ($http,$rootScope,options = {}) {
                 Models.confirm(function () {
                     let other = {
                         data:{
-                            document_type:$scope.doc_type,
-                            document_type_option:$scope.document_sub_type,
-                            type:type,
-                            value:value
+                            type:default_options.type,
+                            tags:value,
+                            delete_by_tag:true
                         }
                     };
-                    Models.request_sender($http,"other","document_helper_delete",function (data) {
+                    Models.request_sender($http,"other","tags_deleter",function (data) {
                         if (data.status){
                             // Models.notify("Deleted");
                         }else{
@@ -10476,16 +10476,38 @@ Models.drug_finder = function ($http,$rootScope,options = {}) {
     if ($rootScope[default_options.key_name] === undefined){
         $rootScope[default_options.key_name] = {
             items:[],
-            skip:0
+            skip:[]
         };
     }
 
-    function search(that,keyword,skip,call_back=function () {}){
-        let other = {};
+    function search(that,keyword,call_back=function () {},default_drug_id=null){
+        let skip = 0;
+        let key_data = $rootScope[default_options.key_name];
+        let skip_data = key_data.skip;
+        let keyword_index = Models.index_number(key_data.skip,"keyword",keyword);
+        if (keyword_index !== -1){
+            skip = skip_data[keyword_index].amount;
+        }
+
+        let other = {
+            data:{}
+        };
+        if (default_drug_id){
+            other.data.drug_ids = default_drug_id;
+        }
         Models.request_sender($http,"get","estimate_drugs",function (response) {
             if (response.find_data !== undefined){
-                $rootScope[default_options.key_name].skip += response.limit;
-                $rootScope[default_options.key_name].items.concat(response.find_data);
+                let key_data = $rootScope[default_options.key_name];
+                let skip_data = key_data.skip;
+                let keyword_index = Models.index_number(key_data.skip,"keyword",keyword);
+                if (keyword_index !== -1){
+                    skip_data[keyword_index].amount += response.limit;
+                }
+                else{
+                    skip_data.push({keyword:keyword,amount:response.limit});
+                }
+
+                key_data.items = key_data.items.concat(response.find_data);
 
                 for (let item of response.find_data){
                     item.label = item.name;
@@ -10508,7 +10530,7 @@ Models.drug_finder = function ($http,$rootScope,options = {}) {
                 last_update[key] = "";
             }
             return {
-                value: input,
+                value: 'new',
                 label: input,
                 name: input,
                 drug_type: "",
@@ -10526,15 +10548,28 @@ Models.drug_finder = function ($http,$rootScope,options = {}) {
         },
         onInitialize:function () {
             let that = this;
+            let default_value = $(that.$input).attr("data-default-value");
             let items  = $rootScope[default_options.key_name];
             if (!items.length){
-                search(that,"",0);
+                if (default_value !== undefined){
+                    search(that,"",function () {
+                        that.setValue(default_value);
+                    },default_value);
+                }
+                else{
+                    search(that,"");
+                }
+
             }
             else{
                 for (let item of items){
-                    item.label = item.tag;
-                    item.value = item.id;
+                    item.label = item.name;
+                    item.value = item.drug_id;
                     that.addOption(item);
+                    if (item.drug_id === default_value){
+                        that.setValue(item.drug_id);
+
+                    }
                 }
             }
 
@@ -10543,7 +10578,7 @@ Models.drug_finder = function ($http,$rootScope,options = {}) {
                 if ($(this).val() !== ''){
                     if (e.altKey && e.ctrlKey && keyCode === 78) {
                         e.preventDefault();
-                        search(that,$(this).val(),$rootScope[default_options.key_name].skip);
+                        search(that,$(this).val());
                         // Ctrl+Alt+n pressed
                         return false;
                     }
@@ -10554,7 +10589,7 @@ Models.drug_finder = function ($http,$rootScope,options = {}) {
         onType:function (value) {
             let that = this;
             if (!that.currentResults.total){
-                search(that,value,$rootScope[default_options.key_name].skip);
+                search(that,value);
             }
 
         },

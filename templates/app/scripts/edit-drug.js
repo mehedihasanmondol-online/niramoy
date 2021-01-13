@@ -9,7 +9,6 @@ app.register.controller("edit_drug",['$scope','$http','$rootScope','service','$l
         let drug_id = $routeParams.drug_id;
         Models.request_sender($http,"get","drug_info",function (data) {
             $scope.item = data;
-            console.log(data)
             $timeout(function () {
 
                 Models.init_requirement();
@@ -51,6 +50,7 @@ app.register.controller("edit_drug",['$scope','$http','$rootScope','service','$l
                 Models.tag_chooser($http,$scope,function (element) {
 
                 },options);
+
 
                 options = {
                     type:"genetic_name",

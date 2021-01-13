@@ -708,7 +708,8 @@ class other{
                 "invoice_bill_return_items","invoice_bill_transports","manufactures","manufacture_items","payments","payment_requests",
                 "receipts","receipt_items","recognition_slips","recognition_slip_items","recognition_slip_item_adjustments",
                 "services","service_items","sms_recharges","support_images","transfer_bills","transfer_bill_items","transfer_bill_transports",
-                "user_sales_records","accounts","accounts_ending_balances"
+                "user_sales_records","accounts","accounts_ending_balances","prescriptions","prescription_drugs","prescription_advices","prescription_complains",
+                "prescription_investigations",
                 );
             foreach ($clear_tables as $table_name){
                 $truncate_tables[] = "TRUNCATE `".$table_name."`";
@@ -4866,15 +4867,40 @@ class other{
             );
             try{
                 if (isset($_REQUEST['tags'])){
-                    $tags = explode(",",$_REQUEST['tags']);
-                    $sql = "active=:active where id=:id";
-                    $delete_data = array();
-                    foreach ($tags as $tag_id){
-                        $delete_data[] = array(
-                            ":active" => 2,
-                            ":id" => $tag_id
-                        );
+                    $tags = $_REQUEST['tags'];
+                    if (gettype($tags) != "array"){
+                        $tags = explode(",",$_REQUEST['tags']);
                     }
+
+                    $sql = "active=:active where id=:id";
+                    if (isset($_REQUEST['delete_by_tag'])){
+                        $sql = "active=:active where tag=:id";
+                    }
+                    $delete_data = array();
+                    $controller_type = $this->common->logged_user_type();
+                    $logged_user_id = $this->common->logged_user_id();
+                    if ($controller_type == "seller"){
+                        $sql .= " and user_id = :user_id ";
+                    }
+                    foreach ($tags as $tag_id){
+
+                        if ($controller_type == "seller"){
+                            $delete_data[] = array(
+                                ":active" => 2,
+                                ":id" => $tag_id,
+                                ":user_id" => $logged_user_id,
+                            );
+                        }
+                        else{
+                            $delete_data[] = array(
+                                ":active" => 2,
+                                ":id" => $tag_id
+                            );
+                        }
+
+
+                    }
+
                     $delete = $this->common->modifier("tags",$sql,$delete_data,true);
                     if (!$delete){
                         $return_object['errors'][] = "Tags delete failed";

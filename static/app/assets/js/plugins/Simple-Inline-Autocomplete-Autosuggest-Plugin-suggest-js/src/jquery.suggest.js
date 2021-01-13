@@ -189,7 +189,10 @@
               return false;
             }
             else{
-              settings.onTabResultNotFound(this,source,e)
+              if (code == 9){
+                  settings.onTabResultNotFound(this,source,e)
+              }
+
             }
           }
 

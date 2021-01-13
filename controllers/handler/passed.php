@@ -3455,7 +3455,7 @@
                                 ":drug_name" => $drug_name,
                             );
 
-                            if (!$drug_id){
+                            if ($drug_id == "new"){
                                 $new_items[] = array(
                                     "strength" => $strength,
                                     "drug_type" => $drug_type,
@@ -3466,6 +3466,8 @@
                             }
                         }
 
+//                        echo "<pre>";
+//                        print_r($new_items);
                         if ($new_items){
                             $tag_types = $common->sql_in_maker(array("drug_type","strength"));
                             $join_tags = $common->sql_in_maker(array_merge($new_drug_strengths,$new_drug_types));
@@ -3507,6 +3509,7 @@
                                     );
                                 }
                             }
+
                             $new_tag_columns = "tag,type,user_id,active,time";
                             $new_tag_values = ":tag,:type,:user_id,:active,:time";
 
@@ -3555,7 +3558,7 @@
                                             "tag" => $item['strength'],
                                         ),false);
                                         if ($filter_strength){
-                                            $strength_id[] = $filter_strength['id'];
+                                            $strength_id = $filter_strength['id'];
                                         }
                                         $new_drug_strength_entries[] = array(
                                             ":drug_id" => $drug_id,
@@ -3563,13 +3566,14 @@
                                             ":strength" => $strength_id,
                                             ":active" => 1,
                                         );
+
                                         $drug_type_id = 0;
                                         $filter_drug_type = $common->filter_in_array($before_tags,array(
                                             "type" => "drug_type",
                                             "tag" => $item['drug_type'],
                                         ),false);
                                         if ($filter_drug_type){
-                                            $drug_type_id[] = $filter_drug_type['id'];
+                                            $drug_type_id = $filter_drug_type['id'];
                                         }
                                         $new_drug_type_entries[] = array(
                                             ":drug_id" => $drug_id,
@@ -3595,7 +3599,7 @@
                             // new drug,new strenth,new drug type save
                             if ($new_drug_entries){
                                 try{
-                                    $update_last_udpate = $common->change_last_update($id_type,$last_amount_of_item_id,$option,false,$logged_user_row_id,$device);
+                                    $update_last_udpate = $common->change_last_update($id_type,$last_amount_of_drug_id,$option,false,$logged_user_row_id,$device);
                                     if ($update_last_udpate){
                                         $columns = "drug_id,time,active,user_id,name,drug_type,genetic_name,company_name,global,image";
                                         $values = ":drug_id,:time,:active,:user_id,:name,:drug_type,:genetic_name,:company_name,:global,:image";
@@ -3621,6 +3625,18 @@
                                                 ),false);
                                                 if ($filter){
                                                     $_REQUEST["drug_id"][$index] = $filter['drug_id'];
+                                                }
+                                            }
+
+                                            /// merge new drug ids of drug entries
+                                            foreach ($drug_entries as $index => $entry){
+                                                if ($entry[':drug_id'] == "new"){
+                                                    $filter_new_drug = $common->filter_in_array($new_items,array(
+                                                        "name" => $entry[':drug_name']
+                                                    ),false);
+                                                    if ($filter_new_drug){
+                                                        $drug_entries[$index][':drug_id'] = $filter_new_drug['drug_id'];
+                                                    }
                                                 }
                                             }
 
@@ -3669,6 +3685,7 @@
                                 );
                                 $available_complains[] = $complain;
                                 $available_tags["complain"][] = $complain;
+                                $available_tags["suffer_from"][] = $suffer_from;
 
                             }
 

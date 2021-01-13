@@ -2079,6 +2079,7 @@
             left join tags as type_info on type_info.id = drugs.drug_type 
             left join tags as genetic_name_info on genetic_name_info.id = drugs.genetic_name 
             left join tags as company_name_info on company_name_info.id = drugs.company_name 
+            where drugs.drug_id = :drug_id 
              ";
             $sql_data = array(
                 ":drug_id" => $drug_id,
@@ -4427,9 +4428,10 @@
             left join customer_vendors on customer_vendors.user_id = prescriptions.receiver_id  
             left join controllers as prepare on prescriptions.creator=prepare.user_id 
             left join branches on branches.branch_id = documents.branch_id 
-             where documents.document_id = :document_id ";
+             where documents.document_id = :document_id and prescriptions.active != :delete ";
             $data = array(
-                ":document_id" => $document_id
+                ":document_id" => $document_id,
+                ":delete" => 2,
             );
 
             $columns = "prescriptions.*,customer_vendors.name as receiver_name,customer_vendors.address_line_1 as receiver_address_line_1,
@@ -4461,6 +4463,7 @@
                 $prescription_info['print_date'] = $print_date;
                 $prescription_info['invoice_date'] = $invoice_date;
                 $prescription_info['document_id'] = $document_id;
+                $prescription_info['issue_date'] = $this->common->text_date_time("Y-m-d",$issue_date);
 
                 $prescription_info['receiver_age'] = $this->common->age_calculator($prescription_info['birth_date']);
                 $prescription_info['receiver_gender'] = $this->common->readable_text($prescription_info['receiver_gender']);
@@ -4476,36 +4479,38 @@
 
                 $document_row_id = $prescription_info['document_row_id'];
                 $item_sql = "
-                where prescription_drugs.document_row_id = :document_row_id ";
+                where prescription_drugs.document_row_id = :document_row_id and prescription_drugs.active != :delete ";
                 $items = $this->common->retriever("prescription_drugs","prescription_drugs.*",$item_sql,array(
-                    ":document_row_id" => $document_row_id
+                    ":document_row_id" => $document_row_id,
+                    ":delete" => 2,
                 ),true);
                 $prescription_info['drugs'] = $items;
 
                 // complain
                 $item_sql = "
-                where prescription_complains.document_row_id = :document_row_id ";
+                where prescription_complains.document_row_id = :document_row_id and prescription_complains.active != :delete ";
                 $items = $this->common->retriever("prescription_complains","prescription_complains.*",$item_sql,array(
-                    ":document_row_id" => $document_row_id
+                    ":document_row_id" => $document_row_id,
+                    ":delete" => 2,
                 ),true);
-                foreach ($items as $index => $item){
-                    $items[$index]['suffer_from'] = $this->common->text_date_time("D M, Y",$item['suffer_from']);
-                }
+
                 $prescription_info['complains'] = $items;
 
                 // prescription_advices
                 $item_sql = "
-                where prescription_advices.document_row_id = :document_row_id ";
+                where prescription_advices.document_row_id = :document_row_id and prescription_advices.active != :delete ";
                 $items = $this->common->retriever("prescription_advices","prescription_advices.*",$item_sql,array(
-                    ":document_row_id" => $document_row_id
+                    ":document_row_id" => $document_row_id,
+                    ":delete" => 2,
                 ),true);
                 $prescription_info['advices'] = $items;
 
                 // prescription_advices
                 $item_sql = "
-                where prescription_investigations.document_row_id = :document_row_id ";
+                where prescription_investigations.document_row_id = :document_row_id and prescription_investigations.active != :delete ";
                 $items = $this->common->retriever("prescription_investigations","prescription_investigations.*",$item_sql,array(
-                    ":document_row_id" => $document_row_id
+                    ":document_row_id" => $document_row_id,
+                    ":delete" => 2,
                 ),true);
                 $prescription_info['investigations'] = $items;
 
@@ -8026,6 +8031,10 @@
                     if ($this->common->logged_user_type() == "seller"){
                         $sql .= " and customer_vendors.branch_id = :branch_id ";
                         $sql_data[':branch_id'] = $this->common->logged_branch_id();
+                    }
+                    if (isset($_REQUEST['user_id'])){
+                        $sql .= " and customer_vendors.user_id = :user_id ";
+                        $sql_data[':user_id'] = $_REQUEST['user_id'];
                     }
 
                     if (!$limit){

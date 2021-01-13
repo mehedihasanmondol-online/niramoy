@@ -1277,7 +1277,565 @@
             }
             return $return_object;
         }
+        function edit_prescription(){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $common = $this->common;
+            $validation = $this->validator->prescription_info_validator();
+            if (!$validation['status']){
+                $messages = $validation['messages'];
+                $errors = $validation['errors'];
+                $return_object['errors'] = $errors;
+                $return_object['messages'] = $messages;
 
+            }
+            else{
+                $time = $common->custom_time();
+                $user_cookies = $common->user_cookies_data();
+                $logged_user_id = $user_cookies['logged_user_id'];
+                $logged_user_row_id = $user_cookies['logged_user_row_id'];
+                $device = $user_cookies['device'];
+                $logged_branch_id = $common->logged_branch_id();
+
+                /// define some variable
+                $id_maker = "";
+
+                $time = $common->custom_time();
+
+                $document_type = "service";
+                $document_sub_type = "prescription";
+                $delivery_change_data = array();
+                $advice_entries = array();
+                $complain_entries = array();
+                $investigation_entries = array();
+                $drug_entries = array();
+
+                try{
+                    if (true) {
+                        $prescription_row_id = $_REQUEST['document_row_id'];
+                        $prescription_data = array(
+                            ":document_row_id" => $prescription_row_id,
+                            ":receiver_id" => $_REQUEST['receiver_id'],
+                            ":time" => $time,
+                            ":issue_date" => $_REQUEST['issue_date'],
+                            ":active" => 1,
+                            ":creator" => $logged_user_id,
+                        );
+
+                        $new_items = array();
+
+                        $new_drug_types = array();
+                        $new_drug_strengths = array();
+                        /// prescription new items entries data
+                        foreach ($_REQUEST['drug_id'] as $index => $drug_id){
+                            $strength = $_REQUEST['strength'][$index];
+                            $drug_type = $_REQUEST['drug_type'][$index];
+                            $frequency = $_REQUEST['frequency'][$index];
+                            $serving = $_REQUEST['serving'][$index];
+                            $drug_name = $_REQUEST['drug_name'][$index];
+                            $note = $_REQUEST['note'][$index];
+                            $serving_type = $_REQUEST['serving_type'][$index];
+                            $drug_entries[] = array(
+                                ":document_row_id" => $prescription_row_id,
+                                ":drug_id" => $drug_id,
+                                ":active" => 1,
+                                ":time" => $time,
+                                ":strength" => $strength,
+                                ":drug_type" => $drug_type,
+                                ":frequency" => $frequency,
+                                ":serving" => $serving,
+                                ":serving_type" => $serving_type,
+                                ":note" => $note,
+                                ":drug_name" => $drug_name,
+                            );
+
+                            if ($drug_id == "new"){
+                                $new_items[] = array(
+                                    "strength" => $strength,
+                                    "drug_type" => $drug_type,
+                                    "name" => $drug_name
+                                );
+                                $new_drug_types[] = $drug_type;
+                                $new_drug_strengths[] = $strength;
+                            }
+                        }
+
+//                        echo "<pre>";
+//                        print_r($new_items);
+                        if ($new_items){
+                            $tag_types = $common->sql_in_maker(array("drug_type","strength"));
+                            $join_tags = $common->sql_in_maker(array_merge($new_drug_strengths,$new_drug_types));
+                            $before_tags = $common->retriever("tags","*","where type in($tag_types) and tag in($join_tags) and active != :delete",array(
+                                ":delete" => 2
+                            ),true);
+                            $new_tag_entries = array();
+
+                            foreach ($new_drug_types as $drug_type){
+                                $filter = $common->filter_in_array($before_tags,array(
+                                    "type" => "drug_type",
+                                    "tag" => $drug_type
+                                ),false);
+                                if (!$filter){
+                                    $new_tag_entries[] = array(
+                                        ":tag" => $drug_type,
+                                        ":type" => "drug_type",
+                                        ":user_id" => $logged_user_id,
+                                        ":active" => 1,
+                                        ":time" => $time,
+
+                                    );
+                                }
+                            }
+
+                            foreach ($new_drug_strengths as $strength){
+                                $filter = $common->filter_in_array($before_tags,array(
+                                    "type" => "strength",
+                                    "tag" => $strength
+                                ),false);
+                                if (!$filter){
+                                    $new_tag_entries[] = array(
+                                        ":tag" => $strength,
+                                        ":type" => "strength",
+                                        ":user_id" => $logged_user_id,
+                                        ":active" => 1,
+                                        ":time" => $time,
+
+                                    );
+                                }
+                            }
+
+                            $new_tag_columns = "tag,type,user_id,active,time";
+                            $new_tag_values = ":tag,:type,:user_id,:active,:time";
+
+                            if ($new_tag_entries){
+                                $send = $common->creator("tags",$new_tag_columns,$new_tag_values,$new_tag_entries,true);
+                                if ($send){
+                                    $before_tags = $common->retriever("tags","*","where type in($tag_types) and tag in($join_tags) and active != :delete",array(
+                                        ":delete" => 2
+                                    ),true);
+
+                                }
+                                else{
+                                    $return_object['errors'][] = "New $type data send failed";
+                                }
+                            }
+
+                            $drug_ids = array();
+                            $new_drug_entries = array();
+                            $new_drug_type_entries = array();
+                            $new_drug_strength_entries = array();
+                            $id_type = "drug";
+                            $option = "user_id";
+                            $last_amount_of_drug_id = $common->get_last_amount($id_type,$option,$logged_user_row_id,$device);
+
+                            foreach ($new_items as $index => $item){
+                                try{
+                                    $id_maker = new id_maker($id_type,$logged_user_row_id,$device,"",$last_amount_of_drug_id,$common->connection);
+                                    $drug_id = $id_maker->generate_id;
+                                    if ($drug_id){
+                                        $last_amount_of_drug_id += 1;
+                                        $new_drug_entries[] = array(
+                                            ":drug_id" => $drug_id,
+                                            ":time" => $time,
+                                            ":active" => 1,
+                                            ":user_id" => $logged_user_id,
+                                            ":name" => $item['name'],
+                                            ":drug_type" => "",
+                                            ":genetic_name" => "",
+                                            ":company_name" => "",
+                                            ":global" => 0,
+                                            ":image" => $common->default_image("drug"),
+                                        );
+                                        $strength_id = 0;
+                                        $filter_strength = $common->filter_in_array($before_tags,array(
+                                            "type" => "strength",
+                                            "tag" => $item['strength'],
+                                        ),false);
+                                        if ($filter_strength){
+                                            $strength_id = $filter_strength['id'];
+                                        }
+                                        $new_drug_strength_entries[] = array(
+                                            ":drug_id" => $drug_id,
+                                            ":time" => $time,
+                                            ":strength" => $strength_id,
+                                            ":active" => 1,
+                                        );
+
+                                        $drug_type_id = 0;
+                                        $filter_drug_type = $common->filter_in_array($before_tags,array(
+                                            "type" => "drug_type",
+                                            "tag" => $item['drug_type'],
+                                        ),false);
+                                        if ($filter_drug_type){
+                                            $drug_type_id = $filter_drug_type['id'];
+                                        }
+                                        $new_drug_type_entries[] = array(
+                                            ":drug_id" => $drug_id,
+                                            ":time" => $time,
+                                            ":drug_type" => $drug_type_id,
+                                            ":active" => 1,
+                                        );
+
+
+                                        $new_items[$index]['drug_id'] = $drug_id;
+                                        $drug_ids[] = $drug_id;
+                                    }
+                                    else{
+                                        $return_object['errors'][] = "Item id empty" ;
+                                    }
+                                }catch (Exception $exception){
+                                    $return_object['errors'][] = "Id generate failed" .$exception->getMessage();
+
+                                }
+
+
+                            }
+                            // new drug,new strenth,new drug type save
+                            if ($new_drug_entries){
+                                try{
+                                    $update_last_udpate = $common->change_last_update($id_type,$last_amount_of_drug_id,$option,false,$logged_user_row_id,$device);
+                                    if ($update_last_udpate){
+                                        $columns = "drug_id,time,active,user_id,name,drug_type,genetic_name,company_name,global,image";
+                                        $values = ":drug_id,:time,:active,:user_id,:name,:drug_type,:genetic_name,:company_name,:global,:image";
+                                        $send = $common->creator("drugs",$columns,$values,$new_drug_entries,true);
+                                        if ($send){
+
+                                            if($new_drug_strength_entries){
+                                                $columns = "drug_id,time,active,strength";
+                                                $values = ":drug_id,:time,:active,:strength";
+                                                $send = $common->creator("drug_strengths",$columns,$values,$new_drug_strength_entries,true);
+
+                                            }
+                                            if($new_drug_type_entries){
+                                                $columns = "drug_id,time,active,drug_type";
+                                                $values = ":drug_id,:time,:active,:drug_type";
+                                                $send = $common->creator("drug_types",$columns,$values,$new_drug_type_entries,true);
+
+                                            }
+                                            foreach ($_REQUEST['drug_name'] as $index => $drug_name){
+
+                                                $filter = $common->filter_in_array($new_items,array(
+                                                    "name" => $drug_name
+                                                ),false);
+                                                if ($filter){
+                                                    $_REQUEST["drug_id"][$index] = $filter['drug_id'];
+                                                }
+                                            }
+
+                                            /// merge new drug ids of drug entries
+                                            foreach ($drug_entries as $index => $entry){
+                                                if ($entry[':drug_id'] == "new"){
+                                                    $filter_new_drug = $common->filter_in_array($new_items,array(
+                                                        "name" => $entry[':drug_name']
+                                                    ),false);
+                                                    if ($filter_new_drug){
+                                                        $drug_entries[$index][':drug_id'] = $filter_new_drug['drug_id'];
+                                                    }
+                                                }
+                                            }
+
+
+                                        }
+                                    }
+                                    else{
+                                        $return_object['errors'][] = "Last update failed of item create counting";
+                                    }
+                                }catch (Exception $exception){
+                                    $return_object['errors'][] = $exception->getMessage();
+                                }
+
+                            }
+                        }
+                        if (!isset($_REQUEST['complain'])){
+                            $_REQUEST['complain'] = array();
+                        }
+                        if (!isset($_REQUEST['complain'])){
+                            $_REQUEST['complain'] = array();
+                        }
+                        if (!isset($_REQUEST['investigation'])){
+                            $_REQUEST['investigation'] = array();
+                        }
+                        if (!isset($_REQUEST['advice'])){
+                            $_REQUEST['advice'] = array();
+                        }
+
+                        $available_tags = array(
+
+                        );
+                        $tag_types = array("advice","complain","referred","investigation","suffer_from");
+                        foreach ($tag_types as $type){
+                            $available_tags[$type] = array();
+                        }
+                        /// prescription new complain entries data
+                        foreach ($_REQUEST['complain'] as $index => $complain){
+                            if ($complain){
+                                $suffer_from = $_REQUEST['suffer_from'][$index];
+                                $complain_entries[] = array(
+                                    ":document_row_id" => $prescription_row_id,
+                                    ":complain" => $complain,
+                                    ":suffer_from" => $suffer_from,
+                                    ":active" => 1,
+                                    ":time" => $time,
+                                );
+                                $available_complains[] = $complain;
+                                $available_tags["complain"][] = $complain;
+                                $available_tags["suffer_from"][] = $suffer_from;
+
+                            }
+
+                        }
+                        /// prescription new investigation entries data
+                        foreach ($_REQUEST['investigation'] as $index => $investigation){
+                            if ($investigation){
+                                $referred = $_REQUEST['referred'][$index];
+                                $investigation_entries[] = array(
+                                    ":document_row_id" => $prescription_row_id,
+                                    ":investigation" => $investigation,
+                                    ":referred" => $referred,
+                                    ":active" => 1,
+                                    ":time" => $time,
+                                );
+                                $available_investigations[] = $investigation;
+                                $available_referrers[] = $referred;
+                                $available_tags["investigation"][] = $investigation;
+                                $available_tags["referred"][] = $referred;
+                            }
+
+                        }
+
+                        /// prescription new advice entries data
+                        foreach ($_REQUEST['advice'] as $index => $advice){
+                            if ($advice){
+                                $advice_entries[] = array(
+                                    ":document_row_id" => $prescription_row_id,
+                                    ":advice" => $advice,
+                                    ":active" => 1,
+                                    ":time" => $time,
+                                );
+                                $available_advices[] = $advice;
+                                $available_tags["advice"][] = $advice;
+                            }
+
+                        }
+                        try {
+                            //// deactivated before all information of this prescription
+                            $sql = "active = :delete where document_row_id = :document_row_id";
+                            $deactivate_prescription_info = $common->modifier("prescriptions",$sql,array(
+                                ":document_row_id" => $prescription_row_id,
+                                ":delete" => 2
+                            ));
+
+                            $deactivate_prescription_drug_info = $common->modifier("prescription_drugs",$sql,array(
+                                ":document_row_id" => $prescription_row_id,
+                                ":delete" => 2
+                            ));
+
+                            $deactivate_prescription_advice_info = $common->modifier("prescription_advices",$sql,array(
+                                ":document_row_id" => $prescription_row_id,
+                                ":delete" => 2
+                            ));
+                            $deactivate_prescription_complain_info = $common->modifier("prescription_complains",$sql,array(
+                                ":document_row_id" => $prescription_row_id,
+                                ":delete" => 2
+                            ));
+                            $deactivate_prescription_investigation_info = $common->modifier("prescription_investigations",$sql,array(
+                                ":document_row_id" => $prescription_row_id,
+                                ":delete" => 2
+                            ));
+
+
+                            $columns = "document_row_id,receiver_id,creator,time,active,issue_date";
+                            $values = ":document_row_id,:receiver_id,:creator,:time,:active,:issue_date";
+                            $save = $common->creator("prescriptions",$columns,$values,$prescription_data);
+                            if (!$save){
+                                $return_object['errors'][] = "Prescription data not saved";
+                            }
+                            else{
+                                if ($drug_entries){
+                                    $columns = "document_row_id,drug_id,active,time,strength,drug_type,frequency,serving,serving_type,note,drug_name";
+                                    $values = ":document_row_id,:drug_id,:active,:time,:strength,:drug_type,:frequency,:serving,:serving_type,:note,:drug_name";
+                                    $save = $common->creator("prescription_drugs",$columns,$values,$drug_entries,true);
+                                    if (!$save){
+                                        $return_object['errors'][] = "Drug item data not saved";
+                                    }
+                                    else{
+                                        /// advice
+                                        $columns = "document_row_id,advice,time,active";
+                                        $values = ":document_row_id,:advice,:time,:active";
+                                        $save = $common->creator("prescription_advices",$columns,$values,$advice_entries,true);
+                                        if (!$save){
+                                            $return_object['errors'][] = "Advice item data not saved";
+                                        }
+
+                                        /// complain
+                                        $columns = "document_row_id,complain,time,active,suffer_from";
+                                        $values = ":document_row_id,:complain,:time,:active,:suffer_from";
+                                        $save = $common->creator("prescription_complains",$columns,$values,$complain_entries,true);
+                                        if (!$save){
+                                            $return_object['errors'][] = "Complain item data not saved";
+                                        }
+
+                                        /// investigation
+                                        $columns = "document_row_id,referred,time,active,investigation";
+                                        $values = ":document_row_id,:referred,:time,:active,:investigation";
+                                        $save = $common->creator("prescription_investigations",$columns,$values,$investigation_entries,true);
+                                        if (!$save){
+                                            $return_object['errors'][] = "Investigation item data not saved";
+                                        }
+
+                                        $return_object['new_found'] = array();
+                                        foreach ($tag_types as $type){
+                                            $return_object['new_found'][$type] = array();
+                                        }
+                                        /// check tag existence and status back for front end
+                                        $new_tag_columns = "tag,type,user_id,active,time";
+                                        $new_tag_values = ":tag,:type,:user_id,:active,:time";
+                                        foreach ($tag_types as $type){
+                                            $tags = $available_tags[$type];
+                                            if ($tags){
+                                                $new_entries = array();
+                                                $join_advices = $common->sql_in_maker($tags);
+                                                $check = $common->retriever("tags","tag","where tag in($join_advices) and active != :delete and type = :type and user_id = :user_id",array(
+                                                    ":delete" => 2,
+                                                    ":user_id" => $logged_user_id,
+                                                    ":type" => $type
+                                                ),true);
+                                                foreach ($tags as $tag){
+                                                    $filter = $common->filter_in_array($check,array(
+                                                        "tag" => $tag
+                                                    ),false);
+                                                    if (!$filter){
+                                                        $new_entries[] = array(
+                                                            ":tag" => $tag,
+                                                            ":type" => $type,
+                                                            ":user_id" => $logged_user_id,
+                                                            ":active" => 1,
+                                                            ":time" => $time,
+
+                                                        );
+                                                    }
+                                                }
+                                                if ($new_entries){
+                                                    $send = $common->creator("tags",$new_tag_columns,$new_tag_values,$new_entries,true);
+                                                    if ($send){
+                                                        $check = $common->retriever("tags","tags.*","where tag in($join_advices) and active != :delete and type = :type and user_id = :user_id",array(
+                                                            ":delete" => 2,
+                                                            ":user_id" => $logged_user_id,
+                                                            ":type" => $type
+                                                        ),true);
+                                                        $return_object['new_found'][$type] = $check;
+
+                                                    }
+                                                    else{
+                                                        $return_object['errors'][] = "New $type data send failed";
+                                                    }
+                                                }
+                                            }
+
+                                        }
+
+
+                                        /// last update data set for all drug
+                                        $last_update_types = array(
+                                            "strength",
+                                            "drug_type",
+                                            "frequency",
+                                            "serving",
+                                            "serving_type",
+                                            "note",
+                                        );
+                                        $join_drug_ids = $common->sql_in_maker($_REQUEST['drug_id']);
+                                        $join_update_types = $common->sql_in_maker($last_update_types);
+                                        $find_before = $common->retriever("last_updates","*","where type = :type and source in($join_drug_ids) and user_row_id = :user_id",array(
+                                            ":user_id" => $logged_user_id,
+                                            ":type" => "drug_info"
+                                        ),true);
+                                        $new_updates = array();
+                                        $change_updates = array();
+                                        foreach ($drug_entries as $drug_entry){
+                                            $filter = $common->filter_in_array($find_before,array(
+                                                "source" => $drug_entry[':drug_id']
+                                            ),false);
+                                            foreach ($last_update_types as $type){
+                                                $change_object = array(
+                                                    ":type_option" => $type,
+                                                    ":source" => $drug_entry[':drug_id'],
+                                                    ":user_row_id" => $logged_user_id,
+                                                    ":value" => $drug_entry[":".$type],
+                                                    ":type" => "drug_info",
+                                                );
+                                                if (!$filter){
+
+                                                    $change_object[':time'] = $time;
+                                                    $new_updates[] = $change_object;
+
+                                                }
+                                                else{
+                                                    $change_updates[] = $change_object;
+                                                }
+
+                                            }
+
+                                        }
+                                        if ($new_updates){
+                                            $columns = "type,type_option,value,user_row_id,time,source";
+                                            $values = ":type,:type_option,:value,:user_row_id,:time,:source";
+                                            $send_update = $common->creator("last_updates",$columns,$values,$new_updates,true);
+                                        }
+                                        if ($change_updates){
+                                            $sql = "value=:value where type=:type and type_option=:type_option and user_row_id=:user_row_id and source=:source";
+                                            $send_update = $common->modifier("last_updates",$sql,$change_updates,true);
+                                        }
+
+
+
+
+
+
+                                        if (!$common->error_in_object($return_object)){
+                                            // get gdn data
+                                            $sql = " where documents.id=:document_row_id";
+
+                                            $columns = "documents.*,
+                                            concat(extract(day from documents.time),' ',MONTHNAME(documents.time)) as doc_time
+                                            ";
+                                            $sql_data = array(
+                                                ":document_row_id" => $prescription_row_id,
+                                            );
+                                            $find = $common->retriever("documents",$columns,$sql,$sql_data);
+                                            $return_object['data'] = $find;
+                                            $return_object['status'] = 1;
+                                            $_REQUEST['drug_ids'] = $_REQUEST['drug_id'];
+                                            $drug_data = $this->retriever->estimate_drugs("");
+                                            $return_object['drugs'] = array();
+                                            if (isset($drug_data['find_data'])){
+                                                $return_object['drugs'] = $drug_data['find_data'];
+                                            }
+                                        }
+                                    }
+
+
+                                }
+                                else{
+                                    $return_object['errors'][] = "Change items not found";
+                                }
+                            }
+                        }catch (Exception $exception){
+                            $return_object['errors'][] = $exception->getMessage();
+                        }
+
+
+                    }
+                }catch (Exception $exception){
+                    $return_object['errors'] = $exception->getMessage();
+                }
+
+            }
+            return $return_object;
+        }
         function edit_item_from_pos(){
             $return_object = array(
                 "status" => 0,

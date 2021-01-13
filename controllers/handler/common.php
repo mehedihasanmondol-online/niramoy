@@ -6699,10 +6699,10 @@
                 "",
                 "item-details",
                 "flash-sale",
+                "service",
 //                "invoice",
 //                "bill",
 //                "receipt",
-//                "service",
             );
             return $public_pages;
         }

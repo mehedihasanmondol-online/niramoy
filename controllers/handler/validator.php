@@ -1059,9 +1059,13 @@
                     $active = $_REQUEST['active'];
                 }
                 $global = 1;
+                if ($edit){
+                    $global = 0;
+                }
                 if (isset($_REQUEST['global'])){
                     $global = $_REQUEST['global'];
                 }
+
                 
                 $data = array(
                     ":name" => $_REQUEST['name'],

@@ -1371,6 +1371,33 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
 
                             }
                             /// end cash sale condition
+                            /// edit prescription
+                            else if ($scope.document_sub_type === "prescription"){
+                                let document_info = $("#document_edit_form").data();
+                                let other = {
+                                    form_name:$(this).closest("form"),
+                                    data:{
+                                        type_option:$scope.document_sub_type,
+                                        document_type:$scope.doc_type,
+                                        document_row_id:document_info.document_row_id,
+                                    }
+                                };
+
+
+                                $scope.rootScope = $rootScope;
+                                Models.request_sender($http,"update","edit_prescription",function (data) {
+                                    if (data.status){
+                                        $timeout(function () {
+                                            altair_documents.open_document($http,$scope,document_info.document_id);
+                                        });
+
+                                    }
+                                    // console.log(data);
+
+                                },[],other,$scope);
+
+                            }
+                            /// end prescription
 
                             /// edit undelivered cancel
                             else if ($scope.document_sub_type === "undelivered_cancel"){

@@ -3779,6 +3779,14 @@
                     "column" => "id,document_id",
                 ),
                 array(
+                    "name" => "Delete a prescription",
+                    "label" => "delete_prescription",
+                    "icon" => "delete_forever",
+                    "table" => "documents",
+                    "column" => "id,document_id",
+                ),
+
+                array(
                     "name" => "Delete a cash bill document",
                     "label" => "delete_cash_bill",
                     "icon" => "delete_forever",
@@ -4372,6 +4380,7 @@
                     "label" => "cash_sale_delete",
                     "icon" => "delete_forever",
                 ),
+
                 array(
                     "name" => "Delivery challan",
                     "label" => "delivery_challan_delete",

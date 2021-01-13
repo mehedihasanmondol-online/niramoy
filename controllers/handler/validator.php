@@ -1988,12 +1988,6 @@
                 'name' => 'required',
                 'address' => 'required',
                 'commission' => 'numeric|positive_number',
-//                'incharge_person' => 'required',
-//                'country' => 'required',
-//                'post_code' => 'required',
-//                'email' => 'required',
-//                'address' => 'required',
-//                'since' => 'required',
             ];
 
             if (isset($_REQUEST['registration'])){
@@ -2039,6 +2033,54 @@
                 );
                 if ($edit){
                     unset($data[':time']);
+                }
+                if (isset($_REQUEST['start_time'])){
+                    $check_strings = array();
+                    $check_sql_data = array();
+                    $current_times = array();
+                    foreach($_REQUEST['start_time'] as $index => $start_time){
+                        $sl = $index + 1;
+                        $end_time = $_REQUEST['end_time'][$index];
+                        $start_date_time = "0000-00-00 ".$start_time.":00";
+                        $end_date_time = "0000-00-00 ".$end_time.":00";
+                        if ($start_date_time >= $end_date_time){
+                            $return_object['messages'][] = "End time $sl must be greater than start time";
+                        }
+
+                        $check_strings[] = " TIME(start_time)>=:start_time_$sl and DATE(end_time)<=:end_time_$sl ";
+                        $check_sql_data["start_time_$sl"] = $start_time.":00";
+                        $check_sql_data["end_time_$sl"] = $end_time.":00";
+                        $current_times[] = array(
+                            "start_time" =>$start_date_time,
+                            "end_time" => $end_date_time,
+                        );
+                    }
+                    if ($this->common->logged_user_id()){
+                        $join_check_string = join(" or ",$check_strings);
+                        $check_sql = "left join branches on branches.branch_id = branch_service_times.branch_id 
+                         where branch_service_times.user_id = :user_id and branch_service_times.active != :delete and ($join_check_string)";
+                        $check_sql_data[':user_id'] = $this->common->logged_user_id();
+                        $check_sql_data[':delete'] = 2;
+                        $check_data = $this->common->retriever("branch_service_times","branch_service_times.*,branches.name as branch_name",$check_sql,$check_sql_data,true);
+                        if ($check_data){
+                            foreach ($check_data as $item){
+                                $start_time = $item['start_time'];
+                                $end_time = $item['end_time'];
+                                $filter = array_filter($current_times,function ($this_item) use($start_time,$end_time){
+                                    $result = false;
+                                    if ( $start_time >= $this_item['start_time'] and $end_time <=  $this_item['end_time']){
+                                        $result = true;
+                                    }
+                                    return $result;
+                                });
+                                if (!$filter){
+                                    $return_object['messages'][] = $this->common->next_time(0,0,0,"H:i",$start_time)." to ".$this->common->next_time(0,0,0,"H:i",$end_time)." Already exist in (".$item['branch_name'].")";
+                                }
+                            }
+
+                        }
+                    }
+
                 }
                 $return_object['data'] = $data;
             }

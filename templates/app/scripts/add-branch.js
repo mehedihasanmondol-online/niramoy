@@ -35,75 +35,10 @@ app.register.controller("add_branch",['$scope','$http','$rootScope','service','$
         Models.tag_chooser($http,$scope,function () {
 
         },tag_options);
-        Models.custom_selectize(".incharge-person-selectize",{
-            onInitialize:function () {
-                let that = this;
-                Models.get_save_admins($rootScope,function (data) {
-                    let items = data;
-                    for (let item_info of items){
-                        item_info.label = item_info.name;
-                        item_info.value = item_info.user_id;
-                        that.addOption(item_info);
-                    }
-                    if (!items.length){
+        altair_forms.dynamic_fields(null,true,false,function () {
+            Models.init_requirement();
 
-                        Models.request_sender($http,"get","estimate_admins",function (data) {
-                            // console.log(data);
-                            if (data.find_data !== undefined){
-                                let items = data.find_data;
-
-                                for (let item_info of items){
-                                    $rootScope.save_admins.push(item_info);
-                                    item_info.label = item_info.name;
-                                    item_info.value = item_info.user_id;
-                                    that.addOption(item_info);
-                                }
-
-                            }
-
-                        },["''"]);
-                    }
-                });
-            },
-            onType:function (value) {
-                let that = this;
-                if (!that.currentResults.total){
-                    Models.request_sender($http,"get","estimate_admins",function (data) {
-                        // console.log(data);
-                        if (data.find_data !== undefined){
-                            let items = data.find_data;
-
-                            for (let item_info of items){
-                                $rootScope.save_admins.push(item_info);
-                                item_info.label = item_info.name;
-                                item_info.value = item_info.item_id;
-                                that.addOption(item_info);
-                            }
-                            that.refreshOptions();
-                        }
-
-                    },["'"+value+"'"]);
-                }
-
-            },
-            render: {
-                option: function(data, escape) {
-                    return  '<div class="option">' +
-                        '' + escape(data.name) +
-                        '<span class="uk-display-block admin-designation uk-text-italic">(' + escape(data.designation) + ')</span>' +
-                        '</div>';
-                },
-                item: function(data, escape) {
-                    return '<div class="item">' +
-                        '' + escape(data.name) +
-                        '<span class="uk-display-block admin-designation uk-text-italic">(' + escape(data.designation) + ')</span>' +
-                        '</div>';
-                }
-            },
-            onChange:function () {
-                Models.selectize_height_reinitialized(this);
-            }
-        })
+        });
     });
     $scope.submit = function () {
         let other_data = {

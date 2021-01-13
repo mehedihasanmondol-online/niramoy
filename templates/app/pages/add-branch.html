@@ -2,7 +2,7 @@
     <h4>((page_title))</h4>
     <form class="add-branch" data-ng-submit="submit()" id="form">
         <div class="uk-grid print-area"  data-uk-grid-margin>
-            <div class="uk-width-medium-10-10">
+            <div class="uk-width-medium-7-10">
                 <!--<button ng-click="submit()" type="button">click</button>-->
                 <div class="md-card">
                     <div class="user_heading company-heading" data-uk-sticky="{ top: 48, media: 960 }">
@@ -80,10 +80,7 @@
                                         </div>
                                         
                                         
-                                        <div class="uk-width-medium-1-2 ">
-                                            <input type="checkbox" checked data-switchery id="user_edit_active" name="active" value="1">
-                                            <label for="user_edit_active" class="inline-label">Active</label>
-                                        </div>
+
                                         <div class="uk-width-medium-1-2">
                                             <input type="hidden" name="web_address">
                                             <input type="hidden" name="country">
@@ -106,8 +103,50 @@
                     </div>
                 </div>
             </div>
+            <div class="uk-width-medium-3-10">
+                <div class="md-card">
+                    <div class="md-card-content">
+                        <h3 class="heading_c uk-margin-medium-bottom">Other settings</h3>
 
+                        <div class="uk-form-row ">
+                            <input type="checkbox" checked data-switchery id="user_edit_active" name="active" value="1">
+                            <label for="user_edit_active" class="inline-label">Active</label>
+                        </div>
+                        <hr class="md-hr">
+                        <label class="uk-display-block uk-margin-bottom">Service time</label>
+                        <div id="dynamic_area" data-dynamic-fields="field_template_b">
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
         </div>
 
     </form>
 </div>
+
+<script id="field_template_b" type="text/x-handlebars-template">
+    <div class="uk-grid form_section">
+        <div class="uk-width-1-1">
+
+            <div class="uk-input-group">
+                <div class="uk-grid" data-uk-grid-margin="">
+                    <div class="parsley-row uk-width-medium-1-2">
+                        <label>Start time</label>
+                        <input class="md-input" data-uk-timepicker="" type="text" name="start_time[]" required>
+                    </div>
+                    <div class="parsley-row uk-width-medium-1-2">
+                        <label>End time</label>
+                        <input class="md-input" data-uk-timepicker="" type="text" name="end_time[]" required>
+                    </div>
+                </div>
+                <span class="uk-input-group-addon">
+                    <a href="#" class="btnSectionClone" ><i class="material-icons md-24">&#xE146;</i></a>
+
+                </span>
+            </div>
+            <hr class="md-hr">
+        </div>
+    </div>
+</script>

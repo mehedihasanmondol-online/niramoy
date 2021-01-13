@@ -9377,6 +9377,34 @@
                                         $return_object['errors'][] = "Permission of branch error for ".$exception->getMessage();
                                     }
                                 }
+                                $new_time_entries = array();
+                                if (isset($_REQUEST['start_time'])){
+                                    $time = $common->custom_time();
+                                    foreach ($_REQUEST['start_time'] as $index => $start_time){
+                                        $end_time = $_REQUEST['end_time'][$index];
+                                        $start_date_time = "0000-00-00 ".$start_time.":00";
+                                        $end_date_time = "0000-00-00 ".$end_time.":00";
+                                        $new_time_entries[] = array(
+                                            ":start_time" => $start_date_time,
+                                            ":end_time" => $end_date_time,
+                                            ":branch_id" => $branch_id,
+                                            ":user_id" => $logged_user_id,
+                                            ":active" => 1,
+                                            ":time" => $time,
+                                        );
+
+                                    }
+
+                                    if ($new_time_entries){
+                                        $columns = "user_id,branch_id,start_time,end_time,active,time";
+                                        $values = ":user_id,:branch_id,:start_time,:end_time,:active,:time";
+                                        $send = $common->creator("branch_service_times",$columns,$values,$new_time_entries,true);
+                                        if (!$send){
+                                            $return_object['errors'][] = "Service time new data send failed";
+                                        }
+                                    }
+
+                                }
 
                                 $software_info = $this->retriever->settings_by_controller();
                                 if ($software_info['offline']['active']) {
@@ -9437,6 +9465,10 @@
             }
             else{
                 $_REQUEST['registration'] = true;
+                if (isset($_REQUEST['start_time'])){
+                    $_REQUEST['start_time'] = array($_REQUEST['start_time']);
+                    $_REQUEST['end_time'] = array($_REQUEST['end_time']);
+                }
                 /// requirement of controller
                 $next_seller_info = $this->retriever->next_member_id("seller");
                 if ($next_seller_info['status']){
@@ -9492,9 +9524,15 @@
                                     $return_object['errors'][] = "Incharge person not updated";
                                     $return_object['status'] = 0;
                                 }
+
+                                $update_service_time = $common->modifier("branch_service_times","user_id = :user_id where branch_id = :branch_id",array(
+                                    ":user_id" => $add_seller['user_id'],
+                                    ":branch_id" => $branch_id
+                                ));
                             }catch (Exception $exception){
                                 $return_object['errors'][] = $exception->getMessage();
                             }
+
                         }
                         else{
                             $return_object = $common->merge_return_objects($return_object,$add_seller);

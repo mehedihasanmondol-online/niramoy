@@ -3908,6 +3908,68 @@
                                     $return_object['messages'][] = "Data successfully updated.";
                                     $return_object['status'] = 1;
 
+                                    /// service time entry
+                                    $before_times = $common->retriever("branch_service_times","*","where user_id = :user_id and branch_id = :branch_id",array(
+                                        ":user_id" => $logged_user_id,
+                                        ":branch_id" => $branch_id
+                                    ),true);
+                                    $deactivate_before_times = $common->modifier("branch_service_times","active=:active where branch_id = :branch_id and user_id = :user_id",array(
+                                        ":user_id" => $logged_user_id,
+                                        ":branch_id" => $branch_id,
+                                        ":active" => 2
+                                    ));
+                                    $new_time_entries = array();
+                                    $update_time_entries = array();
+                                    if (isset($_REQUEST['start_time'])){
+                                        $time = $common->custom_time();
+                                        foreach ($_REQUEST['start_time'] as $index => $start_time){
+                                            $end_time = $_REQUEST['end_time'][$index];
+                                            $start_date_time = "0000-00-00 ".$start_time.":00";
+                                            $end_date_time = "0000-00-00 ".$end_time.":00";
+                                            $filter = $common->filter_in_array($before_times,array(
+                                                "start_time" => $start_date_time,
+                                                "end_time" => $end_date_time
+                                            ),false);
+                                            if ($filter){
+                                                $update_time_entries[] = array(
+                                                    ":start_time" => $start_date_time,
+                                                    ":end_time" => $end_date_time,
+                                                    ":branch_id" => $branch_id,
+                                                    ":user_id" => $logged_user_id,
+                                                    ":active" => 1
+                                                );
+                                            }
+                                            else{
+                                                $new_time_entries[] = array(
+                                                    ":start_time" => $start_date_time,
+                                                    ":end_time" => $end_date_time,
+                                                    ":branch_id" => $branch_id,
+                                                    ":user_id" => $logged_user_id,
+                                                    ":active" => 1,
+                                                    ":time" => $time,
+                                                );
+                                            }
+
+                                        }
+
+                                        if ($new_time_entries){
+                                            $columns = "user_id,branch_id,start_time,end_time,active,time";
+                                            $values = ":user_id,:branch_id,:start_time,:end_time,:active,:time";
+                                            $send = $common->creator("branch_service_times",$columns,$values,$new_time_entries,true);
+                                            if (!$send){
+                                                $return_object['errors'][] = "Service time new data send failed";
+                                            }
+                                        }
+                                        if ($update_time_entries){
+                                            $sql = "active = :active where user_id=:user_id and branch_id=:branch_id and start_time=:start_time and end_time=:end_time ";
+                                            $send = $common->modifier("branch_service_times",$sql,$update_time_entries,true);
+                                            if (!$send){
+                                                $return_object['errors'][] = "Service time update data send failed";
+                                            }
+                                        }
+
+                                    }
+
                                     $software_info = $this->retriever->software_info();
                                     if ($software_info['offline']['active']) {
                                         //// get item data for offline save

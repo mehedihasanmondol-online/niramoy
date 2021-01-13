@@ -17,6 +17,9 @@ app.register.controller("branch",['$scope','$http','$rootScope','service','$loca
             if (Models.logged_branch_id($rootScope) === data.branch_id){
                 $scope.wallet_switch = 1;
             }
+            $timeout(function () {
+                altair_uikit.reinitialize_grid_margin();
+            });
             // console.log(data);
         },["'"+member_id+"'",1]);
     })

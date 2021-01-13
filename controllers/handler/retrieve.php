@@ -7373,6 +7373,16 @@
             country_info.tag as country_name";
             $branch_info = $this->common->retriever("branches",$columns,$sql,$data);
             if ($branch_info){
+                $service_times = $this->common->retriever("branch_service_times","*","where branch_id = :branch_id and user_id = :user_id and active != :delete",array(
+                    ":branch_id" => $branch_info['branch_id'],
+                    ":user_id" => $this->common->logged_user_id(),
+                    ":delete" => 2
+                ),true);
+                foreach ($service_times as $index => $time_info){
+                    $service_times[$index]['start_time'] = $this->common->next_time(0,0,0,"H:i",$time_info['start_time']);
+                    $service_times[$index]['end_time'] = $this->common->next_time(0,0,0,"H:i",$time_info['end_time']);
+                }
+                $branch_info['service_times'] = $service_times;
                 return $branch_info;
             }
             return array();

@@ -236,7 +236,7 @@
                     active=:active,joining_date=:joining_date,nid=:nid,basic_salary=:basic_salary,designation=:designation,
                     second_contact=:second_contact,blood_group=:blood_group,time=:time,image=:image,department=:department,address=:address,
                     login_schedule_switch=:login_schedule_switch,login_schedule=:login_schedule,signature=:signature,
-                    signature_switch=:signature_switch 
+                    signature_switch=:signature_switch,expert=:expert,biography=:biography,time_per_patient=:time_per_patient 
                     where user_id=:user_id";
                     $data[':nid'] = $nid_file_name;
                     $data[':image'] = $profile_file_name;
@@ -367,11 +367,11 @@
 
                                             if ($new_entries){
                                                 $columns = "user_id,speciality,time,active";
-                                                $values = ":user_id,:speciality,:value,:time,:active";
+                                                $values = ":user_id,:speciality,:time,:active";
                                                 try{
                                                     $send = $common->creator("specialities",$columns,$values,$new_entries,true);
                                                     if (!$send){
-                                                        $return_object['errors'][] = "New entry failed for permission branches";
+                                                        $return_object['errors'][] = "New entry failed for specialities";
                                                     }
                                                 }catch (Exception $exception){
                                                     $return_object['errors'][] = "speciality new entry failed for ".$exception->getMessage();
@@ -383,7 +383,7 @@
                                                 try{
                                                     $send = $common->modifier("specialities",$sql,$update_entries,true);
                                                     if (!$send){
-                                                        $return_object['errors'][] = "Update entry failed for permission branches";
+                                                        $return_object['errors'][] = "Update entry failed for specialities";
                                                     }
                                                 }catch (Exception $exception){
                                                     $return_object['errors'][] = "speciality update entry failed for ".$exception->getMessage();

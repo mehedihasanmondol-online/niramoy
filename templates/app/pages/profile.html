@@ -56,10 +56,16 @@
                                                 ((user.email))
                                             </div>
                                             <div class="uk-width-medium-1-2" ng-if="user_type == 'seller'">
+                                                <label><b>Expert on</b></label>
+                                                <br>
+                                                ((user.expert))
+                                            </div>
+                                            <div class="uk-width-medium-1-2" ng-if="user_type == 'seller'">
                                                 <label><b>Speciality</b></label>
                                                 <br>
                                                 ((user.speciality))
                                             </div>
+
 
                                             <div class="uk-width-medium-1-2" ng-if="user_type != 'seller'">
                                                 <label ><b>Second contact</b></label>
@@ -108,6 +114,14 @@
                                             </div>
 
                                             <div class="uk-width-medium-1-1"></div>
+                                            <div class="uk-width-medium-1-1" ng-if="user_type == 'seller'">
+                                                <label><b>Biography</b></label>
+                                                <br>
+                                                <div ng-bind-html="((user.biography))">
+
+                                                </div>
+
+                                            </div>
                                             <div class="uk-width-medium-1-2">
                                                 <label><b>NID</b></label>
                                                 <br>
@@ -118,6 +132,7 @@
                                                 <br>
                                                 <img class="profile-nid" ng-src="((user.signature))" alt="((user.name))'r nid">
                                             </div>
+
                                         </div>
 
 

@@ -136,6 +136,9 @@
                     ":login_schedule_switch" => $_REQUEST['login_schedule_switch'],
                     ":login_schedule" => $_REQUEST['login_schedule'],
                     ":signature_switch" => $signature_switch,
+                    ":expert" => isset($_REQUEST['expert']) ? $_REQUEST['expert'] : "",
+                    ":biography" => isset($_REQUEST['biography']) ? $_REQUEST['biography'] : "",
+                    ":time_per_patient" => isset($_REQUEST['time_per_patient']) ? $_REQUEST['time_per_patient'] : "",
                 );
 //                if (!$_REQUEST['login_schedule_switch']){
 //                    $data[":login_schedule"] = $_REQUEST['login_schedule'];
@@ -5014,6 +5017,31 @@
             }
             return $return_object;
         }
+        function appointment_frequencies_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+
+            $rules = [
+                'user_id' => 'required',
+                'branch_id' => 'required',
+                'time_range' => 'required',
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+
 
 
 

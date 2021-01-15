@@ -62,6 +62,23 @@
                                             <label for="email">Email</label>
                                             <input class="md-input" type="text" id="email" name="email" value="((user.email))"/>
                                         </div>
+                                        <div class="uk-width-medium-1-2" ng-if="controller_type == 'seller'">
+                                            <label for="expert">Expert</label>
+                                            <input class="md-input" type="text" id="expert" required name="expert" value="((user.expert))">
+                                        </div>
+                                        <!--time per patient only minute/hour-->
+                                        <div class="uk-width-medium-1-2" ng-if="controller_type == 'seller'">
+                                            <div class="uk-input-group time-per-patient-chooser" data-uk-tooltip="" title="Time per patient">
+                                                <select name="time_per_patient">
+                                                    <option value="">Time per patient</option>
+                                                </select>
+                                                <span class="uk-input-group-addon">
+                                                    <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
+                                                    <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
+                                                </span>
+                                            </div>
+                                        </div>
+
                                         <div class="uk-width-medium-1-2 parsley-row" ng-if="user_type == 'seller'">
                                             <div class="uk-input-group speciality-chooser" data-uk-tooltip="" title="Speciality">
                                                 <select name="speciality[]" multiple>
@@ -151,6 +168,10 @@
                                             <input type="hidden" name="blood_group" value="((user.blood_group))">
                                             <input type="hidden" name="member_id" value="((user.member_id))">
                                             <input type="hidden" name="basic_salary" value="((user.basic_salary))">
+                                        </div>
+                                        <div class="uk-width-medium-1-1" ng-if="controller_type == 'seller'">
+                                            <label for="expert">Biography</label>
+                                            <textarea id="description" ng-bind-html="((user.biography))" name="biography" ></textarea>
                                         </div>
                                     </div>
 

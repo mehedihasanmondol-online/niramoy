@@ -1,6 +1,7 @@
 // profile edit
 app.register.controller("edit-profile",['$scope','$http','$rootScope','service','$location','$route','$timeout','$routeParams',function ($scope,$http,$rootScope,service,$location,$route,$timeout,$routeParams) {
     $scope.page_title = "Edit profile";
+    let ck_instance_1 = null;
     Models.get_basic_info($http,$rootScope,function () {
         let user_id = $routeParams.user_id;
         let member_id = "";
@@ -75,6 +76,18 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
 
                 },options);
 
+                // assign time per patient selector
+                options = {
+                    type:"time_per_patient",
+                    class_name:".time-per-patient-chooser",
+                    default_value:data.time_per_patient
+
+                };
+                Models.tag_chooser($http,$scope,function (element) {
+
+                },options);
+
+
                 // assign department selector
                 options = {
                     type:"department",
@@ -95,9 +108,11 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
                         type:"speciality",
                         class_name:".speciality-chooser",
                         multiple:true,
-                        editable:false,
                         default_value:speciality_ids
                     };
+                    if (Models.logged_user_type($rootScope) === "seller"){
+                        options.editable=false;
+                    }
 
                     Models.tag_chooser($http,$scope,function (element) {
 
@@ -140,6 +155,13 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
                         $(".schedule-container").addClass("uk-hidden");
                     }
 
+                });
+                let editor = Models.ck_editor_init();
+                editor.init({
+                    element:"description",
+                    onInit:function (instance) {
+                        ck_instance_1 = instance;
+                    },
                 });
 
             });
@@ -259,9 +281,13 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
                     before_active: $scope.user.active,
                     before_login_schedule: "",
                     login_schedule: "",
-                    edit:1
+                    edit:1,
+
                 }
             };
+            if ($scope.controller_type === "seller"){
+                others.data.biography = ck_instance_1.getData()
+            }
             if ($scope.user.login_schedule){
                 others.data.login_schedule = $scope.user.login_schedule;
             }

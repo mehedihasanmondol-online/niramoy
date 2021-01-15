@@ -20,12 +20,20 @@ app.register.controller("controllers-contact-list",['$scope','$http','$rootScope
         $scope.system_designer_switch = 0;
         $scope.customer_controller_switch = 0;
     };
+
     let controller_type = $routeParams.controller_type;
+    let speciality = $routeParams.speciality;
     $scope.controller_type = controller_type;
+    $scope.speciality = speciality;
+
+    if (speciality === undefined){
+        $scope.speciality = 0;
+    }
     if (controller_type === undefined){
         $scope.all_switch_off();
         $scope.all_switch = 1;
     }
+
     else if(controller_type === "admin"){
         $scope.all_switch_off();
         $scope.admin_switch = 1;
@@ -47,45 +55,51 @@ app.register.controller("controllers-contact-list",['$scope','$http','$rootScope
         $scope.customer_controller_switch = 1;
     }
 
+    let page_name = Models.page_name($location);
+
+    if (page_name === "doctors"){
+        controller_type = "seller";
+        $scope.controller_type = "seller";
+    }
 
 
-
+    $scope.top_specialities = [];
+    $scope.specialities = [];
     Models.get_basic_info($http,$rootScope,function (data) {
-        // console.log(Models.id_types);
-        let sql = "";
-        let sql_data = {};
-        if (controller_type !== undefined){
-            let type_id = Models.id_type(controller_type,$rootScope);
-            sql = "left join tags on tags.id = controllers.designation " +
-                " where controllers.user_id like :match_id ";
-            sql_data[":match_id"] = type_id+"%";
-        }
+        Models.request_sender($http,"get","specialities",function (response) {
+            if (response.find_data !== undefined){
+                let specialities = response.find_data.sort((a, b)=> a.total - b.total);
+                let i = 1;
+                for (let item of specialities){
+                    $scope.top_specialities.push(item);
+                    if (i > 10){
+                        break;
+                    }
+                    i++;
+                }
+                for (let item of $scope.top_specialities){
+                    let index = Models.index_number(specialities,"id",item.id);
+                    if (index !== -1){
+                        specialities.splice(index,1);
+                    }
+                }
+                $scope.specialities = specialities;
+            }
+            $timeout(function () {
+                if (page_name === "doctors"){
+                    if ($scope.speciality){
+                        $("#contact_list_filter li").removeClass("uk-active");
+                        $("#contact_list_filter li[data-id='"+$scope.speciality+"'").addClass("uk-active");
+                    }
+                }
+            });
 
-        if (Models.logged_user_type($rootScope) !== "system_designer"){
-            let system_designer_type = Models.id_type("system_designer",$rootScope);
-            if (sql === ""){
-                sql = "left join tags on tags.id = controllers.designation " +
-                    " where controllers.user_id not like :match_id ";
-                sql_data[":match_id"] = system_designer_type+"%";
-            }
-            else{
-                sql += " and controllers.user_id not like :not_match_id ";
-                sql_data[":not_match_id"] = system_designer_type+"%";
-            }
-        }
-        // if (Models.is_main_domain($rootScope)){
-        //     if (sql === ""){
-        //         sql += " where (controllers.sub_domain is null or controllers.sub_domain = :empty) ";
-        //         sql_data[':empty'] = "";
-        //     }
-        //     else{
-        //         sql += " and (controllers.sub_domain is null or controllers.sub_domain = :empty) ";
-        //         sql_data[':empty'] = "";
-        //     }
-        //
-        // }
-        $scope.query_data.sql = sql;
-        $scope.query_data.sql_data = sql_data;
+        });
+
+        $scope.query_data.sql = "";
+        $scope.query_data.sql_data = {};
+        $scope.query_data.speciality = $scope.speciality;
+        $scope.query_data.controller_type = $scope.controller_type;
         $scope.contact_list_init = function(){
             Models.request_data_load($http,$scope,$rootScope,$timeout,function (data) {
                 $timeout(function () {
@@ -117,35 +131,10 @@ app.register.controller("controllers-contact-list",['$scope','$http','$rootScope
         $scope.search_value = "";
         let joining = 0;
         $scope.search = function () {
-            if ($scope.search_value.length >= 0){
-                let search_sql = "";
-                let search_sql_data = {};
-                if (sql === ""){
-                    if (!joining){
-                        search_sql = " left join tags on tags.id = controllers.designation " +
-                            "where controllers.name like :name or controllers.mobile like :mobile  or tags.tag like :designation ";
-                    }
-                    search_sql_data[":name"] = "%"+$scope.search_value+"%";
-                    search_sql_data[":mobile"] = "%"+$scope.search_value+"%";
-                    search_sql_data[":designation"] = "%"+$scope.search_value+"%";
-                }
-                else{
-                    if (!joining){
-                        search_sql = " and (controllers.name like :name or controllers.mobile like :mobile or tags.tag like :designation )";
-                    }
-                    search_sql_data[":name"] = "%"+$scope.search_value+"%";
-                    search_sql_data[":mobile"] = "%"+$scope.search_value+"%";
-                    search_sql_data[":designation"] = "%"+$scope.search_value+"%";
-                }
-                joining = 1;
-                sql = sql+search_sql;
-                Object.assign(sql_data,search_sql_data);
-                $scope.query_data.sql = sql;
-                $scope.query_data.sql_data = sql_data;
-                $scope.rows = [];
-                $scope.skip = 0;
-                $scope.contact_list_load();
-            }
+            $scope.query_data.keyword = $scope.search_value;
+            $scope.rows = [];
+            $scope.skip = 0;
+            $scope.contact_list_load();
 
         };
         $scope.delete = function (id) {

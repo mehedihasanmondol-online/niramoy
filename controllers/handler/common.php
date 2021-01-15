@@ -6713,6 +6713,8 @@
                 "item-details",
                 "flash-sale",
                 "service",
+                "doctors",
+                "doctor",
 //                "invoice",
 //                "bill",
 //                "receipt",

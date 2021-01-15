@@ -2430,3 +2430,20 @@ span.fancytree-title .uk-dropdown p {
 .selectize-control.user-selector,.selectize-control.user-selector .selectize-input.items {
 	min-height: 67px;
 }
+.uk-badge-border {
+	background: none;
+	color: inherit;
+	border: 1px solid #cdc1bd;
+	border-radius: 100px;
+	margin-right: 10px;
+}
+.md-card-shadow-none{
+	box-shadow: none;
+}
+.md-card-shadow-none .md-card-content{
+	padding-top: 0px;
+	padding-bottom: 0px;
+}
+.uk-dropdown.dropdown-modal {
+	z-index: 99999;
+}

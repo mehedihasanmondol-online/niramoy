@@ -6732,7 +6732,7 @@ Models.scroll_finish = function (dependency_or_element=window,call_back,window_s
         $(window).on("scroll",function(e){
             if (current_load_scroll_id === Models.current_window_load_id){
                 if ($(dependency_or_element).length){
-                    if($(window).scrollTop() + $(window).height() > $(document).height() - 100 - 200) {
+                    if($(window).scrollTop() + $(window).height() > $(document).height()) {
                         call_back();
                     }
 

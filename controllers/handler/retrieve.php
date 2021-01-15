@@ -309,6 +309,31 @@
                         $speciality_data[] = $item['speciality_name'];
                     }
                     $user_info['speciality'] = join(", ",$speciality_data);
+                    $branch_ids = array();
+                    foreach ($user_info['permission_branches'] as $branch){
+                        $branch_ids[] = $branch['value'];
+                    }
+                    $join_branch_ids = $this->common->sql_in_maker($branch_ids);
+                    $branches = $this->common->retriever("branches","branch_id,name,address,contact_number,banner,logo","where branch_id in($join_branch_ids) and active = :active",array(
+                        ":active" => 1
+                    ),true);
+                    $service_times = $this->common->retriever("branch_service_times","*","where branch_id in($join_branch_ids) and user_id = :user_id and active != :delete order by start_time asc",array(
+                        ":delete" => 2,
+                        ":user_id" => $user_id
+                    ),true);
+                    foreach ($service_times as $index => $time_info){
+                        $service_times[$index]['start_time_12_format'] = $this->common->next_time(0,0,0,"h:i A",$time_info['start_time']);
+                        $service_times[$index]['end_time_12_format'] = $this->common->next_time(0,0,0,"h:i A",$time_info['end_time']);
+                    }
+
+                    foreach ($branches as $index => $branch){
+                        $branches[$index]['service_times'] = $this->common->filter_in_array($service_times,array(
+                            "branch_id" => $branch['branch_id']
+                        ));
+                    }
+
+                    $user_info['branches'] = $branches;
+
                 }
 
 
@@ -323,6 +348,79 @@
             );
             $user = $this->common->retriever("controllers",$columns,$sql,$sql_data);
             return $user;
+        }
+        function get_appointment_frequencies(){
+            $return_object = array(
+                "status" => 1,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $validator = new data_validator();
+            $validation = $validator->appointment_frequencies_info_validator();
+            if (!$validation['status']){
+                $messages = $validation['messages'];
+                $errors = $validation['errors'];
+                $return_object['errors'] = $errors;
+                $return_object['messages'] = $messages;
+            }
+            else{
+                ///
+                $user_id = $_REQUEST['user_id'];
+                $branch_id = $_REQUEST['branch_id'];
+                $time_range = $_REQUEST['time_range'];
+                $user_info = $this->simple_controller_info($user_id);
+                if ($user_info){
+                    $tag_info = $this->common->retriever("tags","tag","where id = :id",array(
+                        ":id" => $user_info['time_per_patient']
+                    ));
+
+                    if ($tag_info){
+                        $times = array();
+                        $time_tag = $tag_info['tag'];
+                        $minute_per_patient = 15;
+                        $get_number = $this->common->number_from_text($time_tag);
+                        if (!$get_number){
+                            $get_number = 0;
+                        }
+                        if (strpos($time_tag,"hour") > 0){
+                            $minute_per_patient = $get_number * 60;
+                        }
+                        elseif (strpos($time_tag,"minute") > 0){
+                            $minute_per_patient = $get_number;
+                        }
+
+                        if (!$minute_per_patient){
+                            $minute_per_patient = 15;
+                        }
+                        $part_of_time_range = explode("to",$time_range);
+                        $start_time = $part_of_time_range[0];
+                        $end_time = $part_of_time_range[1];
+                        while (true){
+                            $current_start_time = $start_time;
+                            $current_end_time = $this->common->next_time(0,0,$minute_per_patient,"H:i",$start_time);
+                            $start_time = "0000-00-00 ".$current_end_time.":00";
+
+                            if ($start_time > $end_time){
+                                break;
+                            }
+                            else{
+                                $times[] = array(
+                                    "start_time" => $current_start_time,
+                                    "end_time" => $start_time,
+                                    "start_time_12_format" => $this->common->next_time(0,0,$minute_per_patient,"h:i A",$current_start_time),
+                                    "end_time_12_format" => $this->common->next_time(0,0,$minute_per_patient,"h:i A",$start_time),
+
+                                );
+                            }
+                        }
+                        $return_object['find_data'] = $times;
+                        $return_object['status'] = 1;
+
+
+                    }
+                }
+            }
+            return $return_object;
         }
 
         function recaptcha_info(){
@@ -1314,6 +1412,39 @@
                         $sql .= " and cron_reports.status = :error ";
                         $sql_data[':error'] = 0;
                     }
+                    elseif ($table_name == "controllers"){
+                        if (isset($get_query_data['controller_type'])){
+                            $controller_type = $get_query_data['controller_type'];
+                            if ($controller_type){
+                                $sql .= " and controllers.user_id like :match_id ";
+                                $sql_data[':match_id'] = $common->id_type($controller_type)."%";
+                            }
+                            else if($common->logged_user_type() != "system_designer"){
+                                $sql .= " and controllers.user_id not like :match_id ";
+                                $sql_data[':match_id'] = $common->id_type("system_designer")."%";
+                            }
+                        }
+                        if (isset($get_query_data['speciality'])){
+                            if ($get_query_data['speciality']){
+                                $sql .= " and specialities.speciality = :speciality ";
+                                $sql_data[':speciality'] = $get_query_data['speciality'];
+                            }
+
+                        }
+                        if (isset($get_query_data['keyword'])){
+                            if ($get_query_data['keyword']){
+                                $sql .= " and (controllers.name like :name or controllers.mobile like :mobile  or tags.tag like :designation) ";
+                                $sql_data[':name'] = "%".$get_query_data['keyword']."%";
+                                $sql_data[':mobile'] = "%".$get_query_data['keyword']."%";
+                                $sql_data[':designation'] = "%".$get_query_data['keyword']."%";
+                            }
+
+                        }
+
+
+                    }
+
+
                     elseif (isset($get_query_data['pos'])){
                         $sql .= " and items.active = :only_active and branch_items.stock > :minimum_stock ";
                         $sql_data[':only_active'] = 1;
@@ -1535,7 +1666,10 @@
                             $columns = "branches.*,controllers.name as incharge_person_name";
                         }
                         elseif ($table_name == "controllers"){
-                            $table_name_with_join .= "";
+                            $table_name_with_join .= " left join tags on tags.id = controllers.designation ";
+                            if (isset($get_query_data['speciality'])){
+                                $table_name_with_join .= " left join specialities on specialities.user_id = controllers.user_id ";
+                            }
                             $columns = "controllers.*";
                         }
                         elseif ($table_name == "items" and !isset($get_query_data["add_to_branch"])){
@@ -1637,6 +1771,7 @@
                             $total_data = $retriever->request_documents_counter($table_name_with_join,"$table_name.id",$count_sql,$sql_data);
                             $total_data['sql'] = $sql;
                             $total_data['sql_data'] = $sql_data;
+                            $total_data['join'] = $table_name_with_join;
                             return $total_data;
                         }
                         else{
@@ -1759,6 +1894,7 @@
 
                         $return_object['sql'] = $sql;
                         $return_object['sql_data'] = $sql_data;
+                        $return_object['join'] = $table_name_with_join;
                             if (!isset($_REQUEST['export'])){
                                 $return_object['find_data'] = $get_data;
                             }
@@ -8633,6 +8769,36 @@
 
 
         }
+
+        function specialities(){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            try{
+                $sql = " left join specialities on specialities.speciality = tags.id  
+                 where tags.active = :active and tags.type = :type 
+                ";
+
+                $sql_data = array(
+                    ":active" => 1,
+                    ":type" => "speciality",
+                );
+                $sql .= " group by tags.tag ";
+
+                $columns = "tags.*,count(tags.id) as total";
+                $tags = $this->common->retriever("tags",$columns,$sql,$sql_data,true);
+                $return_object['find_data'] = $tags;
+                $return_object['status'] = 1;
+            }catch (Exception $exception){
+                $return_object['errors'][] = $exception->getMessage();
+            }
+            return $return_object;
+
+
+        }
+
         function estimate_drugs($keyword,$skip=0,$parent_ids=""){
             $return_object = array(
                 "status" => 0,

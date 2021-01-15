@@ -19,10 +19,12 @@ let urls = {
     add_controller:{"url":"/add-controller/:controller_type","page":"add-controller"},
     controller_as_customer:{"url":"/customer-registration","page":"add-customer-controller","controllers":["add-controller"]},
     profile:{"url":"/profile/:member_id","page":"profile"},
+    doctor:{"url":"/doctor/:member_id","page":"doctor","controllers":["profile"]},
     // recognition_slip:{"url":"/recognition-slip/:member_id","page":"recognition-slip"},
     edit_profile:{"url":"/edit-profile/:user_id","page":"edit-profile"},
     login_info_helper:{"url":"/login-info-helper","page":"login-info-helper"},
     controllers:{"url":"/handlers/:controller_type?","page":"handlers"},
+    doctors:{"url":"/doctors/:speciality?","page":"doctors","controllers":["handlers"]},
     add_item:{"url":"/add-item","page":"add-item"},
     add_drug:{"url":"/add-drug","page":"add-drug"},
     item:{"url":"/item/:item_id","page":"item"},
@@ -303,7 +305,7 @@ app.run(['$rootScope','$location','$http','service','$timeout',function ($rootSc
    };
    $rootScope.branch_undo_switch = 0;
 
-   $rootScope.login = function ($scope,page_content,elements,body,other_data=false,call_back = function () {}) {
+   $rootScope.login = function ($scope,page_content,elements,body,other_data=false,call_back = function () {},redirect=true) {
        let others = {
            form_name: ".login-form"
        };
@@ -375,8 +377,10 @@ app.run(['$rootScope','$location','$http','service','$timeout',function ($rootSc
                 }
 
 
+                if (redirect){
+                    $location.path(redirect_page);
+                }
 
-                $location.path(redirect_page);
 
 
                 altair_main_sidebar.init();
@@ -850,6 +854,8 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
         // "bill",
         // "receipt",
         "service",
+        "doctors",
+        "doctor",
     ];
     public_pages = public_pages.concat(non_requirement_pages);
     let branch_less_pages = [

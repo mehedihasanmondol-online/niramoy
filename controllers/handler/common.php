@@ -701,6 +701,19 @@
         function custom_time(){
             return date("Y-m-d H:i:s");
         }
+        function am_pm_time_format($time){
+            $result = 0;
+            $explode = explode(" ",$time);
+            if (count($explode) == 2){
+                $result = $time;
+            }
+            else{
+                $default_format = date("Y-m-d ".$time.":00");
+                $result = $this->text_date_time("h:i A",$default_format);
+            }
+            return  $result;
+        }
+
         function first_date_of_date($date){
             $d = new DateTime($date);
             $d->modify('first day of this month');

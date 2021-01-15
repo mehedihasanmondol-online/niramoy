@@ -7379,8 +7379,8 @@
                     ":delete" => 2
                 ),true);
                 foreach ($service_times as $index => $time_info){
-                    $service_times[$index]['start_time'] = $this->common->next_time(0,0,0,"H:i",$time_info['start_time']);
-                    $service_times[$index]['end_time'] = $this->common->next_time(0,0,0,"H:i",$time_info['end_time']);
+                    $service_times[$index]['start_time'] = $this->common->next_time(0,0,0,"h:i A",$time_info['start_time']);
+                    $service_times[$index]['end_time'] = $this->common->next_time(0,0,0,"h:i A",$time_info['end_time']);
                 }
                 $branch_info['service_times'] = $service_times;
                 return $branch_info;

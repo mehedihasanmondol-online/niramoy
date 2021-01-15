@@ -2035,6 +2035,21 @@
                     unset($data[':time']);
                 }
                 if (isset($_REQUEST['start_time'])){
+                    foreach ($_REQUEST['start_time'] as $index => $start_time){
+                        $end_time = $_REQUEST['end_time'][$index];
+                        $part_start_time = explode(" ",$start_time);
+                        $part_end_time = explode(" ",$end_time);
+                        if (count($part_end_time) != 2 and count($part_start_time) != 2){
+                            $return_object['messages'][] = "Wrong format ".$start_time." to ".$end_time;
+                        }
+                        else{
+                            $_REQUEST['start_time'][$index] = date("H:i", strtotime($start_time));
+                            $_REQUEST['end_time'][$index] = date("H:i", strtotime($end_time));
+                        }
+                    }
+                    if ($this->common->error_in_object($return_object)){
+                        return $return_object;
+                    }
                     $check_strings = array();
                     $check_sql_data = array();
                     $current_times = array();
@@ -2055,28 +2070,36 @@
                             "end_time" => $end_date_time,
                         );
                     }
+
                     if ($this->common->logged_user_id()){
                         $join_check_string = join(" or ",$check_strings);
                         $check_sql = "left join branches on branches.branch_id = branch_service_times.branch_id 
                          where branch_service_times.user_id = :user_id and branch_service_times.active != :delete and ($join_check_string)";
                         $check_sql_data[':user_id'] = $this->common->logged_user_id();
                         $check_sql_data[':delete'] = 2;
+                        if (isset($_REQUEST['branch_id'])){
+                            $check_sql .= " and branch_service_times.branch_id != :branch_id ";
+                            $check_sql_data[':branch_id'] = $_REQUEST['branch_id'];
+                        }
                         $check_data = $this->common->retriever("branch_service_times","branch_service_times.*,branches.name as branch_name",$check_sql,$check_sql_data,true);
                         if ($check_data){
-                            foreach ($check_data as $item){
-                                $start_time = $item['start_time'];
-                                $end_time = $item['end_time'];
-                                $filter = array_filter($current_times,function ($this_item) use($start_time,$end_time){
+                            foreach ($current_times as $current_time){
+                                $current_start_time = $current_time['start_time'];
+                                $current_end_time = $current_time['end_time'];
+                                $filter = array_filter($check_data,function ($this_item) use($current_start_time,$current_end_time){
                                     $result = false;
-                                    if ( $start_time >= $this_item['start_time'] and $end_time <=  $this_item['end_time']){
+                                    if ( $this_item['start_time'] <= $current_start_time and $this_item['end_time'] >= $current_end_time){
                                         $result = true;
                                     }
                                     return $result;
                                 });
-                                if (!$filter){
-                                    $return_object['messages'][] = $this->common->next_time(0,0,0,"H:i",$start_time)." to ".$this->common->next_time(0,0,0,"H:i",$end_time)." Already exist in (".$item['branch_name'].")";
+                                if ($filter){
+                                    $filter = array_values($filter);
+                                    $return_object['messages'][] = $this->common->next_time(0,0,0,"H:i",$current_start_time)." to ".$this->common->next_time(0,0,0,"H:i",$current_end_time)." Already exist in (".$filter[0]['branch_name'].")";
                                 }
+
                             }
+
 
                         }
                     }

@@ -4772,7 +4772,7 @@
             documents.branch_id,customer_vendors.birth_date,customer_vendors.gender as receiver_gender,
             branches.name as branch_name,branches.address as branch_address,
             documents.type as document_type,documents.type_option,documents.member_id,
-            documents.check_status,
+            documents.check_status,branches.banner as header_image,
             case when check_user.id is null then '' else check_user.name end as check_user_name,
             case when check_user.id is null then '' else check_user.signature end as check_user_signature,
             case when check_user.id is null then 0 else check_user.signature_switch end as check_user_signature_switch,

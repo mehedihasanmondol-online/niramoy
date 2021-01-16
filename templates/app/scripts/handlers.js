@@ -57,6 +57,9 @@ app.register.controller("controllers-contact-list",['$scope','$http','$rootScope
     }
 
     let page_name = Models.page_name($location);
+    if (page_name === "home" || page_name === "index" || page_name === "") {
+        page_name = "home";
+    }
 
     if (page_name === "doctors" || page_name === "home"){
         controller_type = "seller";

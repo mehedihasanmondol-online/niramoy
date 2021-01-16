@@ -785,6 +785,73 @@
             $this->validator->common->connection = $original_connection;
             return $return_object;
         }
+        function set_appointment(){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+
+            $common = $this->common;
+
+            $this->validator->common->connection = $common->connection;
+            $validation = $this->validator->appointment_info_validator();
+            if (!$validation['status']){
+                $messages = $validation['messages'];
+                $errors = $validation['errors'];
+                $return_object['errors'] = $errors;
+                $return_object['messages'] = $messages;
+            }
+            else{
+                $data = $validation['data'];
+                /// requirement of controller
+                $check_sql = "where start_time = :start_time and end_time = :end_time and branch_id =:branch_id and doctor_id = :doctor_id and (active = :pending or active=:done)";
+                $check_available = $common->retriever("appointments","id",$check_sql,array(
+                    ":start_time" => $data[':start_time'],
+                    ":end_time" => $data[':end_time'],
+                    ":branch_id" => $data[':branch_id'],
+                    ":doctor_id" => $data[':doctor_id'],
+                    ":pending" => 0,
+                    ":done" => 1,
+                ));
+                $return_object['exist'] = 0;
+                if ($check_available){
+                    $return_object['exist'] = 1;
+                    $return_object['messages'][] = "Booked at this time!";
+                }
+
+                if (!$common->error_in_object($return_object)){
+                    $columns = "branch_id,receiver_id,doctor_id,start_time,end_time,active,time";
+                    $values = ":branch_id,:receiver_id,:doctor_id,:start_time,:end_time,:active,:time";
+                    try{
+                        $save = $common->creator("appointments",$columns,$values,$data);
+                        if ($save){
+                            $check_global_patients = $common->retriever("global_patients","*","where doctor_id = :doctor_id and receiver_id = :receiver_id",array(
+                                ":doctor_id" => $data[':doctor_id'],
+                                ":receiver_id" => $data[':receiver_id'],
+                            ));
+                            if (!$check_global_patients){
+                                $columns = "doctor_id,receiver_id,active,time";
+                                $values = ":doctor_id,:receiver_id,:active,:time";
+                                $save = $common->creator("global_patients",$columns,$values,array(
+                                    ":doctor_id" => $data[':doctor_id'],
+                                    ":receiver_id" => $data[':receiver_id'],
+                                    ":time" => $common->custom_time(),
+                                    ":active" => 1,
+                                ));
+                            }
+                            $return_object['status'] = 1;
+                            $return_object['messages'][] = "We are successfully set your appointment";
+                        }
+                    }catch (Exception $exception){
+                        $return_object['errors'][] = $exception->getMessage();
+                    }
+                }
+
+            }
+            return $return_object;
+        }
+
         function add_tag($type){
             $return_object = array(
                 "status" => 0,

@@ -26,12 +26,8 @@ app.register.controller("add_product_section_block",['$scope','$http','$rootScop
                             value:"image",
                         },
                         {
-                            label:"Item",
+                            label:"Doctor",
                             value:"item",
-                        },
-                        {
-                            label:"Flash sale",
-                            value:"flash_sale",
                         },
                     ],
                     onInitialize:function(){
@@ -72,35 +68,10 @@ app.register.controller("add_product_section_block",['$scope','$http','$rootScop
                     $("[name='link']").val(full_url);
                     Models.init_requirement();
                 });
-                let item_instance = Models.item_selectize($http,$rootScope);
-                item_instance.items_load = false;
-                item_instance.init();
-                Models.custom_selectize(".report-branch-selectize",{
-                    onInitialize:function () {
-                        let instance = this;
-                        Models.get_branches($http,$rootScope,function (branches) {
-                            for(let branch of branches){
-                                instance.addOption({
-                                    value:branch.branch_id,
-                                    label:branch.name
-                                });
-                            }
 
-                        });
-
-                    },
-                    onChange:function (value) {
-                        let item_selectize = Models.get_selectize_instance(".item-selectize");
-                        if (item_selectize){
-                            item_selectize.clearOptions();
-                            if (value !== ""){
-                                item_instance.items_load = true;
-                                item_instance.branch_id = value;
-                                item_selectize.trigger("initialize");
-                            }
-
-                        }
-                    }
+                Models.controller_finder($http,$rootScope,{
+                    key_name:"doctors",
+                    controller_type:"seller"
                 });
 
             });

@@ -3,84 +3,119 @@ app.register.controller("home",['$scope','$http','$rootScope','service','$locati
     $scope.loading = true;
     $scope.load_status = 0;
     $scope.page_permission = 1;
+    $scope.dashboard = 0;
+    $scope.dashboard_switch = 0;
     Models.get_basic_info($http,$rootScope,function () {
-
-        if (!Models.logged_user_id($rootScope)){
-            // window.location = "login";
-            $location.path("/products");
+        $scope.logged_user_type = Models.logged_user_type($rootScope);
+        if ($scope.logged_user_type === "admin" || $scope.logged_user_type === "system_designer" || $scope.logged_user_type === "seller") {
+            $scope.dashboard = 1;
         }
 
-        else{
-            if (Models.logged_user_type($rootScope) === "customer_controller"){
-                $location.path("/products");
+        if($scope.dashboard){
+            let page_permission = Models.permission_of_part("dashboard",$rootScope);
+            if (page_permission){
+                Models.request_sender($http,"get","dashboard_data",function (respopnse) {
+                    $scope.loading = false;
+                    if (respopnse.status){
+                        $scope.load_status = 1;
+                        $timeout(function () {
+                            let target_events = [
+                                {
+                                    name: "Sales amounts",
+                                    total: respopnse.total_sale.total,
+                                    data: respopnse.total_sale.data,
+                                    link: "#",
+                                    card_type: "peity_visitors",
+                                },
+                                {
+                                    name: "Total invoice",
+                                    total: respopnse.total_invoice.total,
+                                    data: respopnse.total_invoice.data,
+                                    link: "#",
+                                    card_type: "peity_visitors",
+                                },
+                                {
+                                    name: "Total requisition",
+                                    total: respopnse.total_recognition.total,
+                                    data: respopnse.total_recognition.data,
+                                    link: "#",
+                                    card_type: "peity_visitors",
+                                },
+                                {
+                                    name: "Total bill(local)",
+                                    total: respopnse.total_bill.total,
+                                    data: respopnse.total_bill.data,
+                                    link: "#",
+                                    card_type: "peity_visitors",
+                                },
+
+                            ];
+                            let peity_chart = Models.peity_charts_init();
+                            let card_template = $(".info-card").html();
+
+                            if (card_template !== undefined){
+                                let template_output = Models.compiler(card_template,target_events);
+                                $(".top-cards").html(template_output);
+                                altair_helpers.hierarchical_show();
+                                peity_chart.init();
+                            }
+
+
+                        });
+
+                    }
+                    else{
+                        $scope.load_status = 2;
+                    }
+                })
+
             }
             else{
-                let page_permission = Models.permission_of_part("dashboard",$rootScope);
-                if (page_permission){
-                    Models.request_sender($http,"get","dashboard_data",function (respopnse) {
-                        $scope.loading = false;
-                        if (respopnse.status){
-                            $scope.load_status = 1;
-                            $timeout(function () {
-                                let target_events = [
-                                    {
-                                        name: "Sales amounts",
-                                        total: respopnse.total_sale.total,
-                                        data: respopnse.total_sale.data,
-                                        link: "#",
-                                        card_type: "peity_visitors",
-                                    },
-                                    {
-                                        name: "Total invoice",
-                                        total: respopnse.total_invoice.total,
-                                        data: respopnse.total_invoice.data,
-                                        link: "#",
-                                        card_type: "peity_visitors",
-                                    },
-                                    {
-                                        name: "Total requisition",
-                                        total: respopnse.total_recognition.total,
-                                        data: respopnse.total_recognition.data,
-                                        link: "#",
-                                        card_type: "peity_visitors",
-                                    },
-                                    {
-                                        name: "Total bill(local)",
-                                        total: respopnse.total_bill.total,
-                                        data: respopnse.total_bill.data,
-                                        link: "#",
-                                        card_type: "peity_visitors",
-                                    },
-
-                                ];
-                                let peity_chart = Models.peity_charts_init();
-                                let card_template = $(".info-card").html();
-
-                                if (card_template !== undefined){
-                                    let template_output = Models.compiler(card_template,target_events);
-                                    $(".top-cards").html(template_output);
-                                    altair_helpers.hierarchical_show();
-                                    peity_chart.init();
-                                }
-
-
-                            });
-
-                        }
-                        else{
-                            $scope.load_status = 2;
-                        }
-                    })
-
-                }
-                else{
-                    $scope.loading = 0;
-                    $scope.load_status = 1;
-                    $scope.page_permission = 0;
-                }
+                $scope.loading = 0;
+                $scope.load_status = 1;
+                $scope.page_permission = 0;
             }
+        }
+        else{
 
+            $scope.slider_init = function(){
+                Models.request_sender($http,"get","get_slider",function (slider) {
+                    $scope.slider_loaded = true;
 
+                    if (slider.id !== undefined){
+                        $scope.main_slider = slider;
+                    }
+                    else{
+
+                    }
+                },["'main'"]);
+
+            };
+
+            $scope.main_slider_uikit = function(){
+                $timeout(function () {
+                    Models.image_size_adjustment();
+                    UIkit.slideshow(".main-slider",{autoplay:true,animation:'swipe'});
+                });
+            };
+            $scope.section_slider_uikit = function(id){
+                $timeout(function () {
+                    let slider = $("#slider_"+id).closest(".section-slider");
+                    Models.image_size_adjustment();
+                    UIkit.slider(slider,{infinite:false,autoplayInterval: '5000'});
+                });
+            };
+
+            $scope.sections_init = function(){
+                Models.request_sender($http,"get","product_sections",function (section_data) {
+                    $scope.sections_loaded = true;
+                    console.log(section_data);
+                    if (section_data.find_data !== undefined){
+                        $scope.sections = section_data.find_data;
+                    }
+                });
+            };
+            $scope.dashboard_switch = 1;
         }
     });
 

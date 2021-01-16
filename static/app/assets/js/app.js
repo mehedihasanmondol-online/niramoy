@@ -19,7 +19,7 @@ let urls = {
     add_controller:{"url":"/add-controller/:controller_type","page":"add-controller"},
     controller_as_customer:{"url":"/customer-registration","page":"add-customer-controller","controllers":["add-controller"]},
     profile:{"url":"/profile/:member_id","page":"profile"},
-    doctor:{"url":"/doctor/:member_id","page":"doctor","controllers":["profile"]},
+    doctor:{"url":"/doctor/:member_id","page":"doctor"},
     // recognition_slip:{"url":"/recognition-slip/:member_id","page":"recognition-slip"},
     edit_profile:{"url":"/edit-profile/:user_id","page":"edit-profile"},
     login_info_helper:{"url":"/login-info-helper","page":"login-info-helper"},
@@ -89,7 +89,7 @@ let urls = {
     company:{"url":"/company/:member_id","page":"customer-vendor"},
     edit_vendor:{"url":"/edit-vendor/:user_id","page":"edit-customer-vendor"},
     edit_customer:{"url":"/edit-customer/:user_id","page":"edit-customer-vendor"},
-    edit_customer_controller:{"url":"/edit-customer-controller/:user_id","page":"edit-customer-controller"},
+    edit_customer_controller:{"url":"/edit-customer-controller/:user_id","page":"edit-customer-controller","controllers":["edit-customer-vendor"]},
     edit_company:{"url":"/edit-company/:user_id","page":"edit-customer-vendor"},
     tree:{"url":"/network/:user_id?","page":"tree"},
     activities:{"url":"/activities","page":"activities"},
@@ -356,17 +356,17 @@ app.run(['$rootScope','$location','$http','service','$timeout',function ($rootSc
                 call_back();
                 let redirect_page = "/profile/"+member_id;
                 if ($rootScope.logged_user_type === "customer_controller"){
-                    redirect_page = "/products/grid";
+                    redirect_page = "/appointments";
                     let page_name = Models.page_name($location);
                     if (page_name === "login"){
-                        redirect_page = "/products";
+                        redirect_page = "/appointments";
                     }
 
                     $(".sidebar_actions").addClass("uk-hidden");
                     // window.location = "products/grid";
                 }
                 else if ($rootScope.logged_user_type === "seller"){
-                    redirect_page = "/branch/"+logged_user.store_member_id;
+                    redirect_page = "/service/prescription";
                 }
 
                 else{
@@ -854,6 +854,7 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
         // "bill",
         // "receipt",
         "service",
+        "appointments",
         "doctors",
         "doctor",
     ];
@@ -1124,50 +1125,16 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
             // Get main menus data and initiate main menu
             $scope.menu_init = function(){
                 if ($rootScope.basic_info!== undefined){
-
-                    if ($rootScope.logged_user_type === "customer_controller" || !Models.logged_user($rootScope)){
-                        Models.category_tree_init($http,$rootScope,function (categories) {
-                            $scope.product_categories = categories;
-                            $scope.menus = [];
-                            $("#sidebar_main").addClass("accordion_mode");
-                            $timeout(function () {
-                                Models.active_menu($location);
-                                altair_main_sidebar.init(true);
-                                if (Models.page_name($location) !== "login"){
-                                    $(".stickyHeaderBag,.menu_section").removeClass("uk-hidden");
-                                }
-                            });
-
-                        })
-                    }
-                    else{
-                        Models.user_menu_init($http,$rootScope,function (menu_list) {
-                            $scope.menus = menu_list;
-                            $scope.product_categories = [];
-                            $("#sidebar_main").removeClass("accordion_mode");
-                            $timeout(function () {
-                                Models.active_menu($location);
-                                altair_main_sidebar.init();
-                                if (Models.offline_switch)
-                                {
-                                    if(navigator.onLine){
-                                        // set the connection status to true
-                                        setConnected(true);
-                                    } else {
-                                        // Not online, set the connection status to false
-                                        setConnected(false);
-                                    }
-                                }
-                                if (Models.page_name($location) !== "login"){
-                                    $(".stickyHeaderBag,.menu_section").removeClass("uk-hidden");
-                                }
-
-                            });
-
+                    Models.user_menu_init($http,$rootScope,function (menu_list) {
+                        $scope.menus = menu_list;
+                        $scope.product_categories = [];
+                        $("#sidebar_main").removeClass("accordion_mode");
+                        $timeout(function () {
+                            Models.active_menu($location);
+                            altair_main_sidebar.init();
                         });
-                    }
 
-
+                    });
 
                 }
                 else{

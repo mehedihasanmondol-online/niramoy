@@ -212,10 +212,6 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                             label:"name",
                             name:"Contact person"
                         },
-                        {
-                            label:"sales_person_name",
-                            name:"Sales person"
-                        },
 
                         {
                             label:"member_id",
@@ -225,11 +221,6 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                             label:"mobile",
                             name:"Mobile"
                         },
-                        {
-                            label:"area",
-                            name:"Location"
-                        },
-
 
                         {
                             label:"time",
@@ -1775,19 +1766,11 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                 else if (page_name === "appointments"){
                     $scope.query_data = {};
                     $scope.page_title = "Appointments";
-                    $scope.collection_name = "custom_software_appointments";
+                    $scope.collection_name = "appointments";
                     $scope.columnDefs = [
+
                         {
-                            targets:-1,
-                            render:function (data) {
-                                let html = $(".appointment-request-action").html();
-                                let template = Handlebars.compile(html)(data);
-                                return template;
-                            },
-                            orderable:false
-                        },
-                        {
-                            targets:-2,
+                            targets:2,
                             render:function (data) {
                                 let status = Number(data);
                                 let result = "Pending";
@@ -1800,47 +1783,90 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                                 return data = result;
 
                             },
+                        },
+                        {
+                            targets:0,
+                            render:function (data) {
+                                return moment(data).format("HH:mm A MMM Do ");
+
+                            },
                         }
+
                     ];
 
-                    $scope.table_columns_format = [
-                        {
-                            label:"name",
-                            name:"Name"
-                        },
-                        {
-                            label:"company_name",
-                            name:"Company name"
-                        },
-                        {
-                            label:"mobile",
-                            name:"Mobile"
-                        },
-                        {
-                            label:"address",
-                            name:"Address"
-                        },
 
+                    $scope.table_columns_format = [
+
+                    ];
+                    let doctor_fields = [
                         {
-                            label:"meeting_time_start",
-                            name:"Start time"
+                            label:"start_time",
+                            name:"Time"
                         },
                         {
-                            label:"meeting_time_end",
-                            name:"End time"
+                            label:"patient_name",
+                            name:"Patient"
                         },
                         {
                             label:"active",
                             name:"Status"
                         },
-
-
+                        {
+                            label:"patient_address",
+                            name:"patient Address"
+                        },
+                        {
+                            label:"patient_contact_number",
+                            name:"patient Contact number"
+                        },
                         {
                             label:null,
                             name:"Action"
                         },
+                    ];
+                    let patient_fields = [
+                        {
+                            label:"start_time",
+                            name:"Time"
+                        },
+                        {
+                            label:"doctor_name",
+                            name:"Doctor"
+                        },
+                        {
+                            label:"active",
+                            name:"Status"
+                        },
+                        {
+                            label:"chamber_name",
+                            name:"Chamber"
+                        },
+                        {
+                            label:"chamber_address",
+                            name:"chamber Address"
+                        },
+                        {
+                            label:"chamber_contact_number",
+                            name:"chamber Contact number"
+                        },
 
                     ];
+                    if (Models.logged_user_type($rootScope) === "seller"){
+                        $scope.table_columns_format = doctor_fields;
+                        $scope.columnDefs.push({
+                            targets:-1,
+                            render:function (data) {
+                                let html = $(".appointment-request-action").html();
+                                let template = Handlebars.compile(html)(data);
+                                return template;
+                            },
+                            orderable:false
+                        });
+                    }
+                    else if (Models.logged_user_type($rootScope) === "customer_controller"){
+                        $scope.table_columns_format = patient_fields;
+                    }
+
                 }
                 else if (page_name === "registration-requests"){
                     $scope.query_data = {};
@@ -2055,7 +2081,7 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                     }
                     // if label is time sortable by time assign
                     if (Models.connection) {
-                        if (item.label === "time" || item.label === "date_of_registration") {
+                        if (item.label === "time" || item.label === "date_of_registration" || item.label === "start_time") {
                             $scope.order = [[i, 'desc']]
                         }
                     }

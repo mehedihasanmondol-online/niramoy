@@ -6715,6 +6715,7 @@
                 "service",
                 "doctors",
                 "doctor",
+                "appointments",
 //                "invoice",
 //                "bill",
 //                "receipt",

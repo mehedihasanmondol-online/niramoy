@@ -3600,7 +3600,7 @@
                         ":id" => $request_id
                     );
 
-                    $update = $common->modifier("custom_software_appointments",$update_sql,$update_sql_data);
+                    $update = $common->modifier("appointments",$update_sql,$update_sql_data);
                     if (!$update){
                         $return_object['errors'][] = "Appointment request not update";
                     }

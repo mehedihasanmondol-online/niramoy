@@ -56,7 +56,10 @@
                                         ((time_info.start_time_12_format)) to ((time_info.end_time_12_format))
                                     </div>
                                     <div class="uk-width-medium-10-10">
-                                        <button class="md-btn md-btn-primary" data-ng-click="book_appointment($event)" data-branch-id="((row.branch_id))" data-user-id="((user.user_id))" data-time-range="((time_info.start_time))to((time_info.end_time))">Book appointment</button>
+                                        <button class="md-btn md-btn-primary ((time_info.available | if : '' : '' : 'disabled'))"   data-ng-click="book_appointment($event)" data-branch-id="((row.branch_id))" data-user-id="((user.user_id))" data-time-range="((time_info.start_time))to((time_info.end_time))">
+                                        <span ng-if="time_info.available">Book appointment</span>
+                                        <span ng-if="!time_info.available">Booked</span> <span ng-if="time_info.booking_time">((time_info.booking_time))</span>
+                                        </button>
                                     </div>
                                 </div>
                                 <hr class="md-hr uk-grid-divider">
@@ -168,15 +171,15 @@
     </script>
 
     <script type="appointment-template" class="appointment-template">
-        <form class="appointment-form normal-font-size">
+        <div class="appointment-form normal-font-size">
             <h3 class="heading_a uk-margin-bottom">Appointment Booking</h3>
             {{branch_name}}
 
             <div data-uk-button-radio="{target:'.md-btn'}">
                 {{#each times}}
-                <button class="md-btn md-btn-wave" data-start-time="{{start_time}}" data-end-time="{{end_time}}">{{start_time_12_format}}</button>
+                <button class="md-btn md-btn-wave {{#if @index}}{{else}} uk-active {{/if}}" data-start-time="{{start_time}}" data-end-time="{{end_time}}">{{start_time_12_format}}</button>
                 {{/each}}
             </div>
-        </form>
+        </div>
 
     </script>

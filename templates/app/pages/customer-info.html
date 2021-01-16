@@ -1,10 +1,10 @@
     <div id="page_content_inner" data-ng-controller="customer_vendor">
-        <h3 class="heading_b uk-margin-bottom">Customer info</h3>
+        <h3 class="heading_b uk-margin-bottom">Patient info</h3>
 
 
         <div  class="uk-form-stacked without-bag-container">
             <div class="uk-grid" data-uk-grid-margin>
-                <div class="uk-width-large-7-10">
+                <div class="uk-width-large-10-10">
                     <div class="md-card">
                         <input type="hidden"  name="user_id" value="">
                         <div class="user_heading" data-uk-sticky="{ top: 48, media: 960 }">
@@ -34,36 +34,8 @@
                                 <li>
                                     <div class="uk-margin-top uk-margin-bottom">
                                         <div class="uk-grid" data-uk-grid-margin="">
-                                            <div class="uk-width-medium-3-10">
-                                                <h3 class="full_width_in_card heading_c">
-                                                    Additional info
-                                                </h3>
-                                                <ul class="md-list md-list-addon">
-                                                    <li>
-                                                        <div class="md-list-addon-element">
-                                                            <i class="md-list-addon-icon material-icons">library_books</i>
-                                                        </div>
-                                                        <div class="md-list-content">
-                                                            <span class="md-list-heading"><a href="order/customer_order/0/1/1/((user.user_id))">Orders</a></span>
 
-                                                        </div>
-                                                    </li>
-                                                    <!--<li>-->
-                                                        <!--<div class="md-list-addon-element">-->
-                                                            <!--<i class="md-list-addon-icon material-icons">account_balance_wallet</i>-->
-                                                        <!--</div>-->
-                                                        <!--<div class="md-list-content">-->
-                                                            <!--<span class="md-list-heading"><a href="wallet-logs">Wallet</a></span>-->
-                                                            <!--<span class="uk-text-small uk-text-muted uk-text-truncate">Balance ((user.balance)) ((currency))</span>-->
-                                                        <!--</div>-->
-                                                    <!--</li>-->
-
-
-
-                                                </ul>
-
-                                            </div>
-                                            <div class="uk-width-medium-7-10">
+                                            <div class="uk-width-medium-10-10">
                                                 <h3 class="full_width_in_card heading_c">
                                                     General info <a ng-if="dfdfdf" href="db-settings/((user.user_id))" class="uk-float-right" data-uk-tooltip="" title="Database settings"><i class="material-icons md-icon">settings_input_composite</i> </a>
                                                 </h3>
@@ -75,16 +47,29 @@
                                                     </div>
 
                                                     <div class="uk-width-medium-1-2">
-                                                        <label ><b>Location</b></label>
+                                                        <label><b>Birth date</b></label>
                                                         <br>
-                                                        ((user.area_name))
+                                                        ((user.birth_date))
                                                     </div>
+                                                    <div class="uk-width-medium-1-2">
+                                                        <label><b>Gender</b></label>
+                                                        <br>
+                                                        ((user.gender))
+                                                    </div>
+
+
+
                                                     <div class="uk-width-medium-1-2">
                                                         <label ><b>Address</b></label>
                                                         <br>
                                                         ((user.address_line_1))
                                                     </div>
 
+                                                    <div class="uk-width-medium-1-2">
+                                                        <label><b>Contact person</b></label>
+                                                        <br>
+                                                        ((user.contact_person))
+                                                    </div>
 
                                                     <div class="uk-width-medium-1-2">
                                                         <label ><b>Mobile</b></label>
@@ -92,9 +77,9 @@
                                                         ((user.mobile))
                                                     </div>
                                                     <div class="uk-width-medium-1-2">
-                                                        <label ><b>Email</b></label>
+                                                        <label><b>2nd contact</b></label>
                                                         <br>
-                                                        ((user.email))
+                                                        ((user.second_contact))
                                                     </div>
 
 
@@ -112,9 +97,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="uk-width-medium-3-10" ng-include="'templates/app/pages/parts/customer-wallet.html'">
 
-                </div>
             </div>
         </div>
 

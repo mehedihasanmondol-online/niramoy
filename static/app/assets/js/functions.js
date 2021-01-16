@@ -341,9 +341,13 @@ Models.delete_confirm = function(action,oncancel = function () {},options={label
 };
 
 
-Models.confirm_positive = function(content="Are you sure?", onconfirm, oncancel,custom_options={onModalShow:function () {},font_size:null},confirm_modal_close_manual=false) {
+Models.confirm_positive = function(content="Are you sure?", onconfirm, oncancel,custom_options={},confirm_modal_close_manual=false) {
     let UI = UIkit;
-    var options = custom_options;
+    var options = {
+        onModalShow:function () {},
+        font_size:null
+    };
+    Object.assign(options,custom_options);
     onconfirm = UI.$.isFunction(onconfirm) ? onconfirm : function(){};
     oncancel  = UI.$.isFunction(oncancel) ? oncancel : function(){};
     options   = UI.$.extend(true, {bgclose:false,stack:true, keyboard:true, modal:true, labels:UI.modal.labels}, UI.$.isFunction(options) ? {}:options);
@@ -4435,6 +4439,9 @@ Models.user_menu_init = function($http,$rootScope,call_back){
                     }
                 }
                 call_back(menu_list);
+            }
+            else{
+                call_back([]);
             }
 
         });
@@ -10605,6 +10612,162 @@ Models.drug_finder = function ($http,$rootScope,options = {}) {
                     '' + escape(data.label) +
                     '<span class="uk-display-block uk-text-small uk-text-muted ">' + escape(data.genetic_name) + ''+'</span>' +
                     '</div>';
+            }
+        },
+    });
+};
+Models.controller_finder = function ($http,$rootScope,options = {}) {
+    let default_options = {
+        key_name:null,
+        parent_ids:[],
+        element:".controller-finder",
+        controller_type:null,
+        onChange:function () {
+
+        }
+    };
+    Object.assign(default_options,options);
+    if ($rootScope[default_options.key_name] === undefined){
+        $rootScope[default_options.key_name] = {
+            items:[],
+            skip:[]
+        };
+    }
+
+    function search(that,keyword,call_back=function () {},default_controller_id=null){
+        let skip = 0;
+        let key_data = $rootScope[default_options.key_name];
+        let skip_data = key_data.skip;
+        let keyword_index = Models.index_number(key_data.skip,"keyword",keyword);
+        if (keyword_index !== -1){
+            skip = skip_data[keyword_index].amount;
+        }
+
+        let other = {
+            data:{}
+        };
+        if (default_controller_id){
+            other.data.controller_ids = default_controller_id;
+        }
+
+        Models.request_sender($http,"get","estimate_controllers",function (response) {
+            if (response.find_data !== undefined){
+                let key_data = $rootScope[default_options.key_name];
+                let skip_data = key_data.skip;
+                let keyword_index = Models.index_number(key_data.skip,"keyword",keyword);
+                if (keyword_index !== -1){
+                    skip_data[keyword_index].amount += response.find_data.length;
+                }
+                else{
+                    skip_data.push({keyword:keyword,amount:response.find_data.length});
+                }
+
+                key_data.items = key_data.items.concat(response.find_data);
+
+                for (let item of response.find_data){
+                    item.label = item.name;
+                    item.value = item.user_id;
+                    that.addOption(item);
+                }
+                call_back();
+
+            }
+        },["'"+keyword+"'",skip,"'"+default_options.controller_type+"'"],other);
+    }
+
+    Models.custom_selectize(default_options.element,{
+        create: function(input) {
+            return {
+                value: 'new',
+                label: input,
+                name: input,
+                speciality: "",
+            }
+        },
+        onChange:function(value){
+            default_options.onChange(value,this);
+            Models.selectize_height_reinitialized(this);
+        },
+        onInitialize:function () {
+            let that = this;
+            let default_value = $(that.$input).attr("data-default-value");
+            let items  = $rootScope[default_options.key_name];
+            if (!items.length){
+                if (default_value !== undefined){
+                    search(that,"",function () {
+                        that.setValue(default_value);
+                    },default_value);
+                }
+                else{
+                    search(that,"");
+                }
+
+            }
+            else{
+                for (let item of items){
+                    item.label = item.name;
+                    item.value = item.user_id;
+                    that.addOption(item);
+                    if (item.user_id === default_value){
+                        that.setValue(item.user_id);
+
+                    }
+                }
+            }
+
+            $(that.$wrapper).on("keyup","input",function (e) {
+                let keyCode = e.keyCode || e.which;
+                if ($(this).val() !== ''){
+                    if (e.altKey && e.ctrlKey && keyCode === 78) {
+                        e.preventDefault();
+                        search(that,$(this).val());
+                        // Ctrl+Alt+n pressed
+                        return false;
+                    }
+                }
+
+            });
+        },
+        onType:function (value) {
+            let that = this;
+            if (!that.currentResults.total){
+                search(that,value);
+            }
+
+        },
+        render: {
+            option: function(data, escape) {
+                let template = '<div class="option">';
+                template += escape(data.label);
+                if (default_options.controller_type === "seller"){
+                    template += '<span class="uk-display-block uk-text-small uk-text-muted">' + escape(data.speciality) ;
+                    if (data.expert != ""){
+                        template += "-"+escape(data.expert);
+                    }
+                    template += '</span>';
+                }
+                else{
+                    template += '<span class="uk-display-block uk-text-small uk-text-muted">' + escape(data.designation) + ''+'</span>';
+                }
+                template += '</div>';
+                return template;
+
+            },
+            item: function(data, escape) {
+                let template = '<div class="item">';
+                template += escape(data.label);
+                if (default_options.controller_type === "seller"){
+                    template += '<span class="uk-display-block uk-text-small uk-text-muted">' + escape(data.speciality) ;
+                    if (data.expert != ""){
+                        template += "-"+escape(data.expert);
+                    }
+                    template += '</span>';
+                }
+                else{
+                    template += '<span class="uk-display-block uk-text-small uk-text-muted">' + escape(data.designation) + ''+'</span>';
+                }
+                template += '</div>';
+                return template;
             }
         },
     });

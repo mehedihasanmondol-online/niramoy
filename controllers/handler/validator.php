@@ -537,7 +537,6 @@
             }
 
             $messages = [
-                'name' => 'Contact person required',
                 'address_line_1' => 'Address required',
                 'bangla_company_name' => 'Company name (Bangla) required',
                 'ware_house_type' => 'Vendor type required',
@@ -5034,6 +5033,44 @@
             $validation = $this->validate($rules);
             if (!$validation->status) {
                 $return_object['messages'] = $validation->messages;
+            }
+
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+
+        function appointment_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+
+            $rules = [
+                'user_id' => 'required',
+                'branch_id' => 'required',
+                'start_time' => 'required',
+                'end_time' => 'required',
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            else{
+                $data = array(
+                    ":doctor_id" => $_REQUEST['user_id'],
+                    ":branch_id" => $_REQUEST['branch_id'],
+                    ":receiver_id" => $this->retriever->get_customer_id_by_controller_id($this->common->logged_user_id()),
+                    ":start_time" => $_REQUEST['start_time'],
+                    ":end_time" => $_REQUEST['end_time'],
+                    ":active" => 0,
+                    ":time" => $this->common->custom_time(),
+                );
+                $return_object['data'] = $data;
             }
 
             if (!$this->common->error_in_object($return_object)){

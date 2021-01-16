@@ -32,12 +32,8 @@ app.register.controller("edit_product_section_block",['$scope','$http','$rootSco
                             value:"image",
                         },
                         {
-                            label:"Item",
+                            label:"Doctor",
                             value:"item",
-                        },
-                        {
-                            label:"Flash sale",
-                            value:"flash_sale",
                         },
                     ],
                     onInitialize:function(){
@@ -79,59 +75,10 @@ app.register.controller("edit_product_section_block",['$scope','$http','$rootSco
                 });
 
 
-                let item_instance = Models.item_selectize($http,$rootScope,{
-                    selectize_init:function (instance) {
-                        Models.request_sender($http,"get","simple_item_info",function (item_info) {
-                            if (item_info.id !== undefined){
-                                item_info.label = item_info.name;
-                                item_info.value = item_info.item_id;
-                                instance.addOption(item_info);
-                                instance.setValue($scope.item.description);
-                            }
-                        },["'"+$scope.item.description+"'"]);
-
-                    }
+                Models.controller_finder($http,$rootScope,{
+                    key_name:"doctors",
+                    controller_type:"seller"
                 });
-                item_instance.items_load = false;
-                item_instance.init();
-                Models.custom_selectize(".report-branch-selectize",{
-                    onInitialize:function () {
-                        let instance = this;
-                        Models.get_branches($http,$rootScope,function (branches) {
-                            for(let branch of branches){
-                                instance.addOption({
-                                    value:branch.branch_id,
-                                    label:branch.name
-                                });
-                            }
-
-
-
-                        });
-                        instance.addOption({
-                            label:$scope.item.branch_name,
-                            value:$scope.item.additional
-                        });
-                        instance.setValue($scope.item.additional,"silent");
-
-
-                    },
-                    onChange:function (value) {
-                        let item_selectize = Models.get_selectize_instance(".item-selectize");
-                        if (item_selectize){
-                            item_selectize.clearOptions();
-                            if (value !== ""){
-                                item_instance.items_load = true;
-                                item_instance.branch_id = value;
-                                item_selectize.trigger("initialize");
-                            }
-
-                        }
-                    }
-                });
-
-
-
 
             });
             // console.log(data);

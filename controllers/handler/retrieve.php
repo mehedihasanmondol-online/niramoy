@@ -324,7 +324,26 @@
                     foreach ($service_times as $index => $time_info){
                         $service_times[$index]['start_time_12_format'] = $this->common->next_time(0,0,0,"h:i A",$time_info['start_time']);
                         $service_times[$index]['end_time_12_format'] = $this->common->next_time(0,0,0,"h:i A",$time_info['end_time']);
+
+                        //// check appointment availability
+                        $_REQUEST['user_id'] = $time_info['user_id'];
+                        $_REQUEST['branch_id'] = $time_info['branch_id'];
+                        $_REQUEST['time_range'] = $time_info['start_time']."to".$time_info['end_time'];
+                        $get_times = $this->get_appointment_frequencies();
+                        $available = 0;
+                        if (isset($get_times['find_data'])){
+                            if ($get_times['find_data']){
+                                $available = 1;
+                            }
+
+                        }
+                        if (isset($get_times['booking_time'])){
+                            $service_times[$index]['booking_time'] = $get_times['booking_time'];
+                        }
+
+                        $service_times[$index]['available'] = $available;
                     }
+                    $_REQUEST = [];
 
                     foreach ($branches as $index => $branch){
                         $branches[$index]['service_times'] = $this->common->filter_in_array($service_times,array(
@@ -365,17 +384,20 @@
             }
             else{
                 ///
+                $logged_user_id = $this->common->logged_user_id();
                 $user_id = $_REQUEST['user_id'];
                 $branch_id = $_REQUEST['branch_id'];
                 $time_range = $_REQUEST['time_range'];
+
                 $user_info = $this->simple_controller_info($user_id);
                 if ($user_info){
                     $tag_info = $this->common->retriever("tags","tag","where id = :id",array(
                         ":id" => $user_info['time_per_patient']
                     ));
 
+                    $minute_per_patient = 15;
+
                     if ($tag_info){
-                        $times = array();
                         $time_tag = $tag_info['tag'];
                         $minute_per_patient = 15;
                         $get_number = $this->common->number_from_text($time_tag);
@@ -392,32 +414,65 @@
                         if (!$minute_per_patient){
                             $minute_per_patient = 15;
                         }
-                        $part_of_time_range = explode("to",$time_range);
-                        $start_time = $part_of_time_range[0];
-                        $end_time = $part_of_time_range[1];
-                        while (true){
-                            $current_start_time = $start_time;
-                            $current_end_time = $this->common->next_time(0,0,$minute_per_patient,"H:i",$start_time);
-                            $start_time = "0000-00-00 ".$current_end_time.":00";
+                    }
 
-                            if ($start_time > $end_time){
-                                break;
-                            }
-                            else{
+                    $before_appointments_sql = "where branch_id = :branch_id and doctor_id = :doctor_id and (active = :pending or active = :done) and DATE(start_time) = :start_date";
+                    $before_appointments_columns = "*";
+                    $before_appointments = $this->common->retriever("appointments",$before_appointments_columns,$before_appointments_sql,array(
+                        ":branch_id" => $branch_id,
+                        ":doctor_id" => $user_id,
+                        ":start_date" => date("Y-m-d"),
+                        ":pending" => 0,
+                        ":done" => 1
+                    ),true);
+                    if ($logged_user_id){
+                        $filter = $this->common->filter_in_array($before_appointments,array(
+                            "receiver_id" => $this->get_customer_id_by_controller_id($logged_user_id)
+                        ),false);
+                        if ($filter){
+                            $return_object['find_data'] = array();
+                            $return_object['status'] = 1;
+                            $return_object['booking_time'] = $this->common->next_time(0,0,0,"h:i A",$filter['start_time']);
+                            return $return_object;
+
+                        }
+                    }
+
+                    $times = array();
+
+                    $part_of_time_range = explode("to",$time_range);
+                    $start_time = $part_of_time_range[0];
+                    $end_time = $part_of_time_range[1];
+                    $current_date = date("Y-m-d");
+                    while (true){
+                        $current_start_time = $start_time;
+                        $current_end_time = $this->common->next_time(0,0,$minute_per_patient,"H:i",$start_time);
+                        $start_time = "0000-00-00 ".$current_end_time.":00";
+                        $just_start_current_time = explode(" ",$current_start_time)[1];
+                        $just_start_time = explode(" ",$start_time)[1];
+                        if ($start_time > $end_time){
+                            break;
+                        }
+                        else{
+
+                            $filter = $this->common->filter_in_array($before_appointments,array(
+                                "start_time" => $current_date." ".$just_start_current_time,
+                                "end_time" => $current_date." ".$just_start_time,
+                            ),false);
+                            if (!$filter){
                                 $times[] = array(
-                                    "start_time" => $current_start_time,
-                                    "end_time" => $start_time,
-                                    "start_time_12_format" => $this->common->next_time(0,0,$minute_per_patient,"h:i A",$current_start_time),
+                                    "start_time" => $current_date." ".$just_start_current_time,
+                                    "end_time" => $current_date." ".$just_start_time,
+                                    "start_time_12_format" => $this->common->next_time(0,0,0,"h:i A",$current_start_time),
                                     "end_time_12_format" => $this->common->next_time(0,0,$minute_per_patient,"h:i A",$start_time),
 
                                 );
                             }
                         }
-                        $return_object['find_data'] = $times;
-                        $return_object['status'] = 1;
-
-
                     }
+                    $return_object['find_data'] = $times;
+                    $return_object['status'] = 1;
+
                 }
             }
             return $return_object;
@@ -1136,9 +1191,34 @@
                                         $search_table = "tags";
                                         $search_column = "tag";
                                     }
-
-
-
+                                    elseif ( $table_name == "appointments" and $column_name == "doctor_name"){
+                                        $search_table = "controllers";
+                                        $search_column = "name";
+                                    }
+                                    elseif ( $table_name == "appointments" and $column_name == "chamber_name"){
+                                        $search_table = "branches";
+                                        $search_column = "name";
+                                    }
+                                    elseif ( $table_name == "appointments" and $column_name == "patient_name"){
+                                        $search_table = "customer_vendors";
+                                        $search_column = "name";
+                                    }
+                                    elseif ( $table_name == "appointments" and $column_name == "chamber_contact_number"){
+                                        $search_table = "branches";
+                                        $search_column = "contact_number";
+                                    }
+                                    elseif ( $table_name == "appointments" and $column_name == "patient_contact_number"){
+                                        $search_table = "customer_vendors";
+                                        $search_column = "mobile";
+                                    }
+                                    elseif ( $table_name == "appointments" and $column_name == "patient_address"){
+                                        $search_table = "customer_vendors";
+                                        $search_column = "address_line_1";
+                                    }
+                                    elseif ( $table_name == "appointments" and $column_name == "chamber_address"){
+                                        $search_table = "branches";
+                                        $search_column = "address";
+                                    }
 
 
 
@@ -1257,9 +1337,27 @@
                         }
 
                         elseif ($table_name == "customer_vendors" and $common->logged_user_type() == "seller"){
-                            $sql .= " and customer_vendors.branch_id = :branch_id ";
+                            if($common->logged_user_type() == "seller"){
+                                $sql .= " and (customer_vendors.branch_id = :branch_id or global_patients.doctor_id = :doctor_id) ";
+                                $sql_data[':branch_id'] = $common->logged_branch_id();
+                                $sql_data[':doctor_id'] = $common->logged_user_id();
+                            }
+                            else{
+                                $sql .= " and customer_vendors.branch_id = :branch_id ";
+                                $sql_data[':branch_id'] = $common->logged_branch_id();
+                            }
+                        }
+                        elseif ($table_name == "appointments" and $common->logged_user_type() == "customer_controller"){
+                            $sql .= " and appointments.receiver_id = :receiver_id ";
+                            $sql_data[':receiver_id'] = $this->get_customer_id_by_controller_id($common->logged_user_id());
+                        }
+                        elseif ($table_name == "appointments" and $common->logged_user_type() == "seller"){
+                            $sql .= " and appointments.doctor_id = :doctor_id and appointments.branch_id = :branch_id ";
+                            $sql_data[':doctor_id'] = $common->logged_user_id();
                             $sql_data[':branch_id'] = $common->logged_branch_id();
                         }
+
+
 
 
                         /// if order by fired and its must be query of before limit
@@ -1361,13 +1459,35 @@
                                         $dir_table = "tags";
                                         $dir_column = "tag";
                                     }
-
-
-
-
-
-
-
+                                    
+                                    elseif ( $table_name == "appointments" and $column_name == "doctor_name"){
+                                        $dir_table = "controllers";
+                                        $dir_column = "name";
+                                    }
+                                    elseif ( $table_name == "appointments" and $column_name == "chamber_name"){
+                                        $dir_table = "branches";
+                                        $dir_column = "name";
+                                    }
+                                    elseif ( $table_name == "appointments" and $column_name == "patient_name"){
+                                        $dir_table = "customer_vendors";
+                                        $dir_column = "name";
+                                    }
+                                    elseif ( $table_name == "appointments" and $column_name == "chamber_contact_number"){
+                                        $dir_table = "branches";
+                                        $dir_column = "contact_number";
+                                    }
+                                    elseif ( $table_name == "appointments" and $column_name == "patient_contact_number"){
+                                        $dir_table = "customer_vendors";
+                                        $dir_column = "mobile";
+                                    }
+                                    elseif ( $table_name == "appointments" and $column_name == "patient_address"){
+                                        $dir_table = "customer_vendors";
+                                        $dir_column = "address_line_1";
+                                    }
+                                    elseif ( $table_name == "appointments" and $column_name == "chamber_address"){
+                                        $dir_table = "branches";
+                                        $dir_column = "address_line_1";
+                                    }
 
                                     $order_switch = true;
                                     if (isset($get_query_data['companies'])){
@@ -1596,6 +1716,15 @@
                             $table_name_with_join .= " left join branches on branches.branch_id = store_withdrawals.branch_id ";
                             $columns = "store_withdrawals.*,branches.name as sender_name,branches.logo as sender_image";
                         }
+                        elseif ($table_name == "appointments"){
+                            $table_name_with_join .= " left join branches on branches.branch_id = appointments.branch_id 
+                            left join customer_vendors on customer_vendors.user_id = appointments.receiver_id 
+                            left join controllers on controllers.user_id = appointments.doctor_id ";
+                            $columns = "appointments.*,branches.name as chamber_name,customer_vendors.name as patient_name,controllers.name as doctor_name,
+                            branches.address as chamber_address,customer_vendors.address_line_1 as patient_address,branches.contact_number as chamber_contact_number,
+                            customer_vendors.mobile as patient_contact_number";
+                        }
+
 
                         elseif ($table_name == "recognition_slips"){
                             $table_name_with_join .= " 
@@ -1678,7 +1807,8 @@
                         }
                         elseif ($table_name == "customer_vendors"){
                             $table_name_with_join .= " left join controllers on controllers.user_id = customer_vendors.sales_person 
-                            left join tags as customer_area on customer_area.id = customer_vendors.area ";
+                            left join tags as customer_area on customer_area.id = customer_vendors.area 
+                            left join global_patients on global_patients.receiver_id = customer_vendors.user_id ";
                             $columns = "customer_vendors.*,controllers.name as sales_person_name,customer_area.tag as area";
                         }
                         elseif ($table_name == "item_reviews"){
@@ -1891,6 +2021,38 @@
                                     $get_data[$index]['bonus_rules'] = $item_bonus_rules;
                                 }
                             }
+
+                            if (isset($get_query_data["controller_type"]) and $table_name == "controllers"){
+                                if ($get_query_data['controller_type'] == "seller"){
+                                    $doctor_ids = array();
+                                    foreach ($get_data as $user){
+                                        $doctor_ids[] = $user['user_id'];
+                                    }
+                                    $join_doctor_ids = $common->sql_in_maker($doctor_ids);
+                                    $sp_sql = "left join tags on tags.id = specialities.speciality 
+                                    where specialities.user_id in($join_doctor_ids) and specialities.active != :delete ";
+                                    $sp_columns = "tags.tag,specialities.user_id";
+                                    $specialities = $common->retriever("specialities",$sp_columns,$sp_sql,array(
+                                        ":delete" => 2
+                                    ),true);
+
+
+                                    foreach ($get_data as $index => $user){
+                                        $sps = array();
+                                        $filter = $common->filter_in_array($specialities,array(
+                                            "user_id" => $user['user_id']
+                                        ));
+
+                                        foreach ($filter as $item){
+                                            $sps[] = $item['tag'];
+                                        }
+
+                                        $get_data[$index]['speciality'] = join(", ",$sps);
+                                    }
+
+                                }
+                            }
+
 
                         $return_object['sql'] = $sql;
                         $return_object['sql_data'] = $sql_data;
@@ -3476,6 +3638,11 @@
                     $sql .= " and orders.receiver_id = :receiver_id ";
                     $sql_data[':receiver_id'] = $customer_id;
                 }
+                if ($type_option == "prescription" and $common->logged_user_type() == "customer_controller"){
+                    $sql .= " and prescriptions.receiver_id = :receiver_id ";
+                    $sql_data[':receiver_id'] = $this->get_customer_id_by_controller_id($common->logged_user_id());
+                }
+
 
 
                 if ($customer_payments){
@@ -3487,9 +3654,13 @@
                     $sql .= "  and services.receiver_id = :customer_id ";
                     $sql_data[':customer_id']= $customer_id;
                 }
-                elseif($type_option == "customer_order"){
+                elseif($type_option == "customer_order" ){
 
                 }
+                elseif($type_option == "prescription" and $common->logged_user_type() == "customer_controller"){
+
+                }
+
                 else{
                     $sql .= " and documents.branch_id = :branch_id ";
                     $sql_data[':branch_id']= $logged_branch_id;
@@ -3638,9 +3809,16 @@
 
                             );
                             if ($type_option != "customer_order"){
-                                $sql .= " and documents.branch_id = :branch_id ";
-                                $sql_data[':branch_id'] = $logged_branch_id;
+                                if ($type_option == "prescription" and $common->logged_user_type() == "customer_controller"){
+
+                                }
+                                else{
+                                    $sql .= " and documents.branch_id = :branch_id ";
+                                    $sql_data[':branch_id'] = $logged_branch_id;
+                                }
+
                             }
+
 
 
                             $join_query = "";
@@ -3654,6 +3832,11 @@
                                 $join_query .= " left join orders on orders.document_row_id = documents.id ";
                                 $sql .= " and orders.receiver_id = :receiver_id ";
                                 $sql_data[':receiver_id'] = $customer_id;
+                            }
+                            elseif($type_option == "prescription" and $common->logged_user_type() == "customer_controller"){
+                                $join_query .= " left join prescriptions on prescriptions.document_row_id = documents.id ";
+                                $sql .= " and prescriptions.receiver_id = :receiver_id ";
+                                $sql_data[':receiver_id'] = $this->get_customer_id_by_controller_id($common->logged_user_id());
                             }
 
 
@@ -3678,8 +3861,13 @@
                             ":type" => $document_type,
                         );
                         if ($type_option != "customer_order"){
-                            $sql .= " and documents.branch_id = :branch_id ";
-                            $sql_data[':branch_id'] = $logged_branch_id;
+                            if ($type_option == "prescription" and $common->logged_user_type() == "customer_controller"){
+
+                            }
+                            else{
+                                $sql .= " and documents.branch_id = :branch_id ";
+                                $sql_data[':branch_id'] = $logged_branch_id;
+                            }
                         }
 
                         $join_query = "";
@@ -3694,6 +3882,12 @@
                             $sql .= " and orders.receiver_id = :receiver_id ";
                             $sql_data[':receiver_id'] = $customer_id;
                         }
+                        elseif($type_option == "prescription" and $common->logged_user_type() == "customer_controller"){
+                            $join_query .= " left join prescriptions on prescriptions.document_row_id = documents.id ";
+                            $sql .= " and prescriptions.receiver_id = :receiver_id ";
+                            $sql_data[':receiver_id'] = $this->get_customer_id_by_controller_id($common->logged_user_id());
+                        }
+
                         $first_data = $common->retriever("documents","date(documents.time) as date,documents.id",$join_query.$sql,$sql_data);
                         $first_execution_time = $common->date_difference($start_time,$common->custom_time());
                         $sql .= " order by documents.time desc ";
@@ -7490,6 +7684,21 @@
             }
             return array();
         }
+
+        function get_customer_id_by_controller_id($controller_id){
+            $result = "";
+            $sql = " where controller_id = :id ";
+            $data = array(
+                ":id" => $controller_id,
+            );
+            $columns = "user_id";
+            $customer_info = $this->common->retriever("customer_vendors",$columns,$sql,$data);
+            if ($customer_info){
+                $result = $customer_info['user_id'];
+            }
+            return $result;
+        }
+
         function branch_info($branch_id,$member_id = false){
             $sql = "left join tags as country_info on country_info.id=branches.country 
               left join controllers on controllers.user_id = branches.incharge_person 
@@ -7853,17 +8062,15 @@
                     $section_ids = array($section_info['id']);
 
                     $join_rule_ids = $this->common->sql_in_maker($section_ids);
-                    $section_blocks_sql = "left join branch_items on branch_items.item_id = product_section_blocks.description and branch_items.branch_id = product_section_blocks.additional 
-                    left join items on items.item_id = branch_items.item_id 
-                    left join branches on branches.branch_id = branch_items.branch_id 
+                    $section_blocks_sql = "left join controllers on controllers.user_id = product_section_blocks.description 
                     where product_section_blocks.section_id in($join_rule_ids) and 
                     product_section_blocks.active = :active order by product_section_blocks.priority asc";
                     $section_blocks_sql_data = array(
                         ":active" => 1
                     );
                     $section_blocks_sql_columns = "product_section_blocks.*,
-                    items.name as item_name,branches.name as branch_name,items.selling_price,
-                    items.image as item_image
+                    controllers.name as item_name,
+                    controllers.image as item_image
                      
                     ";
                     $section_blocks = $this->common->retriever("product_section_blocks",$section_blocks_sql_columns,$section_blocks_sql,$section_blocks_sql_data,true);
@@ -7891,7 +8098,7 @@
 
 
         function product_section_block_info($id){
-            $sql = "left join items on items.item_id = product_section_blocks.description 
+            $sql = "left join controllers on controllers.user_id = product_section_blocks.description 
             left join branches on branches.branch_id = product_section_blocks.additional 
             left join product_sections on product_sections.id = product_section_blocks.section_id 
               where product_section_blocks.id = :id ";
@@ -7899,8 +8106,8 @@
                 ":id" => $id,
             );
 
-            $columns = "product_section_blocks.*,items.image as item_image,items.name as item_name,branches.name as branch_name,
-            product_sections.block_per_line";
+            $columns = "product_section_blocks.*,controllers.image as item_image,controllers.name as item_name,branches.name as branch_name,
+            product_sections.block_per_line,controllers.member_id";
             $section_info = $this->common->retriever("product_section_blocks",$columns,$sql,$data);
             if ($section_info){
                 $section_info['block_type_name'] = $this->common->readable_text($section_info['block_type']);
@@ -8002,9 +8209,7 @@
                         $section_ids[] = $rule['id'];
                     }
                     $join_rule_ids = $this->common->sql_in_maker($section_ids);
-                    $section_blocks_sql = "left join branch_items on branch_items.item_id = product_section_blocks.description and branch_items.branch_id = product_section_blocks.additional 
-                    left join items on items.item_id = branch_items.item_id 
-                    left join branches on branches.branch_id = branch_items.branch_id 
+                    $section_blocks_sql = "left join controllers on controllers.user_id = product_section_blocks.description 
                     where product_section_blocks.section_id in($join_rule_ids) and 
                     product_section_blocks.active = :active and (product_section_blocks.end_time = :empty_time or product_section_blocks.end_time > :current_time) 
                     order by product_section_blocks.priority asc";
@@ -8013,10 +8218,10 @@
                         ":empty_time" => "0000-00-00",
                         ":current_time" => $this->common->custom_time()
                     );
-                    $section_blocks_sql_columns = "product_section_blocks.*,
-                    items.name as item_name,branches.name as branch_name,items.selling_price,
-                    items.image as item_image,branch_items.branch_item_id,branch_items.code,branch_items.stock,
-                    items.active as item_active_status
+                    $section_blocks_sql_columns = "product_section_blocks.*,controllers.member_id,
+                    controllers.name as item_name,
+                    controllers.image as item_image,
+                    controllers.active as item_active_status
                      
                     ";
                     $section_blocks = $this->common->retriever("product_section_blocks",$section_blocks_sql_columns,$section_blocks_sql,$section_blocks_sql_data,true);
@@ -8028,7 +8233,7 @@
                         $available_blocks = array();
                         foreach ($filter as $block){
                             if ($block['block_type'] == "item"){
-                                if ($block['stock'] > 0 and $block['item_active_status'] == 1){
+                                if ($block['item_active_status'] == 1){
                                     $available_blocks[] = $block;
                                 }
                             }
@@ -8151,6 +8356,7 @@
             $return_object['find_data'] = $users;
             return $return_object;
         }
+
         function estimate_customer_vendors($user_type,$keyword,$limit=0){
             $return_object = array(
                 "status" => 0,
@@ -8161,7 +8367,7 @@
                 if ($user_type == "customer" or $user_type == "vendor"  or $user_type == "ware_house"){
                     $id_type = $this->common->id_type($user_type);
                     $branch_id = $this->common->logged_branch_id();
-                    $sql = " 
+                    $sql = " left join global_patients on global_patients.receiver_id = customer_vendors.user_id 
                      where customer_vendors.active = :active and 
                     (
                     customer_vendors.name like :name_keyword or 
@@ -8187,9 +8393,11 @@
 
 
                     if ($this->common->logged_user_type() == "seller"){
-                        $sql .= " and customer_vendors.branch_id = :branch_id ";
+                        $sql .= " and (customer_vendors.branch_id = :branch_id or global_patients.doctor_id = :doctor_id) ";
                         $sql_data[':branch_id'] = $this->common->logged_branch_id();
+                        $sql_data[':doctor_id'] = $this->common->logged_user_id();
                     }
+
                     if (isset($_REQUEST['user_id'])){
                         $sql .= " and customer_vendors.user_id = :user_id ";
                         $sql_data[':user_id'] = $_REQUEST['user_id'];
@@ -8901,6 +9109,88 @@
 
                 
                 $return_object['find_data'] = $drugs;
+                $return_object['status'] = 1;
+                $return_object['limit'] = $limit;
+            }catch (Exception $exception){
+                $return_object['errors'][] = $exception->getMessage();
+            }
+            return $return_object;
+
+
+        }
+        function estimate_controllers($keyword,$skip=0,$controller_type=null){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            try{
+                $keyword = trim($keyword);
+
+                $sql = " left join specialities on specialities.user_id = controllers.user_id 
+                left join tags on tags.id = specialities.speciality  
+                left join tags as designation_info on designation_info.id = controllers.designation 
+                 where controllers.active = :active and 
+                (
+                controllers.name like :name_keyword or 
+                controllers.expert like :expert_keyword or 
+                controllers.mobile like :mobile_keyword or 
+                controllers.member_id like :member_keyword or 
+                tags.tag like :tag_keyword 
+                ) 
+                ";
+
+
+                $sql_data = array(
+                    ":active" => 1,
+                    ":name_keyword" => "%".$keyword."%",
+                    ":expert_keyword" => "%".$keyword."%",
+                    ":mobile_keyword" => "%".$keyword."%",
+                    ":tag_keyword" => "%".$keyword."%",
+                    ":member_keyword" => "%".$keyword."%",
+                );
+
+                if (isset($_REQUEST['controller_ids'])){
+                    if (gettype($_REQUEST['controller_ids']) != 'array'){
+                        $_REQUEST['controller_ids'] = explode(",",$_REQUEST['controller_ids']);
+                    }
+                    $join_controller_ids = $this->common->sql_in_maker($_REQUEST['controller_ids']);
+                    $sql .= " and controllers.user_id in($join_controller_ids) ";
+                }
+                if ($controller_type){
+                    $sql .= " and controllers.user_id like :user_id ";
+                    $sql_data[':user_id'] = $this->common->id_type($controller_type)."%";
+                }
+
+                $limit = 100;
+                $sql .= " group by controllers.id ";
+                $sql .= " limit $skip,$limit ";
+
+                $columns = "controllers.*,designation_info.tag as designation";
+                $controllers = $this->common->retriever("controllers",$columns,$sql,$sql_data,true);
+
+                $controller_ids = array();
+                foreach ($controllers as $controller){
+                    $controller_ids[] = $controller['user_id'];
+                }
+                $join_controller_ids = $this->common->sql_in_maker($controller_ids);
+                $sql = "left join tags on tags.id =  specialities.speciality  
+                where specialities.user_id in($join_controller_ids) and specialities.active != :delete";
+                $specialities = $this->common->retriever("specialities","tags.tag,specialities.user_id",$sql,array(
+                    ":delete" => 2
+                ),true);
+
+                foreach ($controllers as $index => $controller){
+                    $sps = array();
+                    $filter = $this->common->filter_in_array($specialities,array(
+                        "user_id" => $controller['user_id']
+                    ));
+                    foreach ($filter as $item){
+                        $sps[] = $item['tag'];
+                    }
+                    $controllers[$index]['speciality'] = join(", ",$sps);
+                }
+                $return_object['find_data'] = $controllers;
                 $return_object['status'] = 1;
                 $return_object['limit'] = $limit;
             }catch (Exception $exception){

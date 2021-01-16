@@ -197,7 +197,7 @@
             <div class="sidebar_main_header" ng-if="main_header_switch" ng-include="'templates/app/body-parts/main-header.html'" onload="main_header_init()">
                 <!-- side bar main -->
             </div>
-            <div class="menu_section uk-hidden" ng-if="main_menu_switch" ng-include="'templates/app/body-parts/main-menu.html'" onload="main_menu_init()">
+            <div class="menu_section" ng-if="main_menu_switch" ng-include="'templates/app/body-parts/main-menu.html'" onload="main_menu_init()">
                 <!-- main menu -->
             </div>
 

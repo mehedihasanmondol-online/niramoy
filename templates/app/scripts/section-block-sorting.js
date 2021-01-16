@@ -4,7 +4,7 @@ app.register.controller("section_block_sorting",['$scope','$http','$rootScope','
     Models.get_basic_info($http,$rootScope,function () {
         Models.request_sender($http,"get","product_section_info",function (data) {
             $scope.item = data;
-            console.log(data);
+            // console.log(data);
         },["'"+section_id+"'",true]);
 
         $scope.submit = function () {

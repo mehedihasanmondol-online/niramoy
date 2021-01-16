@@ -21,7 +21,7 @@ app.register.controller("customer_vendor",['$scope','$http','$rootScope','servic
     Models.get_basic_info($http,$rootScope,function () {
         let member_id = $routeParams.member_id;
         Models.request_sender($http,"get","customer_vendor_info",function (data) {
-            // console.log(data);
+            console.log(data);
             if (user_type === "company"){
                 if (Models.is_main_domain($rootScope)){
                     $scope.main_domain = true;

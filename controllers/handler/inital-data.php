@@ -645,7 +645,7 @@
             }
 
 
-            //next 149
+            //next 151
             $common->aasort($list,"menu_name");
 
             $top_menus = array(
@@ -919,6 +919,20 @@
 //                    "worker" => 1,
 //                    "system_designer" => 0
 //                ),
+                array(
+                    "id" => 150,
+                    "menu_name" => "Doctors",
+                    "parent_id" => 0,
+                    "link" => "doctors",
+                    "icon" => "<i class='material-icons'>perm_contact_calendar</i>",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 0,
+                    "seller" => 0,
+                    "worker" => 0,
+                    "system_designer" => 0,
+                    "customer_controller" => 1,
+                ),
 
                 array(
                     "id" => 148,
@@ -931,7 +945,22 @@
                     "admin" => 1,
                     "seller" => 1,
                     "worker" => 1,
+                    "customer_controller" => 1,
                     "system_designer" => 1
+                ),
+                array(
+                    "id" => 149,
+                    "menu_name" => "Appointments",
+                    "parent_id" => 0,
+                    "link" => "appointments",
+                    "icon" => "<i class='material-icons'>event_note</i>",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 1,
+                    "seller" => 1,
+                    "worker" => 0,
+                    "system_designer" => 1,
+                    "customer_controller" => 1,
                 ),
 
                 array(
@@ -1012,6 +1041,9 @@
                     "worker" => 0,
                     "system_designer" => 1
                 ),
+
+
+
 //                array(
 //                    "id" => 23,
 //                    "menu_name" => "Vendor",

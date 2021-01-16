@@ -45,8 +45,8 @@
                                     </h3>
                                     <div class="uk-grid" data-uk-grid-margin>
                                         <div class="uk-width-medium-1-2">
-                                            <label for="company">Name</label>
-                                            <input class="md-input" type="text" name="company_name" id="company" required value="((user.name))">
+                                            <label for="name">Name</label>
+                                            <input class="md-input" type="text" name="name" id="name"  required value="((user.name))">
                                         </div>
                                         <div class="uk-width-medium-1-2">
                                             <label for="birth_date">Birth date</label>
@@ -64,8 +64,8 @@
                                         </div>
 
                                         <div class="uk-width-medium-1-2">
-                                            <label for="user_name">Contact person</label>
-                                            <input class="md-input" id="user_name" type="text" name="name" ng-model="name" required value="((user.contact_person))">
+                                            <label for="contact_person">Contact person</label>
+                                            <input class="md-input" id="contact_person" type="text" name="contact_person" value="((user.contact_person))">
                                         </div>
 
                                         <div class="uk-width-medium-1-2">
@@ -82,10 +82,10 @@
                                         </div>
 
                                         <input  type="hidden" id="member_id" name="member_id" ng-model="member_id" required value="((user.member_id))">
-                                        <input type="hidden" name="contact_person" value="((user.contact_person))">
                                         <input type="hidden" name="business_category" value="((user.business_category))">
                                         <input type="hidden" name="email" value="((user.email))">
                                         <input type="hidden" name="address_line_2" value="((user.address_line_2))">
+                                        <input type="hidden" name="company_name" value="((user.name))">
 
                                     </div>
 

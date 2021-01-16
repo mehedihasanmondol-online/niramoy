@@ -33,7 +33,6 @@
                             </div>
 
                             <div ng-if="block.block_type == 'item'">
-                                <div class="uk-badge uk-badge-danger uk-position-absolute uk-position-top-left  uk-margin-top">((currency)) ((block.selling_price))</div>
                                 <a href="item-details/((block.code))">
                                     <div class="image-by-size"  data-image-type="((section.block_per_line | image_type_by_block))">
                                         <img ng-src="((block.item_image))"/>
@@ -83,7 +82,6 @@
 
 
                     <div class="uk-display-block uk-position-relative"  ng-if="block.block_type == 'item'">
-                        <div class="uk-badge uk-badge-danger uk-position-absolute uk-position-top-left  uk-margin-top">((currency)) ((block.selling_price))</div>
                         <a href="item-details/((block.code))">
                             <div class="image-by-size"  data-image-type="((section.block_per_line | image_type_by_block))">
                                 <img ng-src="((block.item_image))"/>

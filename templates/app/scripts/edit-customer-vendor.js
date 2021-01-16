@@ -72,7 +72,7 @@ app.register.controller("edit_customer_vendor",['$scope','$http','$rootScope','s
                     ],
                     onInitialize:function () {
                         let that = this;
-                        that.setValue($scope.user.gender);
+                        that.setValue($scope.user.gender.toLowerCase());
                     },
 
                 })

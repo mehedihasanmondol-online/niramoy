@@ -3799,6 +3799,10 @@
                                 $return_object['errors'][] = "Prescription data not saved";
                             }
                             else{
+                                //update total prescription number of this doctor
+                                $common->modifier("controllers","total_prescription = total_prescription + 1 where user_id = :user_id",array(
+                                    ":user_id" => $logged_user_id
+                                ));
                                 if ($drug_entries){
                                     $columns = "document_row_id,drug_id,active,time,strength,drug_type,frequency,serving,serving_type,note,drug_name";
                                     $values = ":document_row_id,:drug_id,:active,:time,:strength,:drug_type,:frequency,:serving,:serving_type,:note,:drug_name";
@@ -3936,15 +3940,13 @@
                                         }
 
 
-
-
-
-
                                         if (!$common->error_in_object($return_object)){
                                             // get gdn data
-                                            $sql = " where documents.id=:document_row_id";
+                                            $sql = "inner join prescriptions on prescriptions.document_row_id = documents.id 
+                                            left join customer_vendors on customer_vendors.user_id = prescriptions.receiver_id
+                                             where documents.id=:document_row_id";
 
-                                            $columns = "documents.*,
+                                            $columns = "documents.*,customer_vendors.company_name as receiver_name,customer_vendors.mobile as flag,
                                             concat(extract(day from documents.time),' ',MONTHNAME(documents.time)) as doc_time
                                             ";
                                             $sql_data = array(

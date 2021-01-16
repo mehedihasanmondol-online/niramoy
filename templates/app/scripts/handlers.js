@@ -25,6 +25,7 @@ app.register.controller("controllers-contact-list",['$scope','$http','$rootScope
     let speciality = $routeParams.speciality;
     $scope.controller_type = controller_type;
     $scope.speciality = speciality;
+    $scope.more_link = 0;
 
     if (speciality === undefined){
         $scope.speciality = 0;
@@ -57,58 +58,80 @@ app.register.controller("controllers-contact-list",['$scope','$http','$rootScope
 
     let page_name = Models.page_name($location);
 
-    if (page_name === "doctors"){
+    if (page_name === "doctors" || page_name === "home"){
         controller_type = "seller";
         $scope.controller_type = "seller";
+        $scope.page_title = "Doctors";
+        if (page_name === "home"){
+            $scope.page_title = "Popular doctors";
+            $scope.more_link = 1;
+        }
     }
 
 
     $scope.top_specialities = [];
     $scope.specialities = [];
     Models.get_basic_info($http,$rootScope,function (data) {
-        Models.request_sender($http,"get","specialities",function (response) {
-            if (response.find_data !== undefined){
-                let specialities = response.find_data.sort((a, b)=> a.total - b.total);
-                let i = 1;
-                for (let item of specialities){
-                    $scope.top_specialities.push(item);
-                    if (i > 10){
-                        break;
+        if (page_name !== "home"){
+            Models.request_sender($http,"get","specialities",function (response) {
+                if (response.find_data !== undefined){
+                    let specialities = response.find_data.sort((a, b)=> a.total - b.total);
+                    let i = 1;
+                    for (let item of specialities){
+                        $scope.top_specialities.push(item);
+                        if (i > 10){
+                            break;
+                        }
+                        i++;
                     }
-                    i++;
-                }
-                for (let item of $scope.top_specialities){
-                    let index = Models.index_number(specialities,"id",item.id);
-                    if (index !== -1){
-                        specialities.splice(index,1);
+                    for (let item of $scope.top_specialities){
+                        let index = Models.index_number(specialities,"id",item.id);
+                        if (index !== -1){
+                            specialities.splice(index,1);
+                        }
                     }
+                    $scope.specialities = specialities;
                 }
-                $scope.specialities = specialities;
-            }
-            $timeout(function () {
-                if (page_name === "doctors"){
-                    if ($scope.speciality){
-                        $("#contact_list_filter li").removeClass("uk-active");
-                        $("#contact_list_filter li[data-id='"+$scope.speciality+"'").addClass("uk-active");
+                $timeout(function () {
+                    if (page_name === "doctors"){
+                        if ($scope.speciality){
+                            $("#contact_list_filter li").removeClass("uk-active");
+                            $("#contact_list_filter li[data-id='"+$scope.speciality+"'").addClass("uk-active");
+                        }
                     }
-                }
-            });
+                });
 
-        });
+            });
+        }
+        else{
+            $(".doctors").addClass("uk-hidden")
+        }
+
 
         $scope.query_data.sql = "";
         $scope.query_data.sql_data = {};
         $scope.query_data.speciality = $scope.speciality;
         $scope.query_data.controller_type = $scope.controller_type;
+        if (page_name === "home"){
+            $scope.limit = 10;
+        }
+
+        if (page_name === "doctors" || page_name === "home"){
+            $scope.query_data.popular_doctors = true;
+        }
+
         $scope.contact_list_init = function(){
             Models.request_data_load($http,$scope,$rootScope,$timeout,function (data) {
                 $timeout(function () {
-                    Models.scroll_finish(".handlers",function () {
-                        $scope.$apply(function () {
-                            $scope.contact_list_load(function () {
+                    if (page_name !== "home"){
+                        Models.scroll_finish(".handlers",function () {
+                            $scope.$apply(function () {
+                                $scope.contact_list_load(function () {
+                                });
                             });
                         });
-                    });
+                    }
+
 
                 });
             })

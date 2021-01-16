@@ -1650,7 +1650,15 @@
                         }
 
 
-                        $sql .= " order by $table_name.id desc";
+
+
+                        if ($table_name == "controllers" and isset($get_query_data['popular_doctors'])){
+                            $sql .= " order by controllers.total_prescription desc";
+                        }
+                        else{
+                            $sql .= " order by $table_name.id desc";
+                        }
+
                     }
                     else{
                         if (isset($get_query_data["add_to_branch"])){
@@ -1806,10 +1814,13 @@
                             $columns = "items.*,brand_info.tag as brand_name";
                         }
                         elseif ($table_name == "customer_vendors"){
+                            $logged_branch_id = $common->logged_branch_id();
                             $table_name_with_join .= " left join controllers on controllers.user_id = customer_vendors.sales_person 
                             left join tags as customer_area on customer_area.id = customer_vendors.area 
                             left join global_patients on global_patients.receiver_id = customer_vendors.user_id ";
-                            $columns = "customer_vendors.*,controllers.name as sales_person_name,customer_area.tag as area";
+                            $columns = "customer_vendors.*,controllers.name as sales_person_name,customer_area.tag as area,
+                            case when customer_vendors.branch_id = '$logged_branch_id' then 0 else 1 end as global_patient
+                            ";
                         }
                         elseif ($table_name == "item_reviews"){
                             $table_name_with_join .= " left join invoice_bills on invoice_bills.document_row_id = item_reviews.document_row_id 
@@ -3930,7 +3941,7 @@
                         $columns .= ",customer_vendors.company_name as receiver_name,controllers.name as flag,customer_vendors.image as receiver_image";
                     }
                     elseif ($type_option == "prescription"){
-                        $columns .= ",customer_vendors.company_name as receiver_name";
+                        $columns .= ",customer_vendors.company_name as receiver_name,customer_vendors.mobile as flag";
                     }
 
                     elseif ($type_option == "payment"){

@@ -198,6 +198,9 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                                 let logged_user_type = Models.logged_user_type($rootScope);
                                 data.logged_user_type = logged_user_type;
                                 let template = Handlebars.compile(html)(data);
+                                if (Number(data.global_patient) && logged_user_type === "seller"){
+                                    template = "Global patient";
+                                }
                                 return template;
                             },
                             orderable:false

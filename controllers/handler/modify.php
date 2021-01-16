@@ -815,6 +815,8 @@
                     $data[':nid'] = $nid_file_name;
                     $data[':trade_license'] = $trade_license_file_name;
                     $data[":user_id"] = $user_id;
+                    unset($data[':balance']);
+
                     if (!$return_object['errors'] and !$return_object['messages']){
                         if ($data){
                             try{

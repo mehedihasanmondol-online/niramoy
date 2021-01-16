@@ -497,7 +497,7 @@
                 'member_id'             => 'required',
                 'birth_date'          => 'required',
                 'gender'          => 'required',
-                'address_line_1'        => 'required',
+//                'address_line_1'        => 'required',
                 'mobile'                => 'required|integer',
                 'age'                => 'integer|positive_number',
             ];
@@ -605,38 +605,38 @@
                     ":gender" => $_REQUEST['gender'],
                 );
 
-                if ($edit){
-                    unset($data[":balance"]);
-                    unset($data[":business_category"]);
-
-                    /// check alternate name already exist
-                    if ($_REQUEST['alternate_name']){
-                        $name_duplication_sql = "where alternate_name = :alternate_name and user_id != :user_id ";
-                        $name_duplication_sql_data = array(
-                            ":alternate_name" => $_REQUEST['alternate_name'],
-                            ":user_id" => $_REQUEST['user_id'],
-                        );
-                        $name_duplication = $this->common->retriever("customer_vendors","name",$name_duplication_sql,$name_duplication_sql_data,true);
-                        if ($name_duplication){
-                            $return_object['messages'][] = "Alternate name already exist";
-                        }
-                    }
-
-
-                }
-                else{
-                    /// check company name already exist and assign alternate name
-                    $name_duplication_sql = "where company_name = :company_name";
-                    $name_duplication_sql_data = array(
-                        ":company_name" => $_REQUEST['company_name']
-                    );
-                    $name_duplication = $this->common->retriever("customer_vendors","name",$name_duplication_sql,$name_duplication_sql_data,true);
-                    $total_duplicate_name = count($name_duplication);
-                    if ($total_duplicate_name){
-                        $next_duplicate_sl = $total_duplicate_name + 1;
-                        $data[':alternate_name'] = $_REQUEST['company_name']."". $next_duplicate_sl;
-                    }
-                }
+//                if ($edit){
+//                    unset($data[":balance"]);
+//                    unset($data[":business_category"]);
+//
+//                    /// check alternate name already exist
+//                    if ($_REQUEST['alternate_name']){
+//                        $name_duplication_sql = "where alternate_name = :alternate_name and user_id != :user_id ";
+//                        $name_duplication_sql_data = array(
+//                            ":alternate_name" => $_REQUEST['alternate_name'],
+//                            ":user_id" => $_REQUEST['user_id'],
+//                        );
+//                        $name_duplication = $this->common->retriever("customer_vendors","name",$name_duplication_sql,$name_duplication_sql_data,true);
+//                        if ($name_duplication){
+//                            $return_object['messages'][] = "Alternate name already exist";
+//                        }
+//                    }
+//
+//
+//                }
+//                else{
+//                    /// check company name already exist and assign alternate name
+//                    $name_duplication_sql = "where company_name = :company_name";
+//                    $name_duplication_sql_data = array(
+//                        ":company_name" => $_REQUEST['company_name']
+//                    );
+//                    $name_duplication = $this->common->retriever("customer_vendors","name",$name_duplication_sql,$name_duplication_sql_data,true);
+//                    $total_duplicate_name = count($name_duplication);
+//                    if ($total_duplicate_name){
+//                        $next_duplicate_sl = $total_duplicate_name + 1;
+//                        $data[':alternate_name'] = $_REQUEST['company_name']."". $next_duplicate_sl;
+//                    }
+//                }
 
                 $return_object['data'] = $data;
             }

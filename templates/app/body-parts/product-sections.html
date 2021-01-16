@@ -33,7 +33,7 @@
                             </div>
 
                             <div ng-if="block.block_type == 'item'">
-                                <a href="item-details/((block.code))">
+                                <a href="doctor/((block.member_id))">
                                     <div class="image-by-size"  data-image-type="((section.block_per_line | image_type_by_block))">
                                         <img ng-src="((block.item_image))"/>
                                     </div>
@@ -82,7 +82,7 @@
 
 
                     <div class="uk-display-block uk-position-relative"  ng-if="block.block_type == 'item'">
-                        <a href="item-details/((block.code))">
+                        <a href="doctor/((block.member_id))">
                             <div class="image-by-size"  data-image-type="((section.block_per_line | image_type_by_block))">
                                 <img ng-src="((block.item_image))"/>
                             </div>

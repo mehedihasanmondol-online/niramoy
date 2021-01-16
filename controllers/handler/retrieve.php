@@ -540,7 +540,7 @@
             controllers.name as sales_person_name,ware_house_info.tag as ware_house_type_name,show_room_users.show_room_id";
             $user_info = $this->common->retriever("customer_vendors",$columns,$sql,$data);
             if ($user_info){
-                $user_info['age'] = $this->common->age_calculator($user_info['birth_date']);
+                $user_info['age'] = $user_info['birth_date'];
                 $user_info['gender'] = $this->common->readable_text($user_info['gender']);
                 return $user_info;
             }
@@ -4798,7 +4798,7 @@
                 $prescription_info['document_id'] = $document_id;
                 $prescription_info['issue_date'] = $this->common->text_date_time("Y-m-d",$issue_date);
 
-                $prescription_info['receiver_age'] = $this->common->age_calculator($prescription_info['birth_date']);
+                $prescription_info['receiver_age'] = $prescription_info['birth_date'];
                 $prescription_info['receiver_gender'] = $this->common->readable_text($prescription_info['receiver_gender']);
 
                 if ($prescription_info['check_status_text']){
@@ -8409,7 +8409,7 @@
                         $user_id = $user['user_id'];
                         $id_type = $this->common->id_type_name($user_id);
                         $customer_vendors[$i]["user_type"] = $id_type;
-                        $customer_vendors[$i]['age'] = $this->common->age_calculator($user['birth_date']);
+                        $customer_vendors[$i]['age'] = $user['birth_date'];
                         $customer_vendors[$i]['gender'] = $this->common->readable_text($user['gender']);
 
                         $i++;

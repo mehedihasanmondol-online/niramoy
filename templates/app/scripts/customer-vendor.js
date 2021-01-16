@@ -33,7 +33,6 @@ app.register.controller("customer_vendor",['$scope','$http','$rootScope','servic
             }
 
             data.gender = Models.readable_text(data.gender);
-            data.birth_date = moment(data.birth_date).format("Do MMM  YYYY ");
             // console.log(data);
             $scope.user = data;
             Models.init_requirement();

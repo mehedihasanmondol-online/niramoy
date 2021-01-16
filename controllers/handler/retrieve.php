@@ -1156,22 +1156,11 @@
                                         $search_table = "tags";
                                         $search_column = "tag";
                                     }
-                                    elseif ( $table_name == "documents" and $column_name == "due_date"){
-                                        $search_table = "invoice_bills";
-                                        $search_column = "due_date";
-                                    }
-                                    elseif ( $table_name == "documents" and $column_name == "sales_person_name"){
-                                        $search_table = "controllers";
+                                    elseif ( $table_name == "documents" and $column_name == "receiver_name"){
+                                        $search_table = "customer_vendors";
                                         $search_column = "name";
                                     }
-                                    elseif ( $table_name == "documents" and $column_name == "type_option_name"){
-                                        $search_table = "documents";
-                                        $search_column = "type_option";
-                                    }
-                                    elseif ( $table_name == "documents" and $column_name == "net_payable_amount"){
-                                        $search_table = "invoice_bills";
-                                        $search_column = "net_payable_amount";
-                                    }
+
 
 
 
@@ -1322,9 +1311,11 @@
                         elseif ($table_name == "documents"){
                             $join_document_options = $common->sql_in_maker($common->viewable_document_options());
 
-                            $sql .= " and documents.type_option in($join_document_options) ";
+                            $sql .= " and documents.type_option in('prescription') ";
                             $sql .= " and date(documents.time) = :current_date ";
                             $sql_data[':current_date'] = date("Y-m-d");
+                            $sql .= " and documents.branch_id = :branch_id ";
+                            $sql_data[':branch_id'] = $common->logged_branch_id();
                         }
 
                         elseif ($table_name == "items"){
@@ -1425,21 +1416,9 @@
                                         $dir_table = "tags";
                                         $dir_column = "tag";
                                     }
-                                    elseif ($table_name == "documents" and $column_name == "due_date"){
-                                        $dir_table = "invoice_bills";
-                                        $dir_column = "due_date";
-                                    }
-                                    elseif ($table_name == "documents" and $column_name == "sales_person_name"){
-                                        $dir_table = "controllers";
+                                    elseif ($table_name == "documents" and $column_name == "receiver_name"){
+                                        $dir_table = "customer_vendors";
                                         $dir_column = "name";
-                                    }
-                                    elseif ($table_name == "documents" and $column_name == "type_option_name"){
-                                        $dir_table = "documents";
-                                        $dir_column = "type_option";
-                                    }
-                                    elseif ($table_name == "documents" and $column_name == "net_payable_amount"){
-                                        $dir_table = "invoice_bills";
-                                        $dir_column = "net_payable_amount";
                                     }
 
                                     elseif ($table_name == "items" and $column_name == "brand_name"){
@@ -1784,11 +1763,10 @@
                             $columns = "bank_cashes.*";
                         }
                         elseif ($table_name == "documents"){
-                            $table_name_with_join .= " left join  invoice_bills on invoice_bills.document_row_id = documents.id 
-                            left join user_sales_records on user_sales_records.document_row_id = invoice_bills.document_row_id 
-                            left join controllers on controllers.user_id = user_sales_records.user_id 
+                            $table_name_with_join .= " left join  prescriptions on prescriptions.document_row_id = documents.id 
+                            left join customer_vendors on customer_vendors.user_id = prescriptions.receiver_id 
                             ";
-                            $columns = "documents.*,controllers.name as sales_person_name,invoice_bills.net_payable_amount";
+                            $columns = "documents.*,customer_vendors.name as receiver_name";
                         }
                         elseif ($table_name == "otp_tokens"){
                             $table_name_with_join .= " left join  controllers on controllers.mobile like otp_tokens.mobile ";
@@ -16282,65 +16260,39 @@
             $_REQUEST['end_date'] = $current_date;
 
             /// total sales amount
-            $sales_sql = "left join documents on invoice_bills.document_row_id = documents.id 
-            where documents.active != :delete and documents.type_option = :type_option  and 
+            $prescriptions_sql = "where documents.active != :delete and documents.type_option = :type_option  and 
             date(documents.time) = :current_date";
-            $sales_columns = "invoice_bills.net_payable_amount as amount,time(invoice_bills.time) as date,invoice_bills.document_row_id";
-            $sales = $common->retriever("invoice_bills",$sales_columns,$sales_sql,array(
+            $prescriptions_columns = "1 as amount,time(documents.time) as date";
+            $prescription_sql_data = array(
                 ":delete" => 2,
-                ":type_option" => "cash_sale",
+                ":type_option" => "prescription",
                 ":current_date" => $current_date,
-            ),true);
-            $return_object['total_sale'] = $this->make_peity_visitor_data($sales);
+            );
+            $prescriptions_sql .= " and documents.branch_id = :branch_id ";
+            $prescription_sql_data[':branch_id'] = $logged_branch_id;
 
-            /// total invoice quantity
-            $total_sales = array();
-            foreach ($sales as $sale){
-                $total_sales[] = array(
-                    "amount" => 1,
-                    "date" => $sale['date']
-                );
-            }
-            $return_object['total_invoice'] = $this->make_peity_visitor_data($total_sales);
+            $prescriptions = $common->retriever("documents",$prescriptions_columns,$prescriptions_sql,$prescription_sql_data,true);
+            $return_object['total_prescription'] = $this->make_peity_visitor_data($prescriptions);
 
-            /// total requisitions
-            $recognitions_sql = "left join documents on recognition_slips.document_row_id = documents.id 
-            where documents.active != :delete and 
-            date(documents.time) = :current_date";
-            $recognitions_columns = "time(recognition_slips.time) as date,recognition_slips.document_row_id";
-            $recognitions = $common->retriever("recognition_slips",$recognitions_columns,$recognitions_sql,array(
+            /// total appointments
+            $appointments_sql = " 
+            where appointments.active != :delete  and 
+            date(appointments.time) = :current_date";
+            $appointments_columns = "time(appointments.time) as date,1 as amount,appointments.active";
+            $appointment_sql_data = array(
                 ":delete" => 2,
                 ":current_date" => $current_date,
-            ),true);
-            $total_recognitions = array();
-            foreach ($recognitions as $recognition){
-                $total_recognitions[] = array(
-                    "amount" => 1,
-                    "date" => $recognition['date']
-                );
+            );
+            if ($common->logged_user_type() == "seller"){
+                $appointments_sql .= " and appointments.doctor_id = :user_id ";
+                $appointment_sql_data[':user_id'] = $common->logged_user_id();
             }
-            $return_object['total_recognition'] = $this->make_peity_visitor_data($total_recognitions);
+            $appointments = $common->retriever("appointments",$appointments_columns,$appointments_sql,$appointment_sql_data,true);
 
-            /// total local purchase
-            $bills_sql = "left join documents on invoice_bills.document_row_id = documents.id 
-            left join customer_vendors on customer_vendors.user_id = invoice_bills.receiver_id 
-            left join tags on tags.id = customer_vendors.ware_house_type 
-            where documents.active != :delete and tags.tag = :local_purchase and 
-            date(documents.time)  = :current_date";
-            $bills_columns = "time(invoice_bills.time) as date,invoice_bills.document_row_id";
-            $bills = $common->retriever("invoice_bills",$bills_columns,$bills_sql,array(
-                ":delete" => 2,
-                ":local_purchase" => "local purchase",
-                ":current_date" => $current_date,
-            ),true);
-            $total_bills = array();
-            foreach ($bills as $recognition){
-                $total_bills[] = array(
-                    "amount" => 1,
-                    "date" => $recognition['date']
-                );
-            }
-            $return_object['total_bill'] = $this->make_peity_visitor_data($total_bills);
+            $return_object['total_appointment'] = $this->make_peity_visitor_data($appointments);
+            $return_object['total_done_appointment'] = $this->make_peity_visitor_data($common->filter_in_array($appointments,array(
+                "active" => 1
+            )));
 
             if (!$common->error_in_object($return_object)){
                 $return_object['status'] = 1;

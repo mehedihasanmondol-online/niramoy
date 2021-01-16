@@ -1625,28 +1625,7 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                                 return date_string;
                             },
                         },
-                        {
-                            targets:4,
-                            render:function (data,type,row) {
-                                let html = $(".document-status-template").html();
-                                let template = Handlebars.compile(html)(row);
-                                return template;
-                            },
-                            orderable:false
-                        },
-                        {
-                            targets:3,
-                            render:function (data) {
-                                let currency = Models.software_setting_by_key("currency",$rootScope);
-                                let amount =  data + " "+ currency;
-                                if (data){
-                                    data = amount;
-                                }
-                                return data;
 
-                            },
-                            orderable:false
-                        },
 
                         {
                             targets:0,
@@ -1666,24 +1645,10 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                             name:"Document id"
                         },
                         {
-                            label:"type_option_name",
-                            name:"Type"
-                        },
-                        {
-                            label:"sales_person_name",
-                            name:"Person"
-                        },
-                        {
-                            label:"net_payable_amount",
-                            name:"Amount"
+                            label:"receiver_name",
+                            name:"Patient"
                         },
 
-
-
-                        {
-                            label:"payment_status",
-                            name:"Status"
-                        },
                         {
                             label:"time",
                             name:"Time"

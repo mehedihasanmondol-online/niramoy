@@ -7,9 +7,9 @@
 
 	class db{
 	    protected $db_host = "localhost";
-	    protected $db_name = "admin_vendor_base_ecommerce";
-	    protected $db_user_name = "admin_ven_ecom";
-	    protected $db_password = "0cMHsT6ZmS";
+	    protected $db_name = "admin_niramoy";
+	    protected $db_user_name = "admin_niramoy";
+	    protected $db_password = "SyqwGNNNcP";
     }
 
     class online_test_db{
@@ -29,9 +29,9 @@
     }
     class latest_db_for_schema_update{
 	    public $db_host = "localhost";
-	    public $db_name = "admin_vendor_base_ecommerce_schema_updater";
-	    public $db_user_name = "admin_ven_ecom_u";
-	    public $db_password = "gvBchi4Xlu";
+	    public $db_name = "admin_niramoy_schema_updater";
+	    public $db_user_name = "admin_niramoy_su";
+	    public $db_password = "mrE5ndTZL9";
     }
 
     class format_db{

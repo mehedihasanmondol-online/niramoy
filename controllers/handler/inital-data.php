@@ -4458,6 +4458,12 @@
                     "label" => "damage_out_delete",
                     "icon" => "delete_forever",
                 ),
+                array(
+                    "name" => "Prescription",
+                    "label" => "prescription_delete",
+                    "icon" => "delete_forever",
+                ),
+
 
             );
             if ($type){

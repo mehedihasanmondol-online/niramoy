@@ -712,80 +712,88 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                     $scope.templates_init = function () {
                         document_save_process = 0;
                         $timeout(function () {
-                            if ($scope.document_sub_type === "cash_sale" || $scope.document_sub_type === "cash_bill"){
-                                $(".search-label-helper").removeClass("uk-hidden");
-                            }
-                            else{
-                                $(".search-label-helper").addClass("uk-hidden");
-                            }
-                            let customer_id = $routeParams.customer_id;
-                            if (logged_user_type === "customer_controller"){
-                                let logged_user = Models.logged_user($rootScope);
-                                if (logged_user){
-                                    customer_id = logged_user.customer_id;
-                                }
-                            }
-                            let other_data_object = {
-                                document_type:$scope.doc_type,
-                                type_option:$scope.document_sub_type
-                            };
-                            if (customer_id !== undefined){
-                                other_data_object.receiver_id = customer_id;
-                            }
-                            Models.request_sender($http,"get","documents",function (data) {
-                                if (data.first_date !== undefined && data.last_date !== undefined){
-
-                                    document_sub_type = $scope.document_sub_type;
-                                    let authorization_settings = Models.software_setting_by_key("document_authorization",$rootScope);
-                                    if (authorization_settings){
-                                        let authorize_switch = authorization_settings[document_sub_type];
-                                        if (authorize_switch !== undefined && authorize_switch == 1){
-                                            $scope.autorization_flag = 1;
-                                        }
-                                        else{
-                                            $scope.autorization_flag = 0;
-                                        }
-                                    }
-                                    $scope.rows = [];
-                                    $scope.total = 0;
-                                    $scope.skip = 0;
-                                    $scope.other.data = other_data_object;
-                                    if ($scope.customer_payments){
-                                        $scope.other.data.customer_payments = true;
-                                    }
-                                    if ($scope.from_main_db){
-                                        $scope.other.data.from_main_db = true;
-                                    }
-
-                                    $scope.other.data.last_search_date = data.first_date;
-                                    $scope.other.data.current_search_date = data.last_date;
-
-                                    $scope.initial_current_date = data.last_date;
-
-                                    $scope.document_list_maker(function (data) {
-                                        // console.log(data);
-                                        //if data available
-                                        $timeout(function () {
-                                            altair_documents.init($http,$scope);
-                                        });
-
-                                    },function () {
-                                        // if data not available
-                                        $timeout(function () {
-                                            altair_documents.init($http,$scope);
-                                        });
-                                    });
+                            if ($routeParams.document_id === undefined){
+                                if ($scope.document_sub_type === "cash_sale" || $scope.document_sub_type === "cash_bill"){
+                                    $(".search-label-helper").removeClass("uk-hidden");
                                 }
                                 else{
-                                    $timeout(function () {
-                                        altair_documents.init($http,$scope);
-                                    });
+                                    $(".search-label-helper").addClass("uk-hidden");
                                 }
+                                let customer_id = $routeParams.customer_id;
+                                if (logged_user_type === "customer_controller"){
+                                    let logged_user = Models.logged_user($rootScope);
+                                    if (logged_user){
+                                        customer_id = logged_user.customer_id;
+                                    }
+                                }
+                                let other_data_object = {
+                                    document_type:$scope.doc_type,
+                                    type_option:$scope.document_sub_type
+                                };
+                                if (customer_id !== undefined){
+                                    other_data_object.receiver_id = customer_id;
+                                }
+                                Models.request_sender($http,"get","documents",function (data) {
+                                    if (data.first_date !== undefined && data.last_date !== undefined){
+
+                                        document_sub_type = $scope.document_sub_type;
+                                        let authorization_settings = Models.software_setting_by_key("document_authorization",$rootScope);
+                                        if (authorization_settings){
+                                            let authorize_switch = authorization_settings[document_sub_type];
+                                            if (authorize_switch !== undefined && authorize_switch == 1){
+                                                $scope.autorization_flag = 1;
+                                            }
+                                            else{
+                                                $scope.autorization_flag = 0;
+                                            }
+                                        }
+                                        $scope.rows = [];
+                                        $scope.total = 0;
+                                        $scope.skip = 0;
+                                        $scope.other.data = other_data_object;
+                                        if ($scope.customer_payments){
+                                            $scope.other.data.customer_payments = true;
+                                        }
+                                        if ($scope.from_main_db){
+                                            $scope.other.data.from_main_db = true;
+                                        }
+
+                                        $scope.other.data.last_search_date = data.first_date;
+                                        $scope.other.data.current_search_date = data.last_date;
+
+                                        $scope.initial_current_date = data.last_date;
+
+                                        $scope.document_list_maker(function (data) {
+                                            // console.log(data);
+                                            //if data available
+                                            $timeout(function () {
+                                                altair_documents.init($http,$scope);
+                                            });
+
+                                        },function () {
+                                            // if data not available
+                                            $timeout(function () {
+                                                altair_documents.init($http,$scope);
+                                            });
+                                        });
+                                    }
+                                    else{
+                                        $timeout(function () {
+                                            altair_documents.init($http,$scope);
+                                        });
+                                    }
 
 
-                            },[0,0,false,true],{
-                                data:other_data_object
-                            });
+                                },[0,0,false,true],{
+                                    data:other_data_object
+                                });
+                            }
+                            else{
+                                altair_documents.init($http,$scope);
+                                $(".md-list-outside-search,#document_add").addClass("uk-hidden");
+                                $("#documents_list .document-sub-types").addClass("disabled");
+                            }
+
 
 
                         });

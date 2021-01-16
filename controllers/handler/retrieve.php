@@ -3671,7 +3671,9 @@
                 elseif($type_option == "prescription" and $common->logged_user_type() == "customer_controller"){
 
                 }
+                elseif(isset($_REQUEST['document_id'])){
 
+                }
                 else{
                     $sql .= " and documents.branch_id = :branch_id ";
                     $sql_data[':branch_id']= $logged_branch_id;
@@ -4413,8 +4415,8 @@
                 "errors" => array(),
                 "messages" => array()
             );
-            $sql = "left join documents on documents.id=invoice_bills.document_row_id 
-            where documents.active !=:active and invoice_bills.receiver_id=:user_id  
+            $sql = "left join documents on documents.id=prescriptions.document_row_id 
+            where documents.active !=:active and prescriptions.receiver_id=:user_id  
            
             ";
             $sql_data = array(
@@ -4425,7 +4427,7 @@
             $sql .= " order by documents.time desc";
             $columns = "documents.*";
             try{
-                $find = $this->common->retriever("invoice_bills",$columns,$sql,$sql_data,true);
+                $find = $this->common->retriever("prescriptions",$columns,$sql,$sql_data,true);
                 $return_object['find_data'] = $find;
                 $return_object['status'] = 1;
             }catch (Exception $exception){
@@ -9058,9 +9060,11 @@
                     $join_drug_ids = $this->common->sql_in_maker($_REQUEST['drug_ids']);
                     $sql .= " and drugs.drug_id in($join_drug_ids) ";
                 }
+
                 if ($this->common->logged_user_type() == "seller"){
-                    $sql .= " and drugs.user_id = :user_id ";
+                    $sql .= " and (drugs.user_id = :user_id or drugs.global = :global) ";
                     $sql_data[':user_id'] = $this->common->logged_user_id();
+                    $sql_data[':global'] = 1;
                 }
                 $limit = 100;
                 $sql .= " limit $skip,$limit ";

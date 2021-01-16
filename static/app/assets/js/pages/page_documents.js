@@ -249,7 +249,7 @@ altair_documents  = {
                         first_complain.find("[name='complain[]']").eq(0).focus();
 
                         Models.request_sender($http,"get","get_user_documents",function (response) {
-                            // console.log(response);
+                            console.log(response);
                             if (response.find_data !== undefined){
                                 if (response.find_data.length){
                                     $(".number-of-suggest").text(response.find_data.length);

@@ -3,7 +3,7 @@
 -- Host: localhost	Database: niramoy
 -- ------------------------------------------------------
 -- Server version 	5.5.5-10.1.33-MariaDB
--- Date: Sun, 17 Jan 2021 12:04:35 +0600
+-- Date: Sun, 17 Jan 2021 12:19:15 +0600
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -4602,4 +4602,4 @@ COMMIT;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on: Sun, 17 Jan 2021 12:04:42 +0600
+-- Dump completed on: Sun, 17 Jan 2021 12:19:21 +0600

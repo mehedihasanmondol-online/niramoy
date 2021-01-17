@@ -610,7 +610,10 @@
                                                     }
                                                 }
                                                 else{
-                                                    $return_object['errors'][] = "permission branches not set";
+                                                    if ($controller_type != "seller"){
+                                                        $return_object['errors'][] = "permission branches not set";
+                                                    }
+
                                                 }
                                             }
 

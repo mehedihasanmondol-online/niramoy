@@ -73,6 +73,10 @@
             if ($controller_type == "seller"){
                 $rules['speciality'] = "required";
             }
+            if ($controller_type == "customer_controller"){
+                unset($rules['email']);
+            }
+
 
             $same_user = false;
             $maximum_device_allow = 0;
@@ -537,6 +541,7 @@
             }
 
             $messages = [
+                'birth_date' => 'Age required',
                 'address_line_1' => 'Address required',
                 'bangla_company_name' => 'Company name (Bangla) required',
                 'ware_house_type' => 'Vendor type required',
@@ -1040,7 +1045,7 @@
             $rules = [
                 'name' => 'required',
                 'strengths' => 'array|required',
-                'drug_types' => 'required|array',
+                'drug_types' => 'array|required',
                 'genetic_name' => 'required',
                 'company' => 'required',
 
@@ -2155,9 +2160,9 @@
 
             $rules = [
                 'name' => 'required',
-                'address' => 'required',
+//                'address' => 'required',
                 'mobile' => 'required',
-                'email' => 'required',
+//                'email' => 'required',
                 'password' => 'required',
             ];
 

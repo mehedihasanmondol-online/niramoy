@@ -1727,7 +1727,7 @@
                             $columns = "sms_reports.*,customer_vendors.name as user_name";
                         }
                         elseif ($table_name == "drugs"){
-                            $table_name_with_join .= " left join  tags on tags.id = drugs.drug_type";
+                            $table_name_with_join .= " left join  tags on tags.id = drugs.genetic_name ";
                             $columns = "drugs.*,tags.tag as genetic_name";
                         }
 

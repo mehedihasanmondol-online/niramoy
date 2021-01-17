@@ -1,5 +1,4 @@
     <div id="page_content_inner" data-ng-controller="profile">
-        <h3 class="heading_b uk-margin-bottom">Doctor profile</h3>
         <div class="uk-grid" data-uk-grid-margin="">
             <div class="uk-width-medium-7-10">
                 <div class="md-card">
@@ -9,11 +8,15 @@
                                 <div class="image-by-size" data-image-type="square">
                                     <img data-ng-src="((user.image))">
                                 </div>
-                                <h3 class="heading_a uk-margin-top uk-text-primary uk-text-uppercase">Biography</h3>
-                                <hr class="md-hr uk-grid-divider uk-margin-top-remove">
-                                <div ng-bind-html="user.biography">
 
+                                <div ng-if="user.biography != ''">
+                                    <h3 class="heading_a uk-margin-top uk-text-primary uk-text-uppercase">Biography</h3>
+                                    <hr class="md-hr uk-grid-divider uk-margin-top-remove">
+                                    <div ng-bind-html="user.biography">
+
+                                    </div>
                                 </div>
+
 
                             </div>
                             <div class="uk-width-medium-1-2">
@@ -113,22 +116,21 @@
                                     <div class="uk-width-medium-1-2">
                                         <div class="uk-grid" data-uk-grid-margin>
                                             <div class="uk-width-medium-1-1">
-                                                <label for="user_name">Name</label>
+                                                <label for="user_name">Patient name</label>
                                                 <input class="md-input" id="user_name" required type="text" name="name" ng-model="user_name">
                                             </div>
 
-                                            <div class="uk-width-medium-1-1" data-uk-tooltip="" title="Gender">
+                                            <div class="uk-width-medium-1-2" data-uk-tooltip="" title="Gender">
                                                 <select name="gender" class="gender-selectize" required>
                                                     <option value="">Gender</option>
                                                 </select>
                                             </div>
-                                            <div class="uk-width-medium-1-1">
+                                            <div class="uk-width-medium-1-2">
                                                 <label for="birth_date">Age</label>
                                                 <input class="md-input" type="text" name="birth_date" id="birth_date" required>
                                             </div>
                                             <div class="uk-width-medium-1-1">
-                                                <label for="email">Email</label>
-                                                <input class="md-input" type="text" id="email" name="email"/>
+                                                <input type="hidden" id="email" name="email"/>
                                             </div>
 
 

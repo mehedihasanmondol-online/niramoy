@@ -123,7 +123,8 @@
 
                                             </div>
                                             <div class="uk-width-medium-1-2">
-                                                <label><b>NID</b></label>
+                                                <label ng-if="user_type == 'seller'"><b>Achievement</b></label>
+                                                <label ng-if="user_type != 'seller'"><b>NID</b></label>
                                                 <br>
                                                 <img class="profile-nid" ng-src="((user.nid))" alt="((user.name))'r nid">
                                             </div>

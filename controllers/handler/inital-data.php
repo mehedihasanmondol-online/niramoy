@@ -463,19 +463,19 @@
                     "worker" => 0,
                     "system_designer" => 1
                 );
-                $list[] = array(
-                    "id" => 87,
-                    "menu_name" => "Appointments",
-                    "parent_id" => 1,
-                    "link" => "appointments",
-                    "icon" => "",
-                    "active" => 1,
-                    "menu_type" => "single",
-                    "admin" => 0,
-                    "seller" => 0,
-                    "worker" => 0,
-                    "system_designer" => 1
-                );
+//                $list[] = array(
+//                    "id" => 87,
+//                    "menu_name" => "Appointments",
+//                    "parent_id" => 1,
+//                    "link" => "appointments",
+//                    "icon" => "",
+//                    "active" => 1,
+//                    "menu_type" => "single",
+//                    "admin" => 0,
+//                    "seller" => 0,
+//                    "worker" => 0,
+//                    "system_designer" => 1
+//                );
                 $list[] = array(
                     "id" => 88,
                     "menu_name" => "Registration requests",
@@ -956,10 +956,10 @@
                     "icon" => "<i class='material-icons'>event_note</i>",
                     "active" => 1,
                     "menu_type" => "single",
-                    "admin" => 1,
+                    "admin" => 0,
                     "seller" => 1,
                     "worker" => 0,
-                    "system_designer" => 1,
+                    "system_designer" => 0,
                     "customer_controller" => 1,
                 ),
 

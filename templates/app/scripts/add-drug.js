@@ -36,6 +36,7 @@ app.register.controller("add_item",['$scope','$http','$rootScope','service','$lo
             let options = {
                 type:"drug_type",
                 class_name:".type-chooser",
+                multiple:true
             };
             Models.tag_chooser($http,$scope,function (element) {
 

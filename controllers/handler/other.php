@@ -709,7 +709,7 @@ class other{
                 "receipts","receipt_items","recognition_slips","recognition_slip_items","recognition_slip_item_adjustments",
                 "services","service_items","sms_recharges","support_images","transfer_bills","transfer_bill_items","transfer_bill_transports",
                 "user_sales_records","accounts","accounts_ending_balances","prescriptions","prescription_drugs","prescription_advices","prescription_complains",
-                "prescription_investigations",
+                "prescription_investigations","appointments","global_patients"
                 );
             foreach ($clear_tables as $table_name){
                 $truncate_tables[] = "TRUNCATE `".$table_name."`";

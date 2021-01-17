@@ -1,7 +1,7 @@
 // edit product section block
 app.register.controller("edit_product_section_block",['$scope','$http','$rootScope','service','$location','$route','$timeout','$routeParams',function ($scope,$http,$rootScope,service,$location,$route,$timeout,$routeParams) {
     let block_id = $routeParams.id;
-    $scope.page_title = "Edit product section block ";
+    $scope.page_title = "Edit section block ";
     Models.get_basic_info($http,$rootScope,function () {
         Models.request_sender($http,"get","product_section_block_info",function (data) {
             $scope.item = data;

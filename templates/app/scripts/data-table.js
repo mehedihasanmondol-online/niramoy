@@ -1819,6 +1819,7 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                         },
 
                     ];
+
                     if (Models.logged_user_type($rootScope) === "seller"){
                         $scope.table_columns_format = doctor_fields;
                         $scope.columnDefs.push({

@@ -34,6 +34,9 @@ app.register.controller("store_registration",['$scope','$http','$rootScope','ser
                 multiple:true,
                 editable:false,
             };
+            if (Models.logged_user_type($rootScope) === "admin" || Models.logged_user_type($rootScope) === "system_designer" ){
+                options.editable = true;
+            }
             Models.tag_chooser($http,$scope,function (element) {
 
             },options);
@@ -49,12 +52,21 @@ app.register.controller("store_registration",['$scope','$http','$rootScope','ser
 
         Models.request_sender($http,'post',"add_store",function (data) {
             if (data.status){
-                /// auto login
-                let elements = $("#header_main,#sidebar_main");
-                let body = $("body");
-                let page_content = $("#page_content");
-                Models.notify("Registration success");
-                $rootScope.login($scope,page_content,elements,body,other_data);
+
+
+                if (Models.logged_user_type($rootScope) === "system_designer" || Models.logged_user_type($rootScope) === "admin") {
+                    Models.notify("Doctor added");
+                    $location.path("/handlers/seller");
+                }
+                else{
+                    Models.notify("Registration success");
+                    /// auto login
+                    let elements = $("#header_main,#sidebar_main");
+                    let body = $("body");
+                    let page_content = $("#page_content");
+                    $rootScope.login($scope,page_content,elements,body,other_data);
+                }
+
             }
 
         },[],other_data)

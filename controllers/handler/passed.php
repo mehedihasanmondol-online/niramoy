@@ -1553,8 +1553,8 @@
                     if (!$common->error_in_object($return_object)){
 
                         // send the drug data
-                        $columns = "user_id,drug_id,name,drug_type,genetic_name,company_name,global,image,time,active";
-                        $values = ":user_id,:drug_id,:name,:drug_type,:genetic_name,:company_name,:global,:image,:time,:active";
+                        $columns = "user_id,drug_id,name,genetic_name,company_name,global,image,time,active";
+                        $values = ":user_id,:drug_id,:name,:genetic_name,:company_name,:global,:image,:time,:active";
                         $data[':user_id'] = $common->logged_user_id();
 
 
@@ -1579,6 +1579,23 @@
                                     $values = ":drug_id,:strength,:time,:active";
                                     $save_strength = $common->creator("drug_strengths",$columns,$values,$strength_entries,true);
                                 }
+
+                                $drug_type_entries = array();
+                                foreach ($_REQUEST['drug_types'] as $drug_type){
+                                    $drug_type_entries[] = array(
+                                        ":drug_id" => $drug_id,
+                                        ":drug_type" => $drug_type,
+                                        ":time" => $common->custom_time(),
+                                        ":active" => 1,
+                                    );
+
+                                }
+                                if ($drug_type_entries){
+                                    $columns = "drug_id,drug_type,time,active";
+                                    $values = ":drug_id,:drug_type,:time,:active";
+                                    $save_drug_type = $common->creator("drug_types",$columns,$values,$drug_type_entries,true);
+                                }
+
                                 $return_object['messages'][] = "Data successfully added.";
                                 $return_object['status'] = 1;
                                 $return_object['drug_id'] = $drug_id;

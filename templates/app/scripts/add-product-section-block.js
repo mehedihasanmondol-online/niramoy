@@ -1,7 +1,7 @@
 // add product section block
 app.register.controller("add_product_section_block",['$scope','$http','$rootScope','service','$location','$route','$timeout','$routeParams',function ($scope,$http,$rootScope,service,$location,$route,$timeout,$routeParams) {
     let id = $routeParams.section_id;
-    $scope.page_title = "Add product section block ";
+    $scope.page_title = "Add section block ";
     Models.get_basic_info($http,$rootScope,function () {
         Models.request_sender($http,"get","product_section_info",function (data) {
             $scope.item = data;

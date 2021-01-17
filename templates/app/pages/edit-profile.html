@@ -279,7 +279,8 @@
                         </div>
 
 
-                        <h5 class="uk-margin-top">Nid (image)</h5>
+                        <h5 class="uk-margin-top" ng-if="controller_type == 'seller'">Achievement (image)</h5>
+                        <h5 class="uk-margin-top" ng-if="controller_type != 'seller'">Nid (image)</h5>
                         <div class="nid-image">
                             <input type="file" data-default-file="((user.nid))" class="dropify" name="nid" accept="image/*">
                         </div>

@@ -1,14 +1,21 @@
 // Home page
-app.register.controller("home",['$scope','$http','$rootScope','service','$location','$route','$timeout',function ($scope,$http,$rootScope,service,$location,$route,$timeout) {
+app.register.controller("home",['$scope','$http','$rootScope','service','$location','$route','$timeout','$routeParams',function ($scope,$http,$rootScope,service,$location,$route,$timeout,$routeParams) {
     $scope.loading = true;
     $scope.load_status = 0;
     $scope.page_permission = 1;
     $scope.dashboard = 0;
     $scope.dashboard_switch = 0;
+    $scope.preview = 0;
+    if ($routeParams.preview !== undefined){
+        $scope.preview = true;
+    }
     Models.get_basic_info($http,$rootScope,function () {
         $scope.logged_user_type = Models.logged_user_type($rootScope);
         if ($scope.logged_user_type === "admin" || $scope.logged_user_type === "system_designer" || $scope.logged_user_type === "seller") {
-            $scope.dashboard = 1;
+            if (!$scope.preview){
+                $scope.dashboard = 1;
+            }
+
         }
 
         if($scope.dashboard){
@@ -102,7 +109,7 @@ app.register.controller("home",['$scope','$http','$rootScope','service','$locati
             $scope.sections_init = function(){
                 Models.request_sender($http,"get","product_sections",function (section_data) {
                     $scope.sections_loaded = true;
-                    console.log(section_data);
+                    // console.log(section_data);
                     if (section_data.find_data !== undefined){
                         $scope.sections = section_data.find_data;
                     }

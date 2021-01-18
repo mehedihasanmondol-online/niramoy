@@ -1323,8 +1323,11 @@
                             $sql_data[':branch_id'] = $common->logged_branch_id();
                         }
                         elseif ($table_name == "drugs"){
-                            $sql .= " and drugs.user_id = :user_id ";
-                            $sql_data[':user_id'] = $common->logged_user_id();
+                            if($common->logged_user_type() == "seller"){
+                                $sql .= " and drugs.user_id = :user_id ";
+                                $sql_data[':user_id'] = $common->logged_user_id();
+                            }
+
                         }
 
                         elseif ($table_name == "customer_vendors" and $common->logged_user_type() == "seller"){

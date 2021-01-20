@@ -9552,6 +9552,7 @@
             }
             else{
                 $_REQUEST['registration'] = true;
+                $_REQUEST['auto_sign_up'] = true;
                 if (isset($_REQUEST['start_time'])){
                     $_REQUEST['start_time'] = array($_REQUEST['start_time']);
                     $_REQUEST['end_time'] = array($_REQUEST['end_time']);

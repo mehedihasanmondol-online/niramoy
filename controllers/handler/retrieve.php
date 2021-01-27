@@ -1635,7 +1635,7 @@
 
 
                         if ($table_name == "controllers" and isset($get_query_data['popular_doctors'])){
-                            $sql .= " order by controllers.total_prescription desc";
+                            $sql .= " group by controllers.id order by controllers.total_prescription desc";
                         }
                         else{
                             $sql .= " order by $table_name.id desc";
@@ -4866,6 +4866,21 @@
                         $prescription_info['type_option_name'] = $option_info['name'];
                     }
                 }
+
+                //// support images
+                $sql = " where support_id = :support_id";
+                $sql_data = array(
+                    ":support_id" => $document_row_id,
+                );
+                $sql_columns = "support_images.*";
+                $image_data = $this->common->retriever("support_images",$sql_columns,$sql,$sql_data,true);
+                $prescription_info['support_images'] = $image_data;
+                $support_image_available = 0;
+                if ($image_data){
+                    $support_image_available = 1;
+                }
+                $prescription_info['support_image_available'] = $support_image_available;
+
 
 
                 return $prescription_info;

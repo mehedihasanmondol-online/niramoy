@@ -22,7 +22,7 @@
 
     class local_db{
 	    public $db_host = "localhost";
-//	    public $db_name = "local_online_royal";
+//	    public $db_name = "niramoy_online";
 	    public $db_name = "niramoy";
 	    public $db_user_name = "root";
 	    public $db_password = "";

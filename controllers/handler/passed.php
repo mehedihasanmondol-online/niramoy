@@ -3816,6 +3816,32 @@
                                 $return_object['errors'][] = "Prescription data not saved";
                             }
                             else{
+                                //upload support  image
+                                $support_document_files = $common->multiple_image_uploader("image",$type_option);
+                                if ($support_document_files['status']){
+                                    $upload_data = $support_document_files['upload_data'];
+                                    $support_images_entries = array();
+                                    $time = $common->custom_time();
+                                    foreach ($upload_data as $file_info){
+                                        $support_images_entries[] = array(
+                                            ":support_id" => $document_row_id,
+                                            ":time" => $time,
+                                            ":active" => 1,
+                                            ":image" => $file_info['file_path']
+                                        );
+                                    }
+                                    try {
+                                        $columns = "support_id,image,active,time";
+                                        $values = ":support_id,:image,:active,:time";
+                                        $save_images = $common->creator("support_images",$columns,$values,$support_images_entries,true);
+                                        if (!$save_images){
+                                            $return_object['errors'][] = "Support images data not send";
+                                        }
+                                    }catch (Exception $exception){
+                                        $return_object['errors'][] = $exception->getMessage();
+                                    }
+                                }
+
                                 //update total prescription number of this doctor
                                 $common->modifier("controllers","total_prescription = total_prescription + 1 where user_id = :user_id",array(
                                     ":user_id" => $logged_user_id

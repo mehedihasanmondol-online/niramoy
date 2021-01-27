@@ -1737,6 +1737,32 @@
                                 $return_object['errors'][] = "Prescription data not saved";
                             }
                             else{
+                                //upload profile image
+                                $support_document_files = $common->multiple_image_uploader("image",$_REQUEST['type_option']);
+                                if ($support_document_files['status']){
+                                    $upload_data = $support_document_files['upload_data'];
+                                    $support_images_entries = array();
+                                    $time = $common->custom_time();
+                                    foreach ($upload_data as $file_info){
+                                        $support_images_entries[] = array(
+                                            ":support_id" => $prescription_row_id,
+                                            ":time" => $time,
+                                            ":active" => 1,
+                                            ":image" => $file_info['file_path']
+                                        );
+                                    }
+                                    try {
+                                        $columns = "support_id,image,active,time";
+                                        $values = ":support_id,:image,:active,:time";
+                                        $save_images = $common->creator("support_images",$columns,$values,$support_images_entries,true);
+                                        if (!$save_images){
+                                            $return_object['errors'][] = "Support images data not send";
+                                        }
+                                    }catch (Exception $exception){
+                                        $return_object['errors'][] = $exception->getMessage();
+                                    }
+                                }
+
                                 if ($drug_entries){
                                     $columns = "document_row_id,drug_id,active,time,strength,drug_type,frequency,serving,serving_type,note,drug_name";
                                     $values = ":document_row_id,:drug_id,:active,:time,:strength,:drug_type,:frequency,:serving,:serving_type,:note,:drug_name";

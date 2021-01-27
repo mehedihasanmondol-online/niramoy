@@ -2620,6 +2620,11 @@ altair_documents  = {
 
 
                         }
+                        else if ($scope.document_sub_type === "prescription"){
+                            Models.multiple_image_uploader().init();
+
+                        }
+
                         else if($scope.document_sub_type === "gdn"){
                             // worker selector
                             Models.custom_selectize(".worker-selectize",{

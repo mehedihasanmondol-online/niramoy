@@ -4,6 +4,7 @@ $(document).ready(function () {
         $("form button").removeAttr("active");
         $(this).attr("active",true)
     });
+    $("body").removeClass("full-layout");
 
     $("body").on("click",":reset",function () {
         setTimeout(function () {

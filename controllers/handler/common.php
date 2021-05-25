@@ -6696,6 +6696,7 @@
                 "add-controller/system_designer",
                 "login",
                 "logout",
+                "landing-page",
                 "profile",
                 "registration",
                 "doctor-registration",

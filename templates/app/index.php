@@ -46,7 +46,7 @@
     $browser_name = $common->getBrowser()['name'];
     $compress = 1;
     $local_servers = array(
-        "niramoy-rx.com",
+        "niramoy-localhost.com",
         "localhost",
     );
 //    if (strlen($common->index_number_in_list($local_servers,$server_name)) and $browser_name == "Mozilla Firefox"){
@@ -156,6 +156,26 @@
             .brand-text-color-black{
                 color: #000000 !important;
             }
+            .full-layout header, .full-layout #page_content {
+                margin-left: 0 !important;
+            }
+            .full-layout #sidebar_main{
+                visibility: hidden;
+            }
+            .full-layout #header_main,.full-layout-active #header_main{
+                padding: 0 !important;
+            }
+
+            .full-layout-active .default-bg{
+                background: #009D7A !important;
+                color: white;
+            }
+            .full-layout-active #header_main *{
+                color: white !important;
+            }
+            .md-list-borderless li{
+                border: 0 !important;
+            }
 
 
 
@@ -180,20 +200,25 @@
         <?php } ?>
 
     </head>
-    <body class="disable_transitions sidebar_main_open sidebar_main_swipe page_heading_active ((document_switch | if : 'header_double_height'))  ((logged | if : '' : '' : 'login_page login_page_v2'))" ng-controller="basic">
-        <!-- main header -->
-        <header id="header_main" class="uk-hidden-small">
-            <div class="header_main_content">
-                <nav class="uk-navbar" ng-if="nav_switch"  ng-include="'templates/app/body-parts/nav.html'" onload="nav_init()">
-                    <!-- nav bar -->
-                </nav>
-            </div>
-            <div class="header_main_search_form" ng-if="search_switch" ng-include="'templates/app/body-parts/search-bar.html'" >
+    <body class="disable_transitions sidebar_main_open sidebar_main_swipe page_heading_active full-layout  ((document_switch | if : 'header_double_height'))  ((logged | if : '' : '' : 'login_page login_page_v2')) ((layout_design | if : 'full-layout-active' : 'user'))" ng-controller="basic">
 
+    <!-- main header -->
+        <header id="header_main" class="uk-hidden-small default-bg" style="((layout_design | if : 'margin-left:0' : 'user'))">
+            <div class="uk-container-center uk-width-medium-9-10">
+                <div class="header_main_content">
+                    <nav class="uk-navbar" ng-if="nav_switch"  ng-include="'templates/app/body-parts/nav.html'" onload="nav_init()">
+                        <!-- nav bar -->
+                    </nav>
+                </div>
+                <div class="header_main_search_form" ng-if="search_switch" ng-include="'templates/app/body-parts/search-bar.html'" >
+
+                </div>
             </div>
+
         </header><!-- main header end -->
+
         <!-- main sidebar -->
-        <aside id="sidebar_main" class="uk-hidden-small ">
+        <aside id="sidebar_main" class="uk-hidden-small " ng-if="layout_design == 'admin'">
             <div class="sidebar_main_header" ng-if="main_header_switch" ng-include="'templates/app/body-parts/main-header.html'" onload="main_header_init()">
                 <!-- side bar main -->
             </div>
@@ -204,7 +229,7 @@
         </aside>
         <!-- main sidebar end -->
 
-        <div id="page_content" class="left-margin-remove-small" ng-view role="main" ng-if="logged && !denied_page_switch">
+        <div id="page_content" class="left-margin-remove-small" style="((layout_design | if : 'margin-left:0' : 'user'))" ng-view role="main" ng-if="logged && !denied_page_switch">
             <div id="page_content_inner" class="initial-loading">
                 <h1>Please wait </h1>
 
@@ -221,6 +246,96 @@
                     <img class="dotted-login" src="static/app/assets/img/spinners/dotted.gif" alt="Loading image">
                 </div>
 
+            </div>
+        </div>
+        <footer>
+            <div class="uk-width-medium-9-10 uk-container-center">
+                <div class="uk-grid" data-uk-grid-margin="">
+                    <div class="uk-width-medium-1-4">
+                        <div class="uk-text-center">
+                            <img src="static/app/assets/img/default/heshablogo.png" alt="" height="15" width="71"/>
+                        </div>
+
+                        <p class="footer-font-size">
+                            Great doctor if you needyour family member toget effective immediateassistance, emergencytreatment or a simpleconsultation.
+                        </p>
+                    </div>
+                    <div class="uk-width-medium-1-4">
+                        <h3>Niramoy</h3>
+                        <ul class="md-list md-list-borderless">
+                            <li><a href="#" class="footer-font-size">About us</a> </li>
+                            <li><a href="#" class="footer-font-size">Services</a> </li>
+                            <li><a href="#" class="footer-font-size">Team</a> </li>
+                            <li><a href="#" class="footer-font-size">Project</a> </li>
+                            <li><a href="#" class="footer-font-size">Blog</a> </li>
+                            <li><a href="#" class="footer-font-size">Login/Register</a> </li>
+                        </ul>
+                    </div>
+                    <div class="uk-width-medium-1-4">
+                        <h3>Quick Link</h3>
+                        <ul class="md-list md-list-borderless">
+                            <li>
+                                <a href="#" class="footer-font-size">
+                                    <img src="static/app/assets/img/default/get-it-on-google-play.png" style="margin-left: -20px;margin-top: -30px;">
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" class="footer-font-size default-bg theme-round-border uk-display-block uk-text-center">
+                                    Categories
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" class="footer-font-size default-bg theme-round-border uk-display-block uk-text-center">
+                                    Doctors
+                                </a>
+                            </li>
+
+                        </ul>
+                        <h3>Social Link</h3>
+                        <div class="social-icons">
+                            <a href="" class="facebook"></a>
+                            <a href="" class="youtube"></a>
+                            <a href="" class="whatsapp"></a>
+                        </div>
+                    </div>
+                    <div class="uk-width-medium-1-4">
+                        <h3>Contact Us</h3>
+                        <ul class="md-list md-list-borderless">
+                            <li  class="footer-font-size">
+                                29, BangabandhuAvenue, Dhaka - 1000.
+                            </li>
+                            <li  class="footer-font-size">
+                                mail: info@niramoy.org
+                            </li>
+                            <li class="footer-font-size">
+                                Tel: +8801710-935544
+                            </li>
+                            <li>
+                                <a href="#" class="footer-font-size theme-round-border uk-display-block uk-text-center">
+                                    View on Google map
+                                </a>
+                            </li>
+
+
+                        </ul>
+
+                    </div>
+
+
+                </div>
+            </div>
+        </footer>
+        <div class="" style="background: #969696;padding-top: 10px;padding-bottom: 10px">
+            <div class="grand-footer uk-width-medium-9-10 uk-container-center" >
+                <div class="uk-navbar-flip">
+                    <a href="" class="footer-font-size">Terms & Condition </a>
+                    <a href="" class="footer-font-size">Privacy & Policy </a>
+                    <a href="" class="footer-font-size">Help Line </a>
+                </div>
+                <div class="uk-float-left footer-font-size" >
+                    © Niramoy 2021
+                </div>
+                <div class="clearfix"></div>
             </div>
         </div>
 

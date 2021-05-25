@@ -7,6 +7,7 @@ let app = angular.module("heeshab",["ngRoute","ngSanitize"]);
 let urls = {
     home:{"url":"//:preview?","page":"home","controllers":["home","data-table","handlers"]},
     test:{"url":"/test","page":"test"},
+    landing_page:{"url":"/landing-page","page":"landing-page"},
     home2:{"url":"/home/:preview?","page":"home","controllers":["home","data-table","handlers"]},
     home3:{"url":"/index/:preview?","page":"home","controllers":["home","data-table","handlers"]},
     logout:{"url":"/logout","page":"logout"},
@@ -249,6 +250,7 @@ app.config(['$interpolateProvider','$routeProvider','$locationProvider','$httpPr
 app.run(['$rootScope','$location','$http','service','$timeout',function ($rootScope,$location,$http,service,$timeout) {
    $rootScope.currency = "৳";
    $rootScope.cart_switch = 0;
+   $rootScope.layout_design = 'user';
    $rootScope.search_bar_loaded = 0;
    $rootScope.products_page = true;
    $rootScope.site_logo = "/base/media/default/om-bazar-logo.png";
@@ -837,6 +839,7 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
         "index",
         "",
         "home",
+        "landing-page",
         "registration",
         "doctor-registration",
         "customer-registration",

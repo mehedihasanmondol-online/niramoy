@@ -23,14 +23,6 @@
 
     <div ng-if="!dashboard">
         <div ng-if="dashboard_switch">
-            <div ng-include="'templates/app/body-parts/main-slider.html'" onload="slider_init()">
-
-
-            </div>
-            <div ng-if="!slider_loaded" class="slider_loading">
-                Loading...
-            </div>
-
             <!--Sections-->
             <div class="uk-margin-large-top product-sections" ng-include="'templates/app/body-parts/product-sections.html'" onload="sections_init()">
 
@@ -40,7 +32,6 @@
                 Loading...
             </div>
 
-            <div ng-include="'templates/app/pages/doctors.html'"></div>
         </div>
 
     </div>

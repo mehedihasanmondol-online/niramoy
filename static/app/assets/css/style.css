@@ -751,6 +751,13 @@ ul.tree > li[class="child"] > .tree-user .exchange_action {
         margin-bottom:0px !important;
     }
 
+	.most-popular-doctors .uk-grid.items > div:nth-of-type(2n+1) .uk-container-center {
+		margin-right: 0px;
+	}
+	.most-popular-doctors .uk-grid.items > div:nth-of-type(2n) .uk-container-center {
+		margin-left: 0px;
+	}
+
 }
 @media only screen and (min-width: 480px) {
     .margin-remove-small{
@@ -2502,14 +2509,16 @@ span.fancytree-title .uk-dropdown p {
 	font-size: 28px;
 }
 
-.most-popular-doctors .row{
-	padding:20px 0px;
+.most-popular-doctors .items > div{
 	border-bottom: 15px solid white;
 }
 .most-popular-doctors .row:last-child{
 	border:0;
 }
-
+.most-popular-doctors .items .uk-container-center{
+	padding-bottom: 35px;
+	padding-top: 35px
+}
 
 .more-doctor-link h3 {
 	padding: 0px 40px;
@@ -2576,4 +2585,19 @@ footer h3 {
 	color: #5d3a3a;
 	display: inline-block;
 	margin-left: 40px;
+}
+
+.login-card {
+	display: flex;
+	align-content: center;
+	flex-wrap: wrap;
+	justify-content: center;
+}
+.login-card .uk-container{
+	width: 100%;
+}
+.full-layout-active #page_content_inner {
+	padding-left: 0px;
+	padding-right: 0px;
+': ;
 }

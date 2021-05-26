@@ -107,13 +107,7 @@ app.register.controller("home",['$scope','$http','$rootScope','service','$locati
             };
 
             $scope.sections_init = function(){
-                Models.request_sender($http,"get","product_sections",function (section_data) {
-                    $scope.sections_loaded = true;
-                    // console.log(section_data);
-                    if (section_data.find_data !== undefined){
-                        $scope.sections = section_data.find_data;
-                    }
-                });
+                $scope.sections_loaded = true;
             };
             $scope.dashboard_switch = 1;
         }

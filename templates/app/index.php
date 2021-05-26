@@ -248,7 +248,7 @@
 
             </div>
         </div>
-        <footer>
+        <footer ng-if="footer_switch" class="uk-hidden">
             <div class="uk-width-medium-9-10 uk-container-center">
                 <div class="uk-grid" data-uk-grid-margin="">
                     <div class="uk-width-medium-1-4">
@@ -325,7 +325,7 @@
                 </div>
             </div>
         </footer>
-        <div class="" style="background: #969696;padding-top: 10px;padding-bottom: 10px">
+        <div ng-if="footer_switch" ng-init="footer_load()"  class="uk-hidden grand-footer-div" style="background: #969696;padding-top: 10px;padding-bottom: 10px">
             <div class="grand-footer uk-width-medium-9-10 uk-container-center" >
                 <div class="uk-navbar-flip">
                     <a href="" class="footer-font-size">Terms & Condition </a>

@@ -15,21 +15,12 @@ app.register.controller("login",['$scope','$http','$rootScope','service','$locat
         Models.init_requirement();
         $scope.login_card_in_middle = function () {
             let height_of_window = $(window).height();
-            let card_height = $(".uk-container-center").closest("div").outerHeight();
-            if (height_of_window > card_height){
-                let net_height = height_of_window - card_height;
-                if (Models.is_divisional(net_height,2)){
-                    let one_side_height = net_height / 2;
-                    // $(".login_page").css({
-                    //     padding:one_side_height+"px 24px"
-                    // });
-
-                    $(".login_page").addClass("middle-padding");
-                    $(".dynamic-class").append(" .login_page.middle-padding{padding:"+one_side_height+"px 24px} ");
-
-                }
-            }
+            let header_height = $("header").outerHeight();
+            let login_card_padding_height = 48;
+            let net_content_height = height_of_window - header_height - login_card_padding_height;
+            $(".login-card").height(net_content_height);
         };
+
         $scope.login_card_in_middle();
 
         $(window).resize(function () {

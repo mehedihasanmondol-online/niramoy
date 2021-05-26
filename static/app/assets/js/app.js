@@ -5,11 +5,11 @@ let static_dir = "static/app/assets/";
 let app = angular.module("heeshab",["ngRoute","ngSanitize"]);
 /// url key for find location / keyword like /home and page is html file for which is content of this page
 let urls = {
-    home:{"url":"//:preview?","page":"home","controllers":["home","data-table","handlers"]},
+    home:{"url":"//:preview?","page":"home","controllers":["home","data-table","handlers","landing-page"]},
     test:{"url":"/test","page":"test"},
     landing_page:{"url":"/landing-page","page":"landing-page"},
-    home2:{"url":"/home/:preview?","page":"home","controllers":["home","data-table","handlers"]},
-    home3:{"url":"/index/:preview?","page":"home","controllers":["home","data-table","handlers"]},
+    home2:{"url":"/home/:preview?","page":"home","controllers":["home","data-table","handlers","landing-page"]},
+    home3:{"url":"/index/:preview?","page":"home","controllers":["home","data-table","handlers","landing-page"]},
     logout:{"url":"/logout","page":"logout"},
     not_found:{"url":"/404","page":"404"},
     undefined_branch:{"url":"/branch-error","page":"branch-error"},
@@ -251,6 +251,7 @@ app.run(['$rootScope','$location','$http','service','$timeout',function ($rootSc
    $rootScope.currency = "৳";
    $rootScope.cart_switch = 0;
    $rootScope.layout_design = 'user';
+   $rootScope.footer_switch = 0;
    $rootScope.search_bar_loaded = 0;
    $rootScope.products_page = true;
    $rootScope.site_logo = "/base/media/default/om-bazar-logo.png";
@@ -965,6 +966,9 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
     $scope.login_init = function(){
         $location.path("/login");
     };
+    $scope.footer_load = function(){
+        $(".grand-footer-div,footer").removeClass("uk-hidden");
+    };
 
     $scope.basic_info_init = function(){
         $("#sidebar_main,#header_main,.message-box").removeClass("uk-hidden-small");
@@ -1444,6 +1448,21 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
         }
         if (!$("body").hasClass("sidebar_main_active")  && $window.width() >= 1220){
             altair_main_sidebar.show_sidebar();
+        }
+        if (root_page_name === 'landing-page'){
+            $rootScope.footer_switch = 1;
+        }
+        else{
+            let footer_off_pages = ["login","logout","404"];
+            if (footer_off_pages.indexOf(root_page_name) !== -1){
+                $rootScope.footer_switch = 0;
+            }
+            else if($rootScope.layout_design === "user"){
+                $rootScope.footer_switch = 1;
+            }
+            else{
+                $rootScope.footer_switch = 0;
+            }
         }
 
     });

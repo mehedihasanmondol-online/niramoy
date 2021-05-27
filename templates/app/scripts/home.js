@@ -6,6 +6,8 @@ app.register.controller("home",['$scope','$http','$rootScope','service','$locati
     $scope.dashboard = 0;
     $scope.dashboard_switch = 0;
     $scope.preview = 0;
+    $scope.sections = [];
+    $scope.speciality_sections = [];
     if ($routeParams.preview !== undefined){
         $scope.preview = true;
     }
@@ -108,6 +110,21 @@ app.register.controller("home",['$scope','$http','$rootScope','service','$locati
 
             $scope.sections_init = function(){
                 $scope.sections_loaded = true;
+
+                Models.request_sender($http,"get","product_sections",function (section_data) {
+                    $scope.sections_loaded = true;
+                    // console.log(section_data);
+                    if (section_data.find_data !== undefined){
+                        $scope.sections = section_data.find_data;
+                        $scope.speciality_sections = Models.filter_in_array(section_data.find_data,{
+                            layout_type:"block"
+                        },true);
+                        $timeout(function () {
+                            Models.image_size_adjustment();
+                        });
+                    }
+                },[true,10]);
+
             };
             $scope.dashboard_switch = 1;
         }

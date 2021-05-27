@@ -31,10 +31,10 @@ app.register.controller("edit_product_section_block",['$scope','$http','$rootSco
                             label:"Image",
                             value:"image",
                         },
-                        {
-                            label:"Doctor",
-                            value:"item",
-                        },
+                        // {
+                        //     label:"Doctor",
+                        //     value:"item",
+                        // },
                     ],
                     onInitialize:function(){
                         this.setValue($scope.item.block_type);

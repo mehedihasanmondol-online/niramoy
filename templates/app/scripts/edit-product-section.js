@@ -8,12 +8,12 @@ app.register.controller("edit_product_section",['$scope','$http','$rootScope','s
                 Models.init_requirement();
                 Models.custom_selectize(".layout-type-selectize",{
                     options:[
+                        // {
+                        //     label:"Slider",
+                        //     value:"slider",
+                        // },
                         {
-                            label:"Slider",
-                            value:"slider",
-                        },
-                        {
-                            label:"Image block",
+                            label:"Speciality block",
                             value:"block",
                         },
 

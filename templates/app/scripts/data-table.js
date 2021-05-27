@@ -1251,7 +1251,7 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                 else if (page_name === "product-sections"){
                     $scope.query_data = {
                     };
-                    $scope.page_title = "Product sections";
+                    $scope.page_title = "Home page sections";
                     $scope.collection_name = "product_sections";
                     $scope.columnDefs = [
                         {

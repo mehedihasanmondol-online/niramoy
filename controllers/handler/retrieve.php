@@ -8196,7 +8196,7 @@
 
 
 
-        function product_sections($all_data=true){
+        function product_sections($all_data=true,$block_limit=10){
             $return_object = array(
                 "status" => 0,
                 "errors" => array(),
@@ -8240,7 +8240,7 @@
                             "section_id" => $rule['id']
                         ));
                         $available_blocks = array();
-                        foreach ($filter as $block){
+                        foreach ($filter as $block_index => $block){
                             if ($block['block_type'] == "item"){
                                 if ($block['item_active_status'] == 1){
                                     $available_blocks[] = $block;
@@ -8249,6 +8249,9 @@
                             else{
                                 $available_blocks[] = $block;
                             }
+                        }
+                        if ($block_limit and $available_blocks){
+                            $available_blocks = array_slice($available_blocks, 0, $block_limit);
                         }
                         $product_sections[$index]['blocks'] = $available_blocks;
                         $product_sections[$index]['block_per_line_sm'] = round($rule['block_per_line'] / 2);

@@ -1111,7 +1111,7 @@
 //                ),
                 array(
                     "id" => 142,
-                    "menu_name" => "Product sections",
+                    "menu_name" => "Home page sections",
                     "parent_id" => 100,
                     "link" => "product-sections",
                     "icon" => "",

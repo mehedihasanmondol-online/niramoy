@@ -200,11 +200,11 @@
         <?php } ?>
 
     </head>
-    <body class="disable_transitions sidebar_main_open sidebar_main_swipe page_heading_active full-layout  ((document_switch | if : 'header_double_height'))  ((logged | if : '' : '' : 'login_page login_page_v2')) ((layout_design | if : 'full-layout-active' : 'user'))" ng-controller="basic">
+    <body class="disable_transitions sidebar_main_open header_full sidebar_main_swipe page_heading_active full-layout  ((document_switch | if : 'header_double_height'))  ((logged | if : '' : '' : 'login_page login_page_v2')) ((layout_design | if : 'full-layout-active' : 'user'))" ng-controller="basic">
 
     <!-- main header -->
         <header id="header_main" class="uk-hidden-small default-bg" style="((layout_design | if : 'margin-left:0' : 'user'))">
-            <div class="uk-container-center uk-width-medium-9-10">
+            <div class="uk-container-center uk-width-9-10" style="((layout_design | if : 'margin:0;width:100%' : 'admin'))">
                 <div class="header_main_content">
                     <nav class="uk-navbar" ng-if="nav_switch"  ng-include="'templates/app/body-parts/nav.html'" onload="nav_init()">
                         <!-- nav bar -->
@@ -218,7 +218,7 @@
         </header><!-- main header end -->
 
         <!-- main sidebar -->
-        <aside id="sidebar_main" class="uk-hidden-small " ng-if="layout_design == 'admin'">
+        <aside id="sidebar_main" class="uk-hidden-small" style="((layout_design | if : 'visibility:hidden' : 'user'))">
             <div class="sidebar_main_header" ng-if="main_header_switch" ng-include="'templates/app/body-parts/main-header.html'" onload="main_header_init()">
                 <!-- side bar main -->
             </div>
@@ -249,7 +249,7 @@
             </div>
         </div>
         <footer ng-if="footer_switch" class="uk-hidden">
-            <div class="uk-width-medium-9-10 uk-container-center">
+            <div class="uk-width-9-10 uk-container-center">
                 <div class="uk-grid" data-uk-grid-margin="">
                     <div class="uk-width-medium-1-4">
                         <div class="uk-text-center">
@@ -326,7 +326,7 @@
             </div>
         </footer>
         <div ng-if="footer_switch" ng-init="footer_load()"  class="uk-hidden grand-footer-div" style="background: #969696;padding-top: 10px;padding-bottom: 10px">
-            <div class="grand-footer uk-width-medium-9-10 uk-container-center" >
+            <div class="grand-footer uk-width-9-10 uk-container-center" >
                 <div class="uk-navbar-flip">
                     <a href="" class="footer-font-size">Terms & Condition </a>
                     <a href="" class="footer-font-size">Privacy & Policy </a>

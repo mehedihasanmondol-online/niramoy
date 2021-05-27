@@ -4,18 +4,18 @@ app.register.controller("add_product_section",['$scope','$http','$rootScope','se
         Models.init_requirement();
         Models.custom_selectize(".layout-type-selectize",{
             options:[
+                // {
+                //     label:"Slider",
+                //     value:"slider",
+                // },
                 {
-                    label:"Slider",
-                    value:"slider",
-                },
-                {
-                    label:"Image block",
+                    label:"Speciality block",
                     value:"block",
                 },
 
             ],
             onInitialize:function () {
-
+                this.setValue("block");
             }
         });
 

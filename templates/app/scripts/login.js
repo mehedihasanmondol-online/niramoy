@@ -33,10 +33,15 @@ app.register.controller("login",['$scope','$http','$rootScope','service','$locat
     });
     $scope.login = function () {
         $rootScope.login($scope,page_content,elements,body,false,function () {
+            if ($rootScope.logged_user_type !== 'customer_controller'){
+                $rootScope.layout_design = "admin";
+            }
+            service.branch_selectize_reload();
             let user_instance = Models.get_selectize_instance(".cart-user-search");
             if (user_instance){
                 user_instance.trigger("initialize");
             }
+
         });
     }
 

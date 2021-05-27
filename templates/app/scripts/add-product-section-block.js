@@ -25,10 +25,10 @@ app.register.controller("add_product_section_block",['$scope','$http','$rootScop
                             label:"Image",
                             value:"image",
                         },
-                        {
-                            label:"Doctor",
-                            value:"item",
-                        },
+                        // {
+                        //     label:"Doctor",
+                        //     value:"item",
+                        // },
                     ],
                     onInitialize:function(){
                         this.setValue('image');

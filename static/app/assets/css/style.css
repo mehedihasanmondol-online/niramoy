@@ -207,7 +207,7 @@ section.stickyHeaderBag:hover {
     margin-top: 0px;
 }
 #sidebar_main .sidebar_main_header {
-	height: 130px;
+	height: auto;
 	border-bottom: 1px solid rgba(0,0,0,.12);
 	margin-bottom: 20px;
 	background-image: url(../img/sidebar_head_bg.png);
@@ -2513,6 +2513,12 @@ span.fancytree-title .uk-dropdown p {
 }
 .most-popular-doctors .doctor a *{
 	color: initial;
+}
+.most-popular-doctors .doctor p {
+	height: 25px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .most-popular-doctors .items > div{

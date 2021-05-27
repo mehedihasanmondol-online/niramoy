@@ -12,6 +12,7 @@ app.register.controller("controllers-contact-list",['$scope','$http','$rootScope
     $scope.worker_switch = 0;
     $scope.customer_controller_switch = 0;
     $scope.system_designer_switch = 0;
+    $scope.page_heading_switch = !$rootScope.landing_page_switch;
     $scope.all_switch_off = function(){
         $scope.all_switch = 0;
         $scope.admin_switch = 0;

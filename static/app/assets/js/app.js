@@ -251,6 +251,7 @@ app.run(['$rootScope','$location','$http','service','$timeout',function ($rootSc
    $rootScope.currency = "৳";
    $rootScope.cart_switch = 0;
    $rootScope.layout_design = 'user';
+   $rootScope.landing_page_switch = 0;
    $rootScope.footer_switch = 0;
    $rootScope.search_bar_loaded = 0;
    $rootScope.products_page = true;

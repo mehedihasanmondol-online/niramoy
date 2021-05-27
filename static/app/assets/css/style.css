@@ -757,6 +757,9 @@ ul.tree > li[class="child"] > .tree-user .exchange_action {
 	.most-popular-doctors .uk-grid.items > div:nth-of-type(2n) .uk-container-center {
 		margin-left: 0px;
 	}
+	.most-popular-doctors .items > div:nth-last-of-type(2) {
+		border: 0px;
+	}
 
 }
 @media only screen and (min-width: 480px) {
@@ -2508,6 +2511,9 @@ span.fancytree-title .uk-dropdown p {
 .most-popular-doctors .doctor a i{
 	font-size: 28px;
 }
+.most-popular-doctors .doctor a *{
+	color: initial;
+}
 
 .most-popular-doctors .items > div{
 	border-bottom: 15px solid white;
@@ -2519,6 +2525,11 @@ span.fancytree-title .uk-dropdown p {
 	padding-bottom: 35px;
 	padding-top: 35px
 }
+
+.most-popular-doctors .items > div:nth-last-of-type(1) {
+	border: 0;
+}
+
 
 .more-doctor-link h3 {
 	padding: 0px 40px;

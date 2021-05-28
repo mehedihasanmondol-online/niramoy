@@ -1,35 +1,38 @@
 
 <div id="page_content_inner" ng-controller="controllers-contact-list">
 
-    <h3 class="heading_b uk-margin-bottom uk-margin-top" ng-if="page_heading_switch">((page_title))</h3>
-
+    <div class="uk-width-medium-9-10 uk-container-center">
+        <h3 class="heading_b uk-margin-bottom uk-margin-top" ng-if="page_heading_switch">((page_title))</h3>
+    </div>
     <div class="md-card uk-margin-medium-bottom doctors">
         <div class="md-card-content">
-            <div class="uk-grid" data-uk-grid-margin>
-                <div class="uk-width-medium-1-2">
-                    <div class="uk-vertical-align">
-                        <div class="uk-vertical-align-middle ">
-                            <ul id="contact_list_filter" class="uk-subnav uk-subnav-pill uk-margin-remove">
-                                <li id="all" class="uk-active" data-id="0"><a href="doctors">All</a></li>
-                                <li class="speciality-link" data-id="((speciality.id))" ng-repeat="speciality in top_specialities"><a href="doctors/((speciality.tag))">((speciality.tag))</a></li>
-                                <li ng-if="specialities.length">
-                                    <div class="uk-button-dropdown" data-uk-dropdown="{mode:'click',pos:'left-top'}">
-                                        <i class="material-icons">more_vert</i> More
-                                        <div class="uk-dropdown uk-dropdown-small">
-                                            <ul class="uk-nav uk-nav-dropdown">
-                                                <li  data-id="((speciality.id))" ng-repeat="speciality in specialities"><a href="doctors/((speciality.tag))">((speciality.tag))</a></li>
+            <div class="uk-width-medium-9-10 uk-container-center">
+                <div class="uk-grid" data-uk-grid-margin>
+                    <div class="uk-width-medium-1-2">
+                        <div class="uk-vertical-align">
+                            <div class="uk-vertical-align-middle ">
+                                <ul id="contact_list_filter" class="uk-subnav uk-subnav-pill uk-margin-remove">
+                                    <li id="all" class="uk-active" data-id="0"><a href="doctors">All</a></li>
+                                    <li class="speciality-link" data-id="((speciality.id))" ng-repeat="speciality in top_specialities"><a href="doctors/((speciality.tag))">((speciality.tag))</a></li>
+                                    <li ng-if="specialities.length">
+                                        <div class="uk-button-dropdown" data-uk-dropdown="{mode:'click',pos:'left-top'}">
+                                            <i class="material-icons">more_vert</i> More
+                                            <div class="uk-dropdown uk-dropdown-small">
+                                                <ul class="uk-nav uk-nav-dropdown">
+                                                    <li  data-id="((speciality.id))" ng-repeat="speciality in specialities"><a href="doctors/((speciality.tag))">((speciality.tag))</a></li>
 
-                                            </ul>
+                                                </ul>
+                                            </div>
                                         </div>
-                                    </div>
-                                </li>
-                            </ul>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="uk-width-medium-1-2">
-                    <label for="contact_list_search">Search... </label>
-                    <input class="md-input" type="text" id="contact_list_search" ng-model="search_value" ng-keyup="search()" data-ng-paste="search()">
+                    <div class="uk-width-medium-1-2">
+                        <label for="contact_list_search">Search... </label>
+                        <input class="md-input" type="text" id="contact_list_search" ng-model="search_value" ng-keyup="search()" data-ng-paste="search()">
+                    </div>
                 </div>
             </div>
         </div>

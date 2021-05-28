@@ -19,6 +19,7 @@ app.register.controller("about_page_settings",['$scope','$http','$rootScope','se
             $scope.teams = data.teams;
             $scope.features = data.features;
             $scope.other_link = data.other_link;
+            $scope.menu = data.menu;
             $scope.about_page_videos = data.about_page_videos;
             $scope.price_calculation_data = data.price_calculation_data;
             // $scope.about_page_banner = data.about_page_banner;
@@ -319,7 +320,98 @@ app.register.controller("about_page_settings",['$scope','$http','$rootScope','se
         $("#other_link_taber .view").click();
 
     };
-    
+
+
+    // Menu link
+    $scope.new_menu_submit = function () {
+        let other_data = {
+            form_name:".menu-add-form",
+        };
+        Models.request_sender($http,'post',"add_menu",function (data) {
+            if (data.status){
+                $scope.menu.push(data.data);
+                Models.notify("New other link added");
+                $("[type='reset']").click();
+            }
+
+
+        },[],other_data)
+    };
+    $scope.menu_delete = function ($event) {
+        let id = $($event.target).closest(".menu-item" +
+            "").attr("data-image-id");
+        Models.confirm(function () {
+            Models.request_sender($http,"other","deleter",function (response) {
+                if (response.status){
+                    let index = Models.index_number($scope.menu,"id",id);
+                    if (index !== -1){
+                        $scope.menu.splice(index,1);
+                    }
+
+                    $timeout(function () {
+                        $(window).resize();
+                    });
+
+                }
+            },["'menu'","'"+id+"'"]);
+        })
+
+    };
+    $scope.menu_edit_show = function(){
+        $("#menu_taber .edit").removeClass("uk-disabled").click();
+        $scope.edit_switch = 1;
+        $(".menu-edit-form [name='name']").val($scope.edit_content.name);
+        $(".menu-edit-form [name='link']").val($scope.edit_content.link);
+        $timeout(function () {
+            Models.init_requirement();
+        });
+
+
+    };
+    $scope.menu_edit_hide = function(){
+        $("#menu_taber .edit").addClass("uk-disabled");
+        $scope.edit_switch = 0;
+    };
+    $scope.menu_edit = function ($event) {
+        let id = $($event.target).closest(".menu-item").attr("data-image-id");
+        let filter_content = Models.filter_in_array($scope.menu,{id:id});
+        if (filter_content){
+            $scope.edit_content = filter_content;
+        }
+        $scope.menu_edit_show();
+    };
+    $scope.edit_menu_submit = function () {
+        let other_data = {
+            form_name:".menu-edit-form",
+            data:{
+                id:$scope.edit_content.id,
+                edit:true,
+            }
+        };
+        Models.request_sender($http,'update',"edit_menu",function (data) {
+            if (data.status){
+                Models.notify("menu updated");
+                let index = Models.index_number($scope.menu,"id",data.id);
+                if (index !== -1){
+                    $scope.menu[index]['name'] = data.data.name;
+                    $scope.menu[index]['link'] = data.data.link;
+                }
+                else{
+                    Models.notify("other link info not exist in list");
+                }
+            }
+
+
+        },[],other_data)
+    };
+    $scope.menu_edit_cancel = function(){
+        $scope.menu_edit_hide();
+        $("#menu_taber .view").click();
+
+    };
+
+
+
     
     $("#tabs_1").on("change.uk.tab",function (event,active) {
         let tab_name = active.find("a").text();

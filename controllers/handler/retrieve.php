@@ -2819,6 +2819,7 @@
                     "terms_and_condition_link" => "#",
                     "privacy_policy_link" => "#",
                     "helpline_link" => "#",
+                    "message" => "Great doctor if you needyour family member toget effective immediateassistance, emergencytreatment or a simpleconsultation. ",
                 ),
 
 
@@ -10572,6 +10573,28 @@
             }
             return $return_object;
         }
+        function menu(){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            try{
+                $sql = "
+                 where menu.active = :active";
+                $sql_data = array(
+                    ":active" => 1,
+                );
+                $columns = "menu.*";
+                $finds = $this->common->retriever("menu",$columns,$sql,$sql_data,true);
+                $return_object['find_data'] = $finds;
+                $return_object['status'] = 1;
+            }catch (Exception $exception){
+                $return_object['errors'][] = $exception->getMessage();
+            }
+            return $return_object;
+        }
+        
         function about_page_videos(){
             $return_object = array(
                 "status" => 0,
@@ -10692,6 +10715,7 @@
                 "features" => array(),
                 "teams" => array(),
                 "other_link" => array(),
+                "menu" => array(),
                 "about_page_videos" => array(),
                 "price_calculation_data" => $this->initial_data->price_calculation_requirement(),
                 "software_info" => array(),
@@ -10714,6 +10738,11 @@
             if (isset($other_link['find_data'])){
                 $return_object['other_link'] = $other_link['find_data'];
             }
+            $menu = $this->menu();
+            if (isset($menu['find_data'])){
+                $return_object['menu'] = $menu['find_data'];
+            }
+            
 
             $about_page_videos = $this->about_page_videos();
             if (isset($about_page_videos['find_data'])){

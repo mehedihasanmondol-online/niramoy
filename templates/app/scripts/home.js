@@ -130,7 +130,10 @@ app.register.controller("home",['$scope','$http','$rootScope','service','$locati
                 if (response.find_data !== undefined){
                     $rootScope.footer_other_links = response.find_data;
                 }
-            })
+            });
+
+
+
             $scope.dashboard_switch = 1;
         }
     });

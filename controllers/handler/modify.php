@@ -3259,6 +3259,7 @@
                 "terms_and_condition_link" => $_REQUEST['terms_and_condition_link'],
                 "privacy_policy_link" => $_REQUEST['privacy_policy_link'],
                 "helpline_link" => $_REQUEST['helpline_link'],
+                "message" => $_REQUEST['message'],
             );
             $value = json_encode($data);
 
@@ -5929,6 +5930,59 @@
             return $return_object;
 
         }
+        function edit_menu(){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $validation = $this->validator->menu_info_validator();
+            if (!$validation['status']){
+                $messages = $validation['messages'];
+                $errors = $validation['errors'];
+                $return_object['errors'] = $errors;
+                $return_object['messages'] = $messages;
+
+            }
+            else{
+                $before_image_delete_path = "";
+                $id = $_REQUEST['id'];
+                $data = $validation['data'];
+                $data[':id'] = $id;
+                $sql = "name=:name,link=:link where id = :id";
+                try{
+                    $send_data = $this->common->modifier("menu",$sql,$data);
+                    if ($send_data){
+                        $return_object['id'] = $id;
+                        $return_object['status'] = 1;
+                        $return_object['data'] = array(
+                            "name" => $data[':name'],
+                            "link" => $data[':link']
+                        );
+
+
+                        /// record for activities this task
+                        try{
+                            $record = $this->common->add_activities("edit_menu",$id);
+                            if (!$record){
+                                $return_object['errors'][] = "Activity record failed";
+                            }
+                        }catch (Exception $exception){
+                            $return_object['errors'][] = "Record activities failed for ".$exception->getMessage();
+                        }
+                    }
+                    else{
+                        $return_object['errors'][] = "other link data update failed";
+                    }
+                }catch (Exception $exception){
+                    $return_object['errors'][] = $exception->getMessage();
+                }
+            }
+
+            return $return_object;
+
+        }
+        
         function edit_about_page_videos(){
             $return_object = array(
                 "status" => 0,

@@ -13093,6 +13093,60 @@
             return $return_object;
 
         }
+        function add_menu(){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $common = $this->common;
+            $validation = $this->validator->menu_info_validator();
+            if (!$validation['status']){
+                $messages = $validation['messages'];
+                $errors = $validation['errors'];
+                $return_object['errors'] = $errors;
+                $return_object['messages'] = $messages;
+
+            }
+            else{
+                $data = $validation['data'];
+                try{
+                    $columns = "name,link,active,time";
+                    $values = ":name,:link,:active,:time";
+                    $send = $common->creator("menu",$columns,$values,$data);
+                    if ($send){
+                        $return_object['status'] = 1;
+                        $feature_id = $this->common->connection->lastInsertId();
+                        $return_object['data'] = array(
+                            "id" => $feature_id,
+                            "name" => $data[':name'],
+                            "link" => $data[':link'],
+                            "time" => $data[':time'],
+                        );
+                        /// record for activities this task
+                        try{
+                            $record = $this->common->add_activities("add_new_menu",$feature_id);
+                            if (!$record){
+                                $return_object['errors'][] = "Activity record failed";
+                            }
+                        }catch (Exception $exception){
+                            $return_object['errors'][] = "Record activities failed for ".$exception->getMessage();
+                        }
+                    }
+                    else{
+                        $return_object['errors'][] = "New other link data not send";
+                    }
+                }catch (Exception $exception){
+                    $return_object['errors'][] = $exception->getMessage();
+                }
+
+
+            }
+
+            return $return_object;
+
+        }
+        
         function add_about_page_videos(){
             $return_object = array(
                 "status" => 0,

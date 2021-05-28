@@ -3689,6 +3689,12 @@
                     "icon" => "add_circle_outline",
                 ),
                 array(
+                    "name" => "Add new menu",
+                    "label" => "add_new_menu",
+                    "icon" => "add_circle_outline",
+                ),
+
+                array(
                     "name" => "Add new video",
                     "label" => "add_new_video",
                     "icon" => "add_circle_outline",
@@ -3742,6 +3748,12 @@
                     "label" => "edit_other_link",
                     "icon" => "create",
                 ),
+                array(
+                    "name" => "Edit menu",
+                    "label" => "edit_menu",
+                    "icon" => "create",
+                ),
+
                 array(
                     "name" => "Edit about page video",
                     "label" => "edit_about_page_video",

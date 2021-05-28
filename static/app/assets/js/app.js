@@ -259,6 +259,7 @@ app.run(['$rootScope','$location','$http','service','$timeout',function ($rootSc
    $rootScope.site_logo = "/base/media/default/om-bazar-logo.png";
    $rootScope.rows = [];
    $rootScope.footer_other_links = [];
+   $rootScope.menu = [];
    $rootScope.cart = [];
    $rootScope.require = function(){
 
@@ -983,11 +984,7 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
     $scope.basic_info_init = function(){
         $("#sidebar_main,#header_main,.message-box").removeClass("uk-hidden-small");
         $("#page_content").removeClass("left-margin-remove-small");
-        /// When default information available asynchronously
-        // Models.estimate_storage(function (space) {
-        //     Models.smart_informer(1,"Net storage is "+space+" MB");
-        // });
-        // console.log(result);
+
 
         Models.get_basic_info($http,$rootScope,function (data) {
             // console.log(data);
@@ -1153,6 +1150,29 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
                 $scope.branch_selectize_init();
             });
 
+            Models.request_sender($http,"get","menu",function (response) {
+                if (response.find_data !== undefined){
+                    $rootScope.menu = response.find_data;
+                    $timeout(function () {
+
+                        $scope.location_split = $location.path().split("/");
+                        $scope.location_split.splice(0,1);
+                        $scope.current_path = $scope.location_split.join("/") || '/';
+
+                        $(".user-main-menu li").find("a[href='"+$scope.current_path+"']").closest("li").addClass("active");
+                        $scope.$on('$routeChangeSuccess', function($event, next, current) {
+                            $scope.location_split = $location.path().split("/");
+                            $scope.location_split.splice(0,1);
+                            $scope.current_path = $scope.location_split.join("/") || '/';
+
+                            $(".user-main-menu li").removeClass("active");
+                            $(".user-main-menu li").find("a[href='"+$scope.current_path+"']").closest("li").addClass("active");
+
+                        });
+
+                    });
+                }
+            });
 
 
 
@@ -1433,6 +1453,13 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
             for (let item of Models.intervals){
                 clearInterval(item.id);
             }
+        }
+        // check this link is about page
+        $scope.next_path_parts = $location.path().split("/");
+        if ($scope.next_path_parts.indexOf('about') !== -1 && $scope.next_path_parts.indexOf('page') !== -1 ) {
+            $event.preventDefault();
+            $scope.redirect_link = $location.path();
+            window.location = $scope.redirect_link;
         }
 
 

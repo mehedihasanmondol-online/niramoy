@@ -257,7 +257,7 @@
                         </div>
 
                         <p class="footer-font-size">
-                            Great doctor if you needyour family member toget effective immediateassistance, emergencytreatment or a simpleconsultation.
+                            ((software_info.about_page_copyright_section.message))
                         </p>
                     </div>
                     <div class="uk-width-medium-1-4">
@@ -331,7 +331,7 @@
                     <a href="((software_info.about_page_copyright_section.helpline_link))" class="footer-font-size">Help Line </a>
                 </div>
                 <div class="uk-float-left footer-font-size" >
-                    ((software_info.about_page_copyright_section.copyright_text))
+                    ((software_info.about_page_copyright_section.copyright_text                                                                                                                                                                                                                                                               ))
                 </div>
                 <div class="clearfix"></div>
             </div>

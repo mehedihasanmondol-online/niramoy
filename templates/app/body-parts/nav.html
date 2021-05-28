@@ -41,7 +41,7 @@
 </div>
 
 <div class="uk-navbar-flip" ng-if="layout_design == 'user'">
-    <ul class="uk-navbar-nav user_actions" ng-if="layout_design == 'user'">
+    <ul class="uk-navbar-nav user_actions " ng-if="layout_design == 'user'">
         <li><a href="tel:((software_info.about_page_contact.phone))" data-uk-tooltip title="Call" class="allow-offline uk-visible-large"><i class="material-icons md-24 md-light">phone_in_talk</i> ((software_info.about_page_contact.phone))</a></li>
         <li data-uk-dropdown="{mode:'click',pos:'bottom-right'}" ng-if="basic_info.logged_user_id">
             <a href="" class="user_action_image allow-offline"><img class="md-user-image" ng-src="((basic_info.logged_user.image))" alt="Account control"/></a>
@@ -62,12 +62,8 @@
     </ul>
 </div>
 <div class="uk-float-left" ng-if="layout_design == 'user'">
-    <ul class="uk-navbar-nav user_actions" ng-if="layout_design == 'user'">
-        <li><a href="#">Doctors</a></li>
-        <li><a href="#">Hospitals</a></li>
-        <li><a href="#">Diagnostic Centre</a></li>
-        <li><a href="#">Medicine</a></li>
-        <li><a href="#"><span class="theme-round-border uk-display-inline" style="padding: 5px">Online Treatment</span></a></li>
+    <ul class="uk-navbar-nav user_actions user-main-menu" ng-if="layout_design == 'user'">
+        <li class="" ng-repeat="item in menu"><a href="((item.link))"><span>((item.name))</span></a></li>
     </ul>
 </div>
 

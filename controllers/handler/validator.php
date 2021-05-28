@@ -3703,6 +3703,47 @@
             }
             return $return_object;
         }
+        function menu_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $edit = false;
+            if (isset($_REQUEST['edit'])){
+                $edit = true;
+            }
+            $rules = [
+                'name' => 'required',
+                'link' => 'required',
+            ];
+
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            else{
+                $data = array(
+                    ':name' => $_REQUEST['name'],
+                    ':link' => $_REQUEST['link'],
+                    ':time' => $this->common->custom_time(),
+                    ':active' => 1,
+                );
+                if ($edit){
+                    unset($data[':time']);
+                    unset($data[':active']);
+                }
+                $return_object['data'] = $data;
+
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+
         function about_page_video_validator()
         {
             $return_object = array(

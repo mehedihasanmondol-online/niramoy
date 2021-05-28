@@ -2616,5 +2616,12 @@ footer h3 {
 .full-layout-active #page_content_inner {
 	padding-left: 0px;
 	padding-right: 0px;
-': ;
+}
+.user-main-menu li.active a span{
+	padding: 5px;
+	border: 2px solid #FBB900;
+	-webkit-border-radius: 10px;
+	-moz-border-radius: 10px;
+	border-radius: 10px;
+	display: inline !important;
 }

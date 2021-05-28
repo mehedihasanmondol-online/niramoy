@@ -126,7 +126,7 @@ app.register.controller("controllers-contact-list",['$scope','$http','$rootScope
 
         $scope.contact_list_init = function(){
             Models.request_data_load($http,$scope,$rootScope,$timeout,function (data) {
-                console.log(data);
+                // console.log(data);
                 $timeout(function () {
                     if (page_name !== "home"){
                         Models.scroll_finish(".handlers",function () {
@@ -147,7 +147,7 @@ app.register.controller("controllers-contact-list",['$scope','$http','$rootScope
             })
         };
         Models.total_counter($http,$scope,function (data) {
-            console.log(data);
+            // console.log(data);
             $scope.total = data.total;
             $scope.contact_list_init();
         });

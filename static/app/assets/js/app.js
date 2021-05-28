@@ -13,6 +13,7 @@ let urls = {
     logout:{"url":"/logout","page":"logout"},
     not_found:{"url":"/404","page":"404"},
     undefined_branch:{"url":"/branch-error","page":"branch-error"},
+    categories:{"url":"/categories","page":"categories"},
     login:{"url":"/login","page":"login"},
     initiate:{"url":"/initiate","page":"initiate"},
     import_items:{"url":"/import-items","page":"import-items"},
@@ -257,6 +258,7 @@ app.run(['$rootScope','$location','$http','service','$timeout',function ($rootSc
    $rootScope.products_page = true;
    $rootScope.site_logo = "/base/media/default/om-bazar-logo.png";
    $rootScope.rows = [];
+   $rootScope.footer_other_links = [];
    $rootScope.cart = [];
    $rootScope.require = function(){
 
@@ -840,10 +842,12 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
         "forgot-password",
         "login-info-helper",
         "branch-error",
+
     ];
 
     let public_pages = [
         "index",
+        "categories",
         "",
         "home",
         "landing-page",

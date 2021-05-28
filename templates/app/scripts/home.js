@@ -126,6 +126,11 @@ app.register.controller("home",['$scope','$http','$rootScope','service','$locati
                 },[true,10]);
 
             };
+            Models.request_sender($http,"get","other_link",function (response) {
+                if (response.find_data !== undefined){
+                    $rootScope.footer_other_links = response.find_data;
+                }
+            })
             $scope.dashboard_switch = 1;
         }
     });

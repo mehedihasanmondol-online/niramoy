@@ -438,13 +438,13 @@
                 );
                 $list[] = array(
                     "id" => 66,
-                    "menu_name" => "About page",
-                    "parent_id" => 1,
+                    "menu_name" => "Home page content",
+                    "parent_id" => 100,
                     "link" => "about-page-settings",
                     "icon" => "",
                     "active" => 1,
                     "menu_type" => "single",
-                    "admin" => 0,
+                    "admin" => 1,
                     "seller" => 0,
                     "worker" => 0,
                     "system_designer" => 1
@@ -3526,6 +3526,37 @@
                     "label" => "change_software_about_page_rsc",
                     "icon" => "create",
                 ),
+
+
+
+
+                array(
+                    "name" => "Change about page banner ",
+                    "label" => "change_software_about_page_banner",
+                    "icon" => "create",
+                ),
+                array(
+                    "name" => "Change about page text section 1 ",
+                    "label" => "change_software_about_page_text_section_1",
+                    "icon" => "create",
+                ),
+                array(
+                    "name" => "Change about page text section 2 ",
+                    "label" => "change_software_about_page_text_section_2",
+                    "icon" => "create",
+                ),
+                array(
+                    "name" => "Change about page contact ",
+                    "label" => "change_software_about_page_contact",
+                    "icon" => "create",
+                ),
+                array(
+                    "name" => "Change about page copyright section ",
+                    "label" => "change_software_about_page_copyright_section",
+                    "icon" => "create",
+                ),
+
+
                 array(
                     "name" => "Change about page attention ",
                     "label" => "change_software_about_page_attention",
@@ -3653,8 +3684,8 @@
                     "icon" => "add_circle_outline",
                 ),
                 array(
-                    "name" => "Add new qna",
-                    "label" => "add_new_qna",
+                    "name" => "Add new other_link",
+                    "label" => "add_new_other_link",
                     "icon" => "add_circle_outline",
                 ),
                 array(
@@ -3707,8 +3738,8 @@
                 ),
 
                 array(
-                    "name" => "Edit qna",
-                    "label" => "edit_qna",
+                    "name" => "Edit other_link",
+                    "label" => "edit_other_link",
                     "icon" => "create",
                 ),
                 array(

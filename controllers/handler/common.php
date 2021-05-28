@@ -1290,6 +1290,7 @@
                 "challan" => "static/app/assets/img/default/challan.png",
                 "no_image" => "static/app/assets/img/default/no-image.png",
                 "question" => "static/app/assets/img/default/question.jpg",
+                "doctor_patient" => "static/app/assets/img/gallery/doctor-patient.jpg",
             );
             if ($all_data){
                 return $data;
@@ -6695,6 +6696,7 @@
             $public_pages = array(
                 "add-controller/system_designer",
                 "login",
+                "categories",
                 "logout",
                 "landing-page",
                 "profile",
@@ -6769,6 +6771,11 @@
                 "balance_sheet_template",
                 "cash_flow_template",
                 "store_account_template",
+                "about_page_banner",
+                "about_page_text_section_1",
+                "about_page_text_section_2",
+                "about_page_contact",
+                "about_page_copyright_section",
             );
             foreach ($default_settings as $key => $value){
                 $filter_keys = array(

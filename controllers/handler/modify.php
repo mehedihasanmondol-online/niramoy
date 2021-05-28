@@ -2974,6 +2974,124 @@
 
             return $return_object;
         }
+        function update_about_page_banner()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+
+            $image_path = "";
+            $before_image = $_REQUEST['before_image'];
+            $image_upload = $this->common->image_uploader("image","about page banner bg","doctor_patient");
+            if ($image_upload['status']){
+                $upload_data = $image_upload['upload_data'];
+                $image_path = $upload_data['file_path'];
+            }
+
+            $type = "software_about_page_banner";
+            $data = array(
+                "text" => $_REQUEST['text'],
+                "link" => $_REQUEST['link'],
+                "image" => $image_path,
+            );
+            $value = json_encode($data);
+
+            // description update
+            $_REQUEST['type'] = $type;
+            $_REQUEST['value'] = $value;
+            if (!$this->common->error_in_object($return_object)){
+                $description_update = $this->software_info_update();
+                $delete_path = project_root.$before_image;
+                if ($delete_path){
+                    $delete = $this->common->file_deleter($delete_path);
+                    if (!$delete){
+                        $return_object['errors'][] = "Before image not deleted";
+                    }
+                }
+
+                $return_object = array_merge($return_object,$description_update);
+            }
+
+
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+                $return_object['data'] = $data;
+
+            }
+
+            return $return_object;
+        }
+        function update_about_page_text_section_1()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+
+
+            $type = "software_about_page_text_section_1";
+            $data = array(
+                "heading" => $_REQUEST['heading'],
+                "message" => $_REQUEST['message'],
+            );
+            $value = json_encode($data);
+
+            // description update
+            $_REQUEST['type'] = $type;
+            $_REQUEST['value'] = $value;
+            if (!$this->common->error_in_object($return_object)){
+                $description_update = $this->software_info_update();
+
+                $return_object = array_merge($return_object,$description_update);
+            }
+
+
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+                $return_object['data'] = $data;
+
+            }
+
+            return $return_object;
+        }
+        function update_about_page_text_section_2()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+
+
+            $type = "software_about_page_text_section_2";
+            $data = array(
+                "heading" => $_REQUEST['heading'],
+                "message" => $_REQUEST['message'],
+            );
+            $value = json_encode($data);
+
+            // description update
+            $_REQUEST['type'] = $type;
+            $_REQUEST['value'] = $value;
+            if (!$this->common->error_in_object($return_object)){
+                $description_update = $this->software_info_update();
+
+                $return_object = array_merge($return_object,$description_update);
+            }
+
+
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+                $return_object['data'] = $data;
+
+            }
+
+            return $return_object;
+        }
+
         function update_about_custom_price_logo()
         {
             $return_object = array(
@@ -3067,15 +3185,14 @@
             );
 
             $facebook = $_REQUEST['facebook'];
-            $twitter = $_REQUEST['twitter'];
-            $linkedin = $_REQUEST['linkedin'];
+            $whatsapp = $_REQUEST['whatsapp'];
             $youtube = $_REQUEST['youtube'];
             $type = "software_about_page_socials";
             $data = array(
                 "facebook" => $facebook,
-                "twitter" => $twitter,
-                "linkedin" => $linkedin,
+                "whatsapp" => $whatsapp,
                 "youtube" => $youtube,
+                "play_store" => $_REQUEST['play_store'],
             );
             $value = json_encode($data);
 
@@ -3095,6 +3212,75 @@
 
             return $return_object;
         }
+        function update_about_page_contact()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+
+            $type = "software_about_page_contact";
+            $data = array(
+                "address" => $_REQUEST['address'],
+                "phone" => $_REQUEST['phone'],
+                "email" => $_REQUEST['email'],
+                "map" => $_REQUEST['map'],
+            );
+            $value = json_encode($data);
+
+            // description update
+            $_REQUEST['type'] = $type;
+            $_REQUEST['value'] = $value;
+            if (!$this->common->error_in_object($return_object)){
+                $description_update = $this->software_info_update();
+                $return_object = array_merge($return_object,$description_update);
+            }
+
+
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+                $return_object['data'] = $data;
+            }
+
+            return $return_object;
+        }
+        function update_about_page_copyright_section()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+
+            $type = "software_about_page_copyright_section";
+            $data = array(
+                "copyright_text" => $_REQUEST['copyright_text'],
+                "terms_and_condition_link" => $_REQUEST['terms_and_condition_link'],
+                "privacy_policy_link" => $_REQUEST['privacy_policy_link'],
+                "helpline_link" => $_REQUEST['helpline_link'],
+            );
+            $value = json_encode($data);
+
+            // description update
+            $_REQUEST['type'] = $type;
+            $_REQUEST['value'] = $value;
+            if (!$this->common->error_in_object($return_object)){
+                $description_update = $this->software_info_update();
+                $return_object = array_merge($return_object,$description_update);
+            }
+
+
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+                $return_object['data'] = $data;
+            }
+
+            return $return_object;
+        }
+        
+
+
         function update_about_footer_links()
         {
             $return_object = array(
@@ -5691,13 +5877,13 @@
 
         }
 
-        function edit_qna(){
+        function edit_other_link(){
             $return_object = array(
                 "status" => 0,
                 "errors" => array(),
                 "messages" => array()
             );
-            $validation = $this->validator->qna_info_validator();
+            $validation = $this->validator->other_link_info_validator();
             if (!$validation['status']){
                 $messages = $validation['messages'];
                 $errors = $validation['errors'];
@@ -5710,21 +5896,21 @@
                 $id = $_REQUEST['id'];
                 $data = $validation['data'];
                 $data[':id'] = $id;
-                $sql = "question=:question,answer=:answer where id = :id";
+                $sql = "name=:name,link=:link where id = :id";
                 try{
-                    $send_data = $this->common->modifier("qna",$sql,$data);
+                    $send_data = $this->common->modifier("other_link",$sql,$data);
                     if ($send_data){
                         $return_object['id'] = $id;
                         $return_object['status'] = 1;
                         $return_object['data'] = array(
-                            "question" => $data[':question'],
-                            "answer" => $data[':answer']
+                            "name" => $data[':name'],
+                            "link" => $data[':link']
                         );
 
 
                         /// record for activities this task
                         try{
-                            $record = $this->common->add_activities("edit_qna",$id);
+                            $record = $this->common->add_activities("edit_other_link",$id);
                             if (!$record){
                                 $return_object['errors'][] = "Activity record failed";
                             }
@@ -5733,7 +5919,7 @@
                         }
                     }
                     else{
-                        $return_object['errors'][] = "Qna data update failed";
+                        $return_object['errors'][] = "other link data update failed";
                     }
                 }catch (Exception $exception){
                     $return_object['errors'][] = $exception->getMessage();

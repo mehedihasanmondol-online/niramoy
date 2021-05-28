@@ -5942,6 +5942,7 @@ Models.get_basic_info = function ($http,$rootScope,call_back) {
         Models.retrieve_data($http,"basic_info",{},function (data,status) {
             if (data.status){
                 $rootScope.basic_info = data.basic_info;
+                $rootScope.software_info = data.basic_info.software_info;
                 call_back(data.basic_info);
             }
         },{},true);
@@ -14165,6 +14166,14 @@ Models.image_size_ratio = function(){
                 height: .2
             }
         },
+        banner: {
+            width: 1220,
+            ratio: {
+                width: 1,
+                height: .5
+            }
+        },
+
         long: {
             width: 1220,
             ratio: {

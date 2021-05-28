@@ -263,29 +263,27 @@
                     <div class="uk-width-medium-1-4">
                         <h3>Niramoy</h3>
                         <ul class="md-list md-list-borderless">
-                            <li><a href="#" class="footer-font-size">About us</a> </li>
-                            <li><a href="#" class="footer-font-size">Services</a> </li>
-                            <li><a href="#" class="footer-font-size">Team</a> </li>
-                            <li><a href="#" class="footer-font-size">Project</a> </li>
-                            <li><a href="#" class="footer-font-size">Blog</a> </li>
-                            <li><a href="#" class="footer-font-size">Login/Register</a> </li>
+                            <li ng-repeat="link_info in footer_other_links">
+                                <a href="((link_info.link))" class="footer-font-size">((link_info.name))</a>
+                            </li>
+
                         </ul>
                     </div>
                     <div class="uk-width-medium-1-4">
                         <h3>Quick Link</h3>
                         <ul class="md-list md-list-borderless">
                             <li>
-                                <a href="#" class="footer-font-size">
+                                <a href="((software_info.about_page_socials.play_store))" class="footer-font-size">
                                     <img src="static/app/assets/img/default/get-it-on-google-play.png" style="margin-left: -20px;margin-top: -30px;">
                                 </a>
                             </li>
                             <li>
-                                <a href="#" class="footer-font-size default-bg theme-round-border uk-display-block uk-text-center">
+                                <a href="categories" class="footer-font-size default-bg theme-round-border uk-display-block uk-text-center">
                                     Categories
                                 </a>
                             </li>
                             <li>
-                                <a href="#" class="footer-font-size default-bg theme-round-border uk-display-block uk-text-center">
+                                <a href="doctors" class="footer-font-size default-bg theme-round-border uk-display-block uk-text-center">
                                     Doctors
                                 </a>
                             </li>
@@ -293,25 +291,25 @@
                         </ul>
                         <h3>Social Link</h3>
                         <div class="social-icons">
-                            <a href="" class="facebook"></a>
-                            <a href="" class="youtube"></a>
-                            <a href="" class="whatsapp"></a>
+                            <a href="((software_info.about_page_socials.facebook))" class="facebook"></a>
+                            <a href="((software_info.about_page_socials.youtube))" class="youtube"></a>
+                            <a href="((software_info.about_page_socials.whatsapp))" class="whatsapp"></a>
                         </div>
                     </div>
                     <div class="uk-width-medium-1-4">
                         <h3>Contact Us</h3>
                         <ul class="md-list md-list-borderless">
                             <li  class="footer-font-size">
-                                29, BangabandhuAvenue, Dhaka - 1000.
+                                ((software_info.about_page_contact.address))
                             </li>
                             <li  class="footer-font-size">
-                                mail: info@niramoy.org
+                                mail: ((software_info.about_page_contact.email))
                             </li>
                             <li class="footer-font-size">
-                                Tel: +8801710-935544
+                                Tel: ((software_info.about_page_contact.phone))
                             </li>
                             <li>
-                                <a href="#" class="footer-font-size theme-round-border uk-display-block uk-text-center">
+                                <a href="((software_info.about_page_contact.map))" class="footer-font-size theme-round-border uk-display-block uk-text-center">
                                     View on Google map
                                 </a>
                             </li>
@@ -328,12 +326,12 @@
         <div ng-if="footer_switch" ng-init="footer_load()"  class="uk-hidden grand-footer-div" style="background: #969696;padding-top: 10px;padding-bottom: 10px">
             <div class="grand-footer uk-width-9-10 uk-container-center" >
                 <div class="uk-navbar-flip">
-                    <a href="" class="footer-font-size">Terms & Condition </a>
-                    <a href="" class="footer-font-size">Privacy & Policy </a>
-                    <a href="" class="footer-font-size">Help Line </a>
+                    <a href="((software_info.about_page_copyright_section.terms_and_condition_link))" class="footer-font-size">Terms & Condition </a>
+                    <a href="((software_info.about_page_copyright_section.privacy_policy_link))" class="footer-font-size">Privacy & Policy </a>
+                    <a href="((software_info.about_page_copyright_section.helpline_link))" class="footer-font-size">Help Line </a>
                 </div>
                 <div class="uk-float-left footer-font-size" >
-                    © Niramoy 2021
+                    ((software_info.about_page_copyright_section.copyright_text))
                 </div>
                 <div class="clearfix"></div>
             </div>

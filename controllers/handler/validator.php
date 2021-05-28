@@ -3663,7 +3663,7 @@
             return $return_object;
         }
 
-        function qna_info_validator()
+        function other_link_info_validator()
         {
             $return_object = array(
                 "status" => 0,
@@ -3675,8 +3675,8 @@
                 $edit = true;
             }
             $rules = [
-                'question' => 'required',
-                'answer' => 'required',
+                'name' => 'required',
+                'link' => 'required',
             ];
 
 
@@ -3686,8 +3686,8 @@
             }
             else{
                 $data = array(
-                    ':question' => $_REQUEST['question'],
-                    ':answer' => $_REQUEST['answer'],
+                    ':name' => $_REQUEST['name'],
+                    ':link' => $_REQUEST['link'],
                     ':time' => $this->common->custom_time(),
                     ':active' => 1,
                 );
@@ -4645,8 +4645,8 @@
                     curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, false);
                     curl_setopt($curl, CURLOPT_POST, true);
                     curl_setopt($curl, CURLOPT_POSTFIELDS, $postdata);
-                    $answer = curl_exec($curl);
-                    $result = json_decode($answer,true);
+                    $link = curl_exec($curl);
+                    $result = json_decode($link,true);
                     if (!$result['success']){
                         $return_object['messages'] = array_merge($return_object['messages'],$result['error-codes']);
                     }

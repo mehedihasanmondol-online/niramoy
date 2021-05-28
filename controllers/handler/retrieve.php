@@ -31,6 +31,7 @@
                     "basic" => true,
                     "pos" => true,
                     "accounts" => true,
+                    "about_page_content" => true,
                 ))
             );
 
@@ -1528,7 +1529,7 @@
                         }
                         if (isset($get_query_data['speciality'])){
                             if ($get_query_data['speciality']){
-                                $sql .= " and specialities.speciality = :speciality ";
+                                $sql .= " and special_tag.tag = :speciality ";
                                 $sql_data[':speciality'] = $get_query_data['speciality'];
                             }
 
@@ -1786,7 +1787,8 @@
                         elseif ($table_name == "controllers"){
                             $table_name_with_join .= " left join tags on tags.id = controllers.designation ";
                             if (isset($get_query_data['speciality'])){
-                                $table_name_with_join .= " left join specialities on specialities.user_id = controllers.user_id ";
+                                $table_name_with_join .= " left join specialities on specialities.user_id = controllers.user_id 
+                                left join tags as special_tag on special_tag.id = specialities.speciality";
                             }
                             $columns = "controllers.*";
                         }
@@ -2781,15 +2783,45 @@
                     "big_size" => "Attention",
                     "small_size" => ""
                 ),
+                "about_page_banner" => array(
+                    "image" => "static/app/assets/img/gallery/doctor-patient.jpg",
+                    "text" => "Have You Any problem?",
+                    "link" => "#"
+                ),
+                "about_page_text_section_1" => array(
+                    "heading" => "Most Popular Doctors",
+                    "message" => "Niramoy has more than thousands of doctors profile. Everyone is special in their own departments. In this section we make a shortthem by their populerity."
+                ),
+                "about_page_text_section_2" => array(
+                    "heading" => "Select Speciality of Doctors",
+                    "message" => "Niramoy has more than thousands of doctors profile. Everyone isspecial in their own departments. In this section we make a shortthem by their populerity. "
+                ),
+
+
+                
                 "about_page_banner_bg" => "static/app/assets/img/default/no-image.png",
                 "about_page_custom_price_logo" => "static/app/assets/img/default/no-image.png",
                 "about_page_faq_image" => "static/app/assets/img/default/question.jpg",
                 "about_page_socials" => array(
                     "facebook" => "",
-                    "twitter" => "",
-                    "linkedin" => "",
-                    "youtube" => ""
+                    "whatsapp" => "",
+                    "youtube" => "",
+                    "play_store" => "",
                 ),
+                "about_page_contact" => array(
+                    "address" => "29, BangabandhuAvenue, Dhaka - 1000.",
+                    "email" => "info@niramoy.org",
+                    "phone" => "+8801710-935544",
+                    "map" => "",
+                ),
+                "about_page_copyright_section" => array(
+                    "copyright_text" => " © Niramoy 2021",
+                    "terms_and_condition_link" => "#",
+                    "privacy_policy_link" => "#",
+                    "helpline_link" => "#",
+                ),
+
+
                 "about_page_footer_links" => array(
                     "link_1" => array(
                         "name" => "",
@@ -2966,6 +2998,8 @@
                     "about_page_seo","about_page_rsc","about_page_attention","about_page_banner_bg","about_page_socials",
                     "about_page_footer_links","about_page_script","about_page_form_heading","about_page_price_plan_heading",
                     "about_page_default_price_plan","about_page_faq_image","about_page_custom_price_logo",
+
+                    "about_page_banner","about_page_text_section_1","about_page_text_section_2","about_page_contact","about_page_copyright_section"
                 ),
                 "pos" => array(
                     "pos","pos_print_notes","pos_print_logo"
@@ -10517,7 +10551,7 @@
             }
             return $return_object;
         }
-        function qna(){
+        function other_link(){
             $return_object = array(
                 "status" => 0,
                 "errors" => array(),
@@ -10525,12 +10559,12 @@
             );
             try{
                 $sql = "
-                 where qna.active = :active";
+                 where other_link.active = :active";
                 $sql_data = array(
                     ":active" => 1,
                 );
-                $columns = "qna.*";
-                $finds = $this->common->retriever("qna",$columns,$sql,$sql_data,true);
+                $columns = "other_link.*";
+                $finds = $this->common->retriever("other_link",$columns,$sql,$sql_data,true);
                 $return_object['find_data'] = $finds;
                 $return_object['status'] = 1;
             }catch (Exception $exception){
@@ -10657,7 +10691,7 @@
                 "messages" => array(),
                 "features" => array(),
                 "teams" => array(),
-                "qna" => array(),
+                "other_link" => array(),
                 "about_page_videos" => array(),
                 "price_calculation_data" => $this->initial_data->price_calculation_requirement(),
                 "software_info" => array(),
@@ -10676,9 +10710,9 @@
                 $return_object['features'] = $features['find_data'];
             }
 
-            $qna = $this->qna();
-            if (isset($qna['find_data'])){
-                $return_object['qna'] = $qna['find_data'];
+            $other_link = $this->other_link();
+            if (isset($other_link['find_data'])){
+                $return_object['other_link'] = $other_link['find_data'];
             }
 
             $about_page_videos = $this->about_page_videos();

@@ -1,19 +1,19 @@
 <div class="landing-page" ng-controller="landing_page">
     <div class="banner uk-position-relative">
-        <img src="static/app/assets/img/gallery/doctor-patient.jpg" style="width: 100%" />
+        <img ng-src="((software_info.about_page_banner.image))" style="width: 100%" />
         <div class="banner-content center-content">
             <div class="uk-text-center">
-                <h1 style="font-size: 100px;color: white;margin-bottom: 40px;">Have You Any problem?</h1>
-                <a class="md-btn uk-margin-top-30 default-bg theme-round-border" style="font-size: 50px !important;" ><i class="material-icons default-icon-color">videocam</i> Call now</a>
+                <h1 style="font-size: 100px;color: white;margin-bottom: 40px;line-height: 100px">((software_info.about_page_banner.text))</h1>
+                <a href="((software_info.about_page_banner.link))" class="md-btn uk-margin-top-30 default-bg theme-round-border" style="font-size: 50px !important;" ><i class="material-icons default-icon-color">videocam</i> Call now</a>
             </div>
         </div>
     </div>
     <div class="md-bg-white">
         <div class="uk-width-7-10 uk-container-center "  >
             <div class="message">
-                <h1 style="font-size: 60px;margin-bottom: 40px">Most Popular Doctors</h1>
+                <h1 style="font-size: 60px;margin-bottom: 40px;line-height: 60px">((software_info.about_page_text_section_1.heading))</h1>
                 <p style="font-size: 35px;font-family: Georgia;" class="uk-text-italic">
-                    Niramoy has more than thousands of doctors profile. Everyone is special in their own departments. In this section we make a shortthem by their populerity.
+                    ((software_info.about_page_text_section_1.message))
                 </p>
             </div>
 
@@ -24,8 +24,8 @@
     <div class="md-bg-white" style="padding: 60px 0">
         <div class="uk-width-9-10 uk-container-center default-bg"  >
             <div class="more-doctor-link  uk-text-center">
-                <h3 style="font-size: 40px;margin-bottom: 40px;margin-top: 40px" class="uk-display-inline-block">More than thousands of doctors are registered</h3>
-                <a href="doctors" class="md-btn uk-margin-top-30 default-bg theme-round-border" style="font-size: 40px !important;padding: 12px" ><i class="material-icons default-icon-color" style="font-size: 32px">videocam</i> More doctors</a>
+                <h3 style="font-size: 40px;margin-bottom: 40px;margin-top: 40px;line-height: 40px" class="uk-display-inline-block">More than thousands of doctors are registered</h3>
+                <a href="doctors" class="md-btn uk-margin-top-30 default-bg theme-round-border" style="font-size: 40px !important;padding: 12px" ><i class="material-icons default-icon-color" style="font-size: 32px">people</i> More doctors</a>
             </div>
 
         </div>
@@ -33,9 +33,9 @@
     <div class="">
         <div class="uk-width-7-10 uk-container-center "  >
             <div class="message">
-                <h1 style="font-size: 60px;margin-bottom: 40px">Select Speciality of Doctors</h1>
+                <h1 style="font-size: 60px;margin-bottom: 40px;line-height: 40px">((software_info.about_page_text_section_2.heading))</h1>
                 <p style="font-size: 35px;font-family: Georgia;" class="uk-text-italic">
-                    Niramoy has more than thousands of doctors profile. Everyone isspecial in their own departments. In this section we make a shortthem by their populerity.
+                    ((software_info.about_page_text_section_2.message))
                 </p>
             </div>
 
@@ -45,13 +45,16 @@
         <div class="uk-width-medium-9-10 uk-container-center">
             <div class="uk-grid" data-uk-grid-margin="">
                 <div class="uk-width-medium-1-4" ng-repeat="block in section.blocks">
-                    <div class="item uk-text-center">
-                        <div class="image-by-size" data-image-type="square">
-                            <img ng-src="((block.image))" style="width: 100%"/>
-                        </div>
+                    <a href="((block.link))">
+                        <div class="item uk-text-center">
+                            <div class="image-by-size" data-image-type="square">
+                                <img ng-src="((block.image))" style="width: 100%"/>
+                            </div>
 
-                        <h3>((block.name))</h3>
-                    </div>
+                            <h3>((block.name))</h3>
+                        </div>
+                    </a>
+
                 </div>
 
             </div>
@@ -61,8 +64,8 @@
     <div class="md-bg-white" style="padding: 60px 0">
         <div class="uk-width-9-10 uk-container-center default-bg"  >
             <div class="more-doctor-link  uk-text-center">
-                <h3 style="font-size: 40px;margin-bottom: 40px;margin-top: 40px" class="uk-display-inline-block">Visit all categories of registered doctors</h3>
-                <a class="md-btn uk-margin-top-30 default-bg theme-round-border" style="font-size: 40px !important;padding: 12px" ><i class="material-icons default-icon-color" style="font-size: 32px">videocam</i> More Categories</a>
+                <h3 style="font-size: 40px;margin-bottom: 40px;margin-top: 40px;line-height: 40px" class="uk-display-inline-block">Visit all categories of registered doctors</h3>
+                <a href="categories" class="md-btn uk-margin-top-30 default-bg theme-round-border" style="font-size: 40px !important;padding: 12px" ><i class="material-icons default-icon-color" style="font-size: 32px">border_all</i> More Categories</a>
             </div>
 
         </div>

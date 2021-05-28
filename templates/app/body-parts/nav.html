@@ -42,7 +42,7 @@
 
 <div class="uk-navbar-flip" ng-if="layout_design == 'user'">
     <ul class="uk-navbar-nav user_actions" ng-if="layout_design == 'user'">
-        <li><a href="tel:01710-935544" data-uk-tooltip title="Call" class="allow-offline uk-visible-large"><i class="material-icons md-24 md-light">phone_in_talk</i> 01710-935544</a></li>
+        <li><a href="tel:((software_info.about_page_contact.phone))" data-uk-tooltip title="Call" class="allow-offline uk-visible-large"><i class="material-icons md-24 md-light">phone_in_talk</i> ((software_info.about_page_contact.phone))</a></li>
         <li data-uk-dropdown="{mode:'click',pos:'bottom-right'}" ng-if="basic_info.logged_user_id">
             <a href="" class="user_action_image allow-offline"><img class="md-user-image" ng-src="((basic_info.logged_user.image))" alt="Account control"/></a>
             <div class="uk-dropdown uk-dropdown-small">

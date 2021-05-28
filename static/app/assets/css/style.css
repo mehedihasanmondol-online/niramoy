@@ -1592,6 +1592,9 @@ body > .content-preloader {
         overflow: hidden;
         /*height: 100%;*/
     }
+	#sidebar_main {
+		visibility: visible !important;
+	}
 
 
 }
@@ -2624,4 +2627,8 @@ footer h3 {
 	-moz-border-radius: 10px;
 	border-radius: 10px;
 	display: inline !important;
+}
+
+#header_main .sSwitch.for-user .sSwitchIcon, #header_main .sSwitch.for-user .sSwitchIcon::before, #header_main .sSwitch.for-user .sSwitchIcon::after{
+	background:white !important;
 }

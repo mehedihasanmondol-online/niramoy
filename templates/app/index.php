@@ -253,7 +253,7 @@
                 <div class="uk-grid" data-uk-grid-margin="">
                     <div class="uk-width-medium-1-4">
                         <div class="uk-text-center">
-                            <img src="static/app/assets/img/default/heshablogo.png" alt="" height="15" width="71"/>
+                            <img ng-src="((software_info.logo))" alt="" height="15" width="71"/>
                         </div>
 
                         <p class="footer-font-size">
@@ -326,11 +326,11 @@
         <div ng-if="footer_switch" ng-init="footer_load()"  class="uk-hidden grand-footer-div" style="background: #969696;padding-top: 10px;padding-bottom: 10px">
             <div class="grand-footer uk-width-9-10 uk-container-center" >
                 <div class="uk-navbar-flip">
-                    <a href="((software_info.about_page_copyright_section.terms_and_condition_link))" class="footer-font-size">Terms & Condition </a>
-                    <a href="((software_info.about_page_copyright_section.privacy_policy_link))" class="footer-font-size">Privacy & Policy </a>
-                    <a href="((software_info.about_page_copyright_section.helpline_link))" class="footer-font-size">Help Line </a>
+                    <a href="((software_info.about_page_copyright_section.terms_and_condition_link))" style="font-size: 17px">Terms & Condition </a>
+                    <a href="((software_info.about_page_copyright_section.privacy_policy_link))" style="font-size: 17px">Privacy & Policy </a>
+                    <a href="((software_info.about_page_copyright_section.helpline_link))" style="font-size: 17px">Help Line </a>
                 </div>
-                <div class="uk-float-left footer-font-size" >
+                <div class="uk-float-left" style="font-size: 17px;">
                     ((software_info.about_page_copyright_section.copyright_text                                                                                                                                                                                                                                                               ))
                 </div>
                 <div class="clearfix"></div>

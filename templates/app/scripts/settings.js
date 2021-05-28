@@ -31,6 +31,19 @@ app.register.controller("settings",['$scope','$http','$rootScope','service','$lo
                 Models.dropify({},".login-banner");
                 $(".login-banner-message .width").text(upload_image_size.width);
                 $(".login-banner-message .height").text(upload_image_size.height);
+                
+                //site logo
+                upload_image_size = Models.get_upload_image_size("logo");
+
+                $(".site-logo")
+                    .attr("data-min-width",upload_image_size.width)
+                    .attr("data-max-width",upload_image_size.width)
+                    .attr("data-min-height",upload_image_size.height)
+                    .attr("data-max-height",upload_image_size.height);
+                Models.dropify({},".site-logo");
+                $(".site-logo-message .width").text(upload_image_size.width);
+                $(".site-logo-message .height").text(upload_image_size.height);
+                
 
                 // if ($scope.is_main_domain){
                 if (Models.logged_user_type($rootScope) === 'system_designer'){

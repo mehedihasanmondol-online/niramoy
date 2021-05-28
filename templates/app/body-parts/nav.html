@@ -1,11 +1,15 @@
 <div class="main_logo_top">
-    <a href="/"><img src="static/app/assets/img/default/heshablogo.png" alt="" height="15" width="71"/></a>
+    <a href="/"><img ng-src="((software_info.logo))" alt="" height="15" width="71"/></a>
 </div>
 
 <!-- main sidebar switch -->
 <a ng-if="layout_design == 'admin'" href="#" aria-label="Main menu switch" id="sidebar_main_toggle" class="sSwitch sSwitch_left allow-offline">
     <span class="sSwitchIcon"></span>
 </a>
+<a ng-if="layout_design == 'user'" href="#" aria-label="Main menu switch" id="sidebar_main_toggle" class="sSwitch sSwitch_left allow-offline for-user uk-visible-small">
+    <span class="sSwitchIcon"></span>
+</a>
+
 <!-- secondary sidebar switch -->
 <a ng-if="document_switch && !shortcut_important_list_switch" href="#" aria-label="Secondary menu switch" id="sidebar_secondary_toggle" class="sSwitch sSwitch_right sidebar_secondary_check uk-hidden-large allow-offline">
     <span class="sSwitchIcon"></span>
@@ -61,7 +65,7 @@
         </li>
     </ul>
 </div>
-<div class="uk-float-left" ng-if="layout_design == 'user'">
+<div class="uk-float-left uk-hidden-small" >
     <ul class="uk-navbar-nav user_actions user-main-menu" ng-if="layout_design == 'user'">
         <li class="" ng-repeat="item in menu"><a href="((item.link))"><span>((item.name))</span></a></li>
     </ul>

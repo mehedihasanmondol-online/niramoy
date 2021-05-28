@@ -14173,6 +14173,14 @@ Models.image_size_ratio = function(){
                 height: .5
             }
         },
+        logo: {
+            width: 512,
+            ratio: {
+                width: 1,
+                height: .5
+            }
+        },
+
 
         long: {
             width: 1220,

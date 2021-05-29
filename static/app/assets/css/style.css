@@ -1552,51 +1552,9 @@ body > .content-preloader {
 	padding: 0px;
 }
 
-@media only screen and (max-width: 767px) {
-	.left-margin-remove-small {
-		margin-left: 0px;
-	}
-	.right-margin-remove-small {
-		margin-left: 0px;
-	}
-	.top-margin-remove-small {
-		margin-left: 0px;
-	}
-	.bottom-margin-remove-small {
-		margin-left: 0px;
-	}
-	#page_content {
-		margin-top: 30px;
-	}
-	.uk-padding-horizontal-remove-small {
-		padding-left: 0 !important;
-		padding-right: 0 !important;
-	}
-	.list-pos.md-card-list-wrapper .md-card-list .pos-item-touch{
-		float: initial;
-	}
 
-	.dt_colVis_buttons .dt-buttons a,.dt_colVis_buttons .dt-buttons button{
-		margin-top: 15px !important;
-	}
-
-	body {
-		padding: 24px 5px;
-	}
-
-    .user_heading_avatar {
-        text-align: left;
-    }
-    .user_heading.company-profile {
-        background: #d4e8d2;
-        overflow: hidden;
-        /*height: 100%;*/
-    }
-	#sidebar_main {
-		visibility: visible !important;
-	}
-
-
+.landing-page .banner-content a{
+	font-size: 50px !important;
 }
 .uk-vertical-align-top{
     vertical-align: top;
@@ -2465,11 +2423,11 @@ span.fancytree-title .uk-dropdown p {
 	color: #FBB900 !important;
 }
 
-.theme-round-border{
-	border: 2px solid #FBB900;
-	-webkit-border-radius: 10px;
-	-moz-border-radius: 10px;
-	border-radius: 10px;
+.theme-round-border {
+	border: 5px solid #FBB900;
+	-webkit-border-radius: 40px;
+	-moz-border-radius: 40px;
+	border-radius: 40px;
 }
 
 .landing-page .banner-content{
@@ -2604,7 +2562,10 @@ footer h3 {
 .grand-footer .uk-navbar-flip a {
 	color: #5d3a3a;
 	display: inline-block;
-	margin-left: 40px;
+	margin-left: 10px;
+}
+.default-bg:hover {
+	color: white;
 }
 
 .login-card {
@@ -2631,4 +2592,91 @@ footer h3 {
 
 #header_main .sSwitch.for-user .sSwitchIcon, #header_main .sSwitch.for-user .sSwitchIcon::before, #header_main .sSwitch.for-user .sSwitchIcon::after{
 	background:white !important;
+}
+
+.more-doctor-link a {
+	font-size: 40px !important;
+}
+
+@media only screen and (max-width: 767px) {
+	.left-margin-remove-small {
+		margin-left: 0px;
+	}
+	.right-margin-remove-small {
+		margin-left: 0px;
+	}
+	.top-margin-remove-small {
+		margin-left: 0px;
+	}
+	.bottom-margin-remove-small {
+		margin-left: 0px;
+	}
+	#page_content {
+		margin-top: 30px;
+	}
+	.uk-padding-horizontal-remove-small {
+		padding-left: 0 !important;
+		padding-right: 0 !important;
+	}
+	.list-pos.md-card-list-wrapper .md-card-list .pos-item-touch{
+		float: initial;
+	}
+
+	.dt_colVis_buttons .dt-buttons a,.dt_colVis_buttons .dt-buttons button{
+		margin-top: 15px !important;
+	}
+
+	body {
+		padding: 24px 5px;
+	}
+
+	.user_heading_avatar {
+		text-align: left;
+	}
+	.user_heading.company-profile {
+		background: #d4e8d2;
+		overflow: hidden;
+		/*height: 100%;*/
+	}
+	#sidebar_main {
+		visibility: visible !important;
+	}
+
+	.banner .banner-content h1 {
+		font-size: 35px !important;
+		line-height: 50px !important;
+		margin-bottom: 0px !important;
+	}
+
+	.landing-page .banner-content a {
+		font-size: 30px !important;
+		padding: 6px 12px;
+	}
+	.landing-page .banner-content a i {
+		font-size: 30px !important;
+	}
+	.message h1 {
+		font-size: 30px !important;
+		font-weight: bold;
+		margin-bottom: 0 !important;
+	}
+	.landing-page .message p {
+		font-size: 18px !important;
+	}
+	.more-doctor-link h3 {
+		font-size: 30px !important;
+		margin-bottom: 0px !important;
+	}
+	.more-doctor-link a {
+		font-size: 30px !important;
+		padding: 10px !important;
+		margin-top: 10px;
+	}
+	.categories .item h3 {
+		font-size: 30px !important;
+	}
+	.uk-navbar-flip {
+		 float: none;
+	}
+
 }

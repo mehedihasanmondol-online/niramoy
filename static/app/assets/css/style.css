@@ -2597,6 +2597,9 @@ footer h3 {
 .more-doctor-link a {
 	font-size: 40px !important;
 }
+.most-popular-doctors .doctor a.md-btn {
+	font-size: 30px !important;
+}
 
 @media only screen and (max-width: 767px) {
 	.left-margin-remove-small {
@@ -2677,6 +2680,66 @@ footer h3 {
 	}
 	.uk-navbar-flip {
 		 float: none;
+	}
+
+}
+
+@media (max-width: 479px) {
+	.banner .banner-content h1 {
+		font-size: 25px !important;
+		line-height: 25px !important;
+		margin-bottom: 0px !important;
+	}
+
+	.landing-page .banner-content a {
+		font-size: 20px !important;
+		padding: 0px 10px;
+	}
+	.landing-page .banner-content a i {
+		font-size: 25px !important;
+	}
+	.message h1 {
+		font-size: 25px !important;
+		font-weight: bold;
+		margin-bottom: 0 !important;
+		line-height: 25px !important;
+	}
+	.landing-page .message p {
+		font-size: 18px !important;
+	}
+	.more-doctor-link h3 {
+		font-size: 30px !important;
+		margin-bottom: 0px !important;
+	}
+	.more-doctor-link a {
+		font-size: 30px !important;
+		padding: 10px !important;
+		margin-top: 10px;
+	}
+	.categories .item h3 {
+		font-size: 30px !important;
+	}
+	.uk-navbar-flip {
+		float: none;
+	}
+
+	.most-popular-doctors .doctor a.md-btn {
+		font-size: 14px !important;
+	}
+	.most-popular-doctors .doctor a.md-btn {
+		font-size: 20px !important;
+		padding: 0px 5px;
+		margin: 0;
+	}
+	.most-popular-doctors .doctor a.md-btn i {
+		font-size: 25px;
+	}
+	.footer-font-size {
+		font-size: 15px;
+	}
+	footer .md-list a img {
+		margin-left: -10px !important;
+		margin-top: -20px !important;
 	}
 
 }

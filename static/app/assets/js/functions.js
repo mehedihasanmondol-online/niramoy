@@ -14170,7 +14170,7 @@ Models.image_size_ratio = function(){
             width: 1220,
             ratio: {
                 width: 1,
-                height: .5
+                height: .6
             }
         },
         logo: {

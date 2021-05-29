@@ -176,6 +176,10 @@
             .md-list-borderless li{
                 border: 0 !important;
             }
+            .uk-hidden {
+                display: none !important;
+                visibility: hidden !important;
+            }
 
 
 
@@ -229,7 +233,7 @@
         </aside>
         <!-- main sidebar end -->
 
-        <div id="page_content" class="left-margin-remove-small" style="((layout_design | if : 'margin-left:0' : 'user'))" ng-view role="main" ng-if="logged && !denied_page_switch">
+        <div id="page_content" class="left-margin-remove-small " style="((layout_design | if : 'margin-left:0' : 'user'))" ng-view role="main" ng-if="logged && !denied_page_switch">
             <div id="page_content_inner" class="initial-loading">
                 <h1>Please wait </h1>
 
@@ -251,7 +255,7 @@
         <footer ng-if="footer_switch" class="uk-hidden">
             <div class="uk-width-9-10 uk-container-center">
                 <div class="uk-grid" data-uk-grid-margin="">
-                    <div class="uk-width-medium-1-4">
+                    <div class="uk-width-medium-1-4 uk-width-1-2">
                         <div class="uk-text-center">
                             <img ng-src="((software_info.logo))" alt="" height="15" width="71"/>
                         </div>
@@ -260,7 +264,7 @@
                             ((software_info.about_page_copyright_section.message))
                         </p>
                     </div>
-                    <div class="uk-width-medium-1-4">
+                    <div class="uk-width-medium-1-4 uk-width-1-2">
                         <h3>Niramoy</h3>
                         <ul class="md-list md-list-borderless">
                             <li ng-repeat="link_info in footer_other_links">
@@ -269,7 +273,7 @@
 
                         </ul>
                     </div>
-                    <div class="uk-width-medium-1-4">
+                    <div class="uk-width-medium-1-4 uk-width-1-2">
                         <h3>Quick Link</h3>
                         <ul class="md-list md-list-borderless">
                             <li>
@@ -296,7 +300,7 @@
                             <a href="((software_info.about_page_socials.whatsapp))" class="whatsapp"></a>
                         </div>
                     </div>
-                    <div class="uk-width-medium-1-4">
+                    <div class="uk-width-medium-1-4 uk-width-1-2">
                         <h3>Contact Us</h3>
                         <ul class="md-list md-list-borderless">
                             <li  class="footer-font-size">
@@ -348,7 +352,7 @@
 <!--        </div>-->
 
         <!-- message box error -->
-        <div class="md-card message-box uk-hidden-small" >
+        <div class="md-card message-box uk-hidden-small uk-hidden" >
             <i class="material-icons message-box-close md-icon">close</i>
             <div class="md-card-content">
 

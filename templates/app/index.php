@@ -57,7 +57,7 @@
     }
     $sub_domain_software_info = array();
 
-//    $compress = 0;
+    $compress = 0;
 ?>
 
 <!doctype html>

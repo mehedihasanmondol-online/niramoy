@@ -3817,14 +3817,14 @@
                             }
                             else{
                                 //upload support  image
-                                $support_document_files = $common->multiple_image_uploader("image",$type_option);
+                                $support_document_files = $common->multiple_image_uploader("image",$document_sub_type);
                                 if ($support_document_files['status']){
                                     $upload_data = $support_document_files['upload_data'];
                                     $support_images_entries = array();
                                     $time = $common->custom_time();
                                     foreach ($upload_data as $file_info){
                                         $support_images_entries[] = array(
-                                            ":support_id" => $document_row_id,
+                                            ":support_id" => $prescription_row_id,
                                             ":time" => $time,
                                             ":active" => 1,
                                             ":image" => $file_info['file_path']

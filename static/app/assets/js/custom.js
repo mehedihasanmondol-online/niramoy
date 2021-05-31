@@ -5,6 +5,7 @@ $(document).ready(function () {
         $(this).attr("active",true)
     });
     $("body").removeClass("full-layout");
+    $(".message-box").removeClass("uk-hidden");
 
     $("body").on("click",":reset",function () {
         setTimeout(function () {

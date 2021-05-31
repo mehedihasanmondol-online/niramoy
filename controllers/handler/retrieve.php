@@ -9249,6 +9249,37 @@
 
 
         }
+        function controllers_by_member_id($member_ids){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            try{
+                if(gettype($member_ids) != "array"){
+                    $member_ids = explode(",",$member_ids);
+                }
+                $join_member_ids = $this->common->sql_in_maker($member_ids);
+                $sql = "  where controllers.member_id in($join_member_ids) 
+                 
+                ";
+
+                $sql_data = array();
+
+
+
+
+                $columns = "controllers.name,controllers.image,controllers.member_id";
+                $controllers = $this->common->retriever("controllers",$columns,$sql,$sql_data,true);
+
+                $return_object['find_data'] = $controllers;
+                $return_object['status'] = 1;
+            }catch (Exception $exception){
+                $return_object['errors'][] = $exception->getMessage();
+            }
+            return $return_object;
+
+        }
 
 
         function ware_houses(){

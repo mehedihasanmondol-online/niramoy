@@ -1,0 +1,148 @@
+const Socket = require("websocket").server
+const http = require("https")
+var fs = require('fs');
+let candidate_count = 0;
+var ssl_options = {
+    // key: fs.readFileSync('ssl_certificates/linux/ssl.schools.care.key'),
+    // cert: fs.readFileSync('ssl_certificates/linux/ssl.schools.care.crt'),
+
+    key: fs.readFileSync('ssl_certificates/windows/server.key'),
+    cert: fs.readFileSync('ssl_certificates/windows/server.crt'),
+
+};
+
+const server = http.createServer(ssl_options, (req, res) => {
+    res.writeHead(200);
+    res.end('hello world\n');
+})
+
+server.listen(3000, () => {
+    console.log("Listening on port 3000...")
+})
+
+// function originIsAllowed(origin) {
+//     // put logic here to detect whether the specified origin is allowed.
+//     return true;
+// }
+
+const webSocket = new Socket({
+    httpServer: server,
+    // autoAcceptConnections: true
+})
+
+let users = []
+let engaged = []
+webSocket.on('request', (req) => {
+    const connection = req.accept()
+    // console.log(req);
+    console.log('request comming....')
+    connection.on('message', (message) => {
+        const data = JSON.parse(message.utf8Data)
+
+        const user = findUser(data.sender_username)
+        switch(data.type) {
+            case "store_user":
+
+                if (user != null) {
+                    return
+                }
+
+                const newUser = {
+                     conn: connection,
+                     sender_username: data.sender_username,
+                     receiver_username: data.receiver_username
+                }
+
+                users.push(newUser)
+
+                break
+            case "store_offer":
+
+                if (user == null)
+                    return
+                user.offer = data.offer;
+                break
+            
+            case "store_candidate":
+                if (user == null) {
+                    return
+                }
+                if (user.candidates == null)
+                    user.candidates = []
+                
+                user.candidates.push(data.candidate)
+
+                break
+            case "get_incoming_call":
+                let incoming_list = [];
+                for (let user of users){
+                    if (user.receiver_username === data.username){
+                        incoming_list.push(user.sender_username);
+                    }
+                }
+                sendData({
+                    type: "incoming_calls",
+                    list: incoming_list,
+                }, connection)
+                break
+
+            case "send_answer":
+                if (user == null) {
+                    return
+                }
+
+                sendData({
+                    type: "answer",
+                    answer: data.answer
+                }, user.conn)
+                break
+            case "send_candidate":
+                if (user == null) {
+                    return
+                }
+
+                sendData({
+                    type: "candidate",
+                    candidate: data.candidate
+                }, user.conn);
+                break
+            case "join_call":
+                if (user == null) {
+                    return
+                }
+                sendData({
+                    type: "offer",
+                    offer: user.offer,
+                }, connection)
+
+                // user.candidates.forEach(candidate => {
+                //     sendData({
+                //         type: "candidate",
+                //         candidate: candidate
+                //     }, connection)
+                // })
+
+                break
+        }
+    })
+
+    connection.on('close', (reason, description) => {
+        users.forEach(user => {
+            if (user.conn == connection) {
+                users.splice(users.indexOf(user), 1)
+                return
+            }
+        })
+    })
+})
+
+function sendData(data, conn) {
+    conn.send(JSON.stringify(data))
+}
+
+function findUser(sender_username) {
+    for (let i = 0;i < users.length;i++) {
+        if (users[i].sender_username == sender_username)
+            return users[i]
+    }
+}

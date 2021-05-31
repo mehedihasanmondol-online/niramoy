@@ -198,6 +198,8 @@ let urls = {
     local_purchase_report:{"url":"/local-purchase-report","page":"local-purchase-report"},
     store_registration:{"url":"/doctor-registration","page":"store-registration"},
     store:{"url":"/store/:member_id","page":"store"},
+    call:{"url":"/call/:doctor_id","page":"call"},
+    meeting:{"url":"/meeting/:doctor_id","page":"meeting"},
 
 };
 
@@ -878,6 +880,8 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
         "index",
         "",
         "home",
+        "call",
+        "meeting",
         "branch",
         "add-branch",
         "add-controller/admin",

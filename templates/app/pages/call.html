@@ -1,0 +1,43 @@
+
+<div data-ng-controller="call">
+    <div id="video-call-div" class="uk-position-relative">
+        <p class="call-message">Calling....</p>
+        <video muted id="local-video" autoplay></video>
+        <video id="remote-video" autoplay></video>
+        <div class="call-action-div">
+            <div class="uk-grid" data-uk-grid-margin="">
+                <div class="uk-width-7-10 call-info">
+                    <span>Doctor</span>
+                    <h3>Jennifer lopez</h3>
+                    <div>
+                        <span class="red-circle"></span>
+                        <span class="call-time">22:00</span>
+                    </div>
+                </div>
+                <div class="uk-width-3-10 mute-buttons uk-text-right">
+                    <button class="md-fab" data-uk-tooltip="" title="Mute video" onclick="muteVideo()"><i class="material-icons uk-text-danger">videocam_off</i></button>
+                    <br>
+                    <button class="md-fab" data-uk-tooltip="" title="Mute audio" onclick="muteAudio()" ><i class="material-icons uk-text-danger">mic_off</i></button>
+                </div>
+                <div class="uk-width-1-1 uk-text-center">
+                    <button class="md-fab hang-up-button uk-display-inline-block md-bg-red" data-ng-click="call_end()" onclick="callEnd()"  data-uk-tooltip="" title="Call end" onclick="muteVideo()"><i class="material-icons" style="color:white;">call_end</i></button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="players">
+    <audio id="ringing" class="uk-hidden">
+        <source src="templates/app/webrtc/audio/ringing.mp3"/>
+    </audio>
+    <audio id="busy" class="uk-hidden">
+        <source src="templates/app/webrtc/audio/phone-busy.mp3"/>
+    </audio>
+    <audio id="disconnect" class="uk-hidden">
+        <source src="templates/app/webrtc/audio/phone-disconnect.mp3"/>
+    </audio>
+</div>

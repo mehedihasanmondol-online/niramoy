@@ -1148,6 +1148,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                     form_name:$(this).closest("form"),
                                 };
                                 Models.request_sender($http,"post","add_prescription",function (data) {
+                                    console.log(data);
                                     if (data.status) {
                                         let new_document_data = data.data;
                                         $scope.rows.unshift(new_document_data);

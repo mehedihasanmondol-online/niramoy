@@ -29,22 +29,24 @@ function handleSignallingData(data) {
             peerConn.addIceCandidate(data.candidate)
             break
         case "call_ended":
-            if (peerConn !== undefined){
-                peerConn.close();
-            }
             document.getElementById("remote-video")
                 .srcObject = null;
             switchOffVideoAudio();
-            connectionOff();
+            // connectionOff();
 
             break
+        case "call_reject":
+            document.getElementById("remote-video")
+                .srcObject = null;
+            break
+
         case "busy":
             if (data.status){
                 webSocket.close();
                 document.getElementById("remote-video")
                     .srcObject = null;
                 switchOffVideoAudio();
-                connectionOff();
+                // connectionOff();
             }
             break
 
@@ -172,8 +174,9 @@ function callReject(sender_username) {
 }
 function switchOffVideoAudio() {
     if (localStream !== undefined){
-        localStream.getVideoTracks()[0].enabled = false;
-        localStream.getAudioTracks()[0].enabled = false;
+        localStream.getVideoTracks()[0].stop();
+        localStream.getAudioTracks()[0].stop();
+
     }
 }
 

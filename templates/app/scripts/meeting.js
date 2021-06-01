@@ -62,6 +62,7 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
         if (server_notify){
             callEnd($scope.caller_id);
         }
+        switchOffVideoAudio();
 
     };
     $scope.call_reject = function(server_notify=true){
@@ -72,6 +73,7 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
         if (server_notify){
             callReject($scope.caller_id);
         }
+        switchOffVideoAudio();
 
     };
 
@@ -84,6 +86,7 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
         receiveCall($scope.caller_id);
         $scope.message = "";
         $scope.start_timer();
+
 
     };
 

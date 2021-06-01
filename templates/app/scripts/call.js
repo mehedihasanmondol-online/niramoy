@@ -68,6 +68,7 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
         $timeout(function () {
             // $rootScope.previous_page();
         },2000);
+        switchOffVideoAudio();
 
     };
 
@@ -82,6 +83,7 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
         $timeout(function () {
             // $rootScope.previous_page();
         },2000);
+        switchOffVideoAudio();
 
     };
 

@@ -38,11 +38,10 @@ function handleSignallingData(data) {
             peerConn.addIceCandidate(data.candidate)
             break
         case "call_ended":
-            if (peerConn !== undefined){
-                peerConn.close();
-            }
+            // if (peerConn !== undefined){
+            //     // peerConn.close();
+            // }
             document.getElementById("remote-video").srcObject = null;
-
             break
 
     }
@@ -153,10 +152,11 @@ function muteVideo(element) {
 }
 function switchOffVideoAudio() {
     if (localStream !== undefined){
-        localStream.getVideoTracks()[0].enabled = false;
-        localStream.getAudioTracks()[0].enabled = false;
+        localStream.getVideoTracks()[0].stop();
+        localStream.getAudioTracks()[0].stop();
     }
 }
+
 
 
 function callEnd(username) {

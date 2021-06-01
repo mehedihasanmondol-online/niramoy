@@ -40,12 +40,6 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
         let hour = Math.floor(totalSeconds /3600);
         let minute = Math.floor((totalSeconds - hour*3600)/60);
         let seconds = totalSeconds - (hour*3600 + minute*60);
-        // if(hour < 10)
-        //     hour = "0";
-        // if(minute < 10)
-        //     minute = "0";
-        // if(seconds < 10)
-        //     seconds = "0";
         $scope.$apply(function () {
             $scope.call_time = hour + ":" + minute + ":" + seconds;
         });
@@ -65,8 +59,9 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
         $scope.player_on("disconnect",1);
         $scope.ringing = 0;
         $scope.call_on = 0;
-        $scope.message = "";
+        $scope.message = "Wating for incoming call...";
         $scope.stop_timer();
+        callEnd();
     };
     $scope.call_reject = function(){
         $scope.player_on("disconnect",1);
@@ -113,9 +108,16 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
                             username: $routeParams.doctor_id,
                             type:'get_incoming_call'
                         }));
+
+                        // connection.send(JSON.stringify({
+                        //     username: $routeParams.doctor_id,
+                        //     type:'store_receiver'
+                        // }));
+
                     },function (event) {
                         const response_data = JSON.parse(event.data);
                         if (response_data.type === "incoming_calls"){
+                            console.log(response_data);
                             const callers = response_data.list;
                             Models.request_sender($http,"get","controllers_by_member_id",function (response) {
                                 if (response.find_data !== undefined){

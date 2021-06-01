@@ -1,9 +1,16 @@
 // add item
 app.register.controller("call",['$scope','$http','$rootScope','service','$location','$route','$timeout','$routeParams',function ($scope,$http,$rootScope,service,$location,$route,$timeout,$routeParams) {
+    $scope.ringing = 0;
+    $scope.call_on = 0;
+    $scope.receiver_info = {};
+    $scope.caller_id = null;
+    $scope.message = "Outgoing call...";
+    $scope.call_time = "00:00";
     $scope.players = {
         ringing: document.getElementById("ringing"),
         busy: document.getElementById("busy"),
         disconnect: document.getElementById("disconnect"),
+        receiving: document.getElementById("receiving"),
     };
     $scope.player_off = function(){
         for (let key in $scope.players){
@@ -24,14 +31,34 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
         });
 
     };
+    let totalSeconds = 0;
+    let timerVar;
+    $scope.call_time = 0;
+    $scope.countTimer = function() {
+        ++totalSeconds;
+        let hour = Math.floor(totalSeconds /3600);
+        let minute = Math.floor((totalSeconds - hour*3600)/60);
+        let seconds = totalSeconds - (hour*3600 + minute*60);
+        $scope.$apply(function () {
+            $scope.call_time = hour + ":" + minute + ":" + seconds;
+        });
+
+    };
+    $scope.start_timer = function () {
+        timerVar = setInterval($scope.countTimer, 1000);
+    };
+    $scope.stop_timer = function () {
+        clearInterval(timerVar);
+    };
+
     $scope.call_end = function(){
         $scope.player_on("disconnect",1);
+        $scope.stop_timer();
+        callEnd();
         $timeout(function () {
             $rootScope.previous_page();
         },2000);
-
     };
-
 
     $rootScope.footer_switch = 0;
     $scope.video_area_assign = function () {
@@ -48,12 +75,40 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
             Models.script_load('templates/app/webrtc/sender.js',function () {
                 $timeout(function () {
                     $scope.video_area_assign();
-                    // $scope.player_on("ringing",50);
-
+                    $scope.player_on("ringing",50);
                     socketInitiate($scope.logged_user.member_id,$routeParams.doctor_id,function (connection) {
+                        Models.request_sender($http,"get","controllers_by_member_id",function (response) {
+                            if (response.find_data !== undefined){
+                                $scope.receiver_info = response.find_data[0];
+                            }
+                        },["'"+$routeParams.doctor_id+"'"]);
+
                         sendUsername();
-                        startCall();
-                    })
+                    },
+                        function (event) {
+                            const response_data = JSON.parse(event.data);
+                            if (response_data.type === "answer"){
+                                $scope.ringing = 0;
+                                $scope.call_on = 1;
+                                $scope.message = "";
+                                $scope.player_off();
+                                $scope.start_timer();
+                            }
+                            else if (response_data.type === "busy" && response_data.status){
+                                $scope.message = "Doctor busy";
+                                $scope.player_on("busy",1);
+                                $timeout(function () {
+                                    $rootScope.previous_page();
+                                },2000);
+
+                            }
+                            else if (response_data.type === "busy" && !response_data.status){
+                                startCall();
+                                $scope.ringing = 1;
+                            }
+
+
+                        })
 
                 });
             })

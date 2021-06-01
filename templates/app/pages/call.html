@@ -1,33 +1,36 @@
 
 <div data-ng-controller="call">
     <div id="video-call-div" class="uk-position-relative">
-        <p class="call-message">Calling....</p>
+        <div class="caller-image " ng-if="ringing">
+            <img ng-src="((receiver_info.image))">
+        </div>
+        <p class="call-message">((message))</p>
         <video muted id="local-video" autoplay></video>
         <video id="remote-video" autoplay></video>
         <div class="call-action-div">
             <div class="uk-grid" data-uk-grid-margin="">
                 <div class="uk-width-7-10 call-info">
                     <span>Doctor</span>
-                    <h3>Jennifer lopez</h3>
-                    <div>
+                    <h3 ng-if="ringing || call_on">((receiver_info.name))</h3>
+                    <div ng-if="call_on">
                         <span class="red-circle"></span>
-                        <span class="call-time">22:00</span>
+                        <span class="call-time">((call_time))</span>
                     </div>
                 </div>
-                <div class="uk-width-3-10 mute-buttons uk-text-right">
-                    <button class="md-fab" data-uk-tooltip="" title="Mute video" onclick="muteVideo()"><i class="material-icons uk-text-danger">videocam_off</i></button>
-                    <br>
-                    <button class="md-fab" data-uk-tooltip="" title="Mute audio" onclick="muteAudio()" ><i class="material-icons uk-text-danger">mic_off</i></button>
+                <div class="uk-width-3-10 mute-buttons uk-text-right" >
+                    <div class="" ng-if="call_on">
+                        <button class="md-fab" data-uk-tooltip="" title="Mute video" onclick="muteVideo()"><i class="material-icons uk-text-danger">videocam_off</i></button>
+                        <br>
+                        <button class="md-fab" data-uk-tooltip="" title="Mute audio" onclick="muteAudio()" ><i class="material-icons uk-text-danger">mic_off</i></button>
+                    </div>
+
                 </div>
                 <div class="uk-width-1-1 uk-text-center">
-                    <button class="md-fab hang-up-button uk-display-inline-block md-bg-red" data-ng-click="call_end()" onclick="callEnd()"  data-uk-tooltip="" title="Call end" onclick="muteVideo()"><i class="material-icons" style="color:white;">call_end</i></button>
+                    <button ng-if="ringing" class="md-fab  hang-up-button uk-display-inline-block md-bg-red" data-ng-click="call_end()"  data-uk-tooltip="" title="Call end"><i class="material-icons" style="color:white;">call_end</i></button>
                 </div>
             </div>
-
         </div>
-
     </div>
-
 </div>
 
 <div class="players">
@@ -39,5 +42,8 @@
     </audio>
     <audio id="disconnect" class="uk-hidden">
         <source src="templates/app/webrtc/audio/phone-disconnect.mp3"/>
+    </audio>
+    <audio id="receiving" class="uk-hidden">
+        <source src="templates/app/webrtc/audio/receiving.mp3"/>
     </audio>
 </div>

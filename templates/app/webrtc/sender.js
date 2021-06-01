@@ -1,7 +1,7 @@
 let webSocket;
 let sender_username;
 let receiver_username;
-function socketInitiate(sender_id,receiver_id,onOpen=function () {}) {
+function socketInitiate(sender_id,receiver_id,onOpen=function () {},onMessage=function () {}) {
     sender_username = sender_id;
     receiver_username = receiver_id;
     if (webSocket){
@@ -10,7 +10,8 @@ function socketInitiate(sender_id,receiver_id,onOpen=function () {}) {
     else{
         webSocket = new WebSocket("wss://localhost:3000");
         webSocket.onmessage = (event) => {
-            handleSignallingData(JSON.parse(event.data))
+            handleSignallingData(JSON.parse(event.data));
+            onMessage(event);
         }
         webSocket.onopen = function () {
             onOpen(webSocket);
@@ -26,6 +27,18 @@ function handleSignallingData(data) {
             break
         case "candidate":
             peerConn.addIceCandidate(data.candidate)
+            break
+        case "call_ended":
+            peerConn.close();
+            document.getElementById("remote-video")
+                .srcObject = null;
+            break
+        case "busy":
+            webSocket.close();
+            document.getElementById("remote-video")
+                .srcObject = null;
+            break
+
     }
 }
 
@@ -122,6 +135,10 @@ function muteVideo() {
     isVideo = !isVideo
     localStream.getVideoTracks()[0].enabled = isVideo
 }
-function callEnd(){
-    $(".call-message").text("Call ended.");
+
+function callEnd() {
+    sendData({
+        type: "call_ended",
+        from: "receiver"
+    })
 }

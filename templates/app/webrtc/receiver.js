@@ -36,6 +36,13 @@ function handleSignallingData(data) {
             break
         case "candidate":
             peerConn.addIceCandidate(data.candidate)
+            break
+        case "call_ended":
+            peerConn.close();
+            document.getElementById("remote-video")
+                .srcObject = null;
+            break
+
     }
 }
 
@@ -129,4 +136,11 @@ let isVideo = true
 function muteVideo() {
     isVideo = !isVideo
     localStream.getVideoTracks()[0].enabled = isVideo
+}
+
+function callEnd() {
+    sendData({
+        type: "call_ended",
+        from: "receiver"
+    })
 }

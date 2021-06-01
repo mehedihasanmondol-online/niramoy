@@ -8,7 +8,8 @@ function socketInitiate(sender_id,receiver_id,onOpen=function () {},onMessage=fu
         onOpen();
     }
     else{
-        webSocket = new WebSocket("wss://localhost:3000");
+        // webSocket = new WebSocket("wss://localhost:3000");
+        webSocket = new WebSocket("wss://schools.care:3000");
         webSocket.onmessage = (event) => {
             handleSignallingData(JSON.parse(event.data));
             onMessage(event);

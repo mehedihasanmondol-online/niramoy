@@ -29,14 +29,23 @@ function handleSignallingData(data) {
             peerConn.addIceCandidate(data.candidate)
             break
         case "call_ended":
-            peerConn.close();
+            if (peerConn !== undefined){
+                peerConn.close();
+            }
             document.getElementById("remote-video")
                 .srcObject = null;
+            switchOffVideoAudio();
+            connectionOff();
+
             break
         case "busy":
-            webSocket.close();
-            document.getElementById("remote-video")
-                .srcObject = null;
+            if (data.status){
+                webSocket.close();
+                document.getElementById("remote-video")
+                    .srcObject = null;
+                switchOffVideoAudio();
+                connectionOff();
+            }
             break
 
     }
@@ -125,20 +134,54 @@ function createAndSendOffer() {
 }
 
 let isAudio = true
-function muteAudio() {
+function muteAudio(element) {
     isAudio = !isAudio
     localStream.getAudioTracks()[0].enabled = isAudio
+    if (isAudio){
+        element.classList.remove("active");
+    }
+    else{
+        element.classList.add("active");
+    }
 }
 
 let isVideo = true
-function muteVideo() {
+function muteVideo(element) {
     isVideo = !isVideo
     localStream.getVideoTracks()[0].enabled = isVideo
+    if (isVideo){
+        element.classList.remove("active");
+    }
+    else{
+        element.classList.add("active");
+    }
 }
 
-function callEnd() {
+
+function callEnd(sender_username) {
     sendData({
         type: "call_ended",
-        from: "receiver"
+        from: "caller",
     })
+}
+function callReject(sender_username) {
+    sendData({
+        type: "call_reject",
+        from: "caller",
+    })
+}
+function switchOffVideoAudio() {
+    if (localStream !== undefined){
+        localStream.getVideoTracks()[0].enabled = false;
+        localStream.getAudioTracks()[0].enabled = false;
+    }
+}
+
+function connectionOff() {
+    if (peerConn !== undefined){
+        peerConn.close();
+    }
+    if (webSocket !== undefined){
+        webSocket.close();
+    }
 }

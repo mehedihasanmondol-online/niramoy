@@ -117,3 +117,9 @@ button {
 .caller-image img {
     max-height: 100%;
 }
+.mute-buttons button.active i {
+    color: white !important;
+}
+.mute-buttons button.active {
+    background: red !important;
+}

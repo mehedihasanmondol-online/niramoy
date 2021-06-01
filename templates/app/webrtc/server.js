@@ -40,14 +40,11 @@ webSocket.on('request', (req) => {
         const data = JSON.parse(message.utf8Data)
 
         const user = findUser(data.sender_username)
+        // console.log(data);
         let receiver_index,receiver_info;
-        
+
         switch(data.type) {
             case "store_user":
-
-                if (user != null) {
-                    return
-                }
 
                 const newUser = {
                      conn: connection,
@@ -55,16 +52,18 @@ webSocket.on('request', (req) => {
                      receiver_username: data.receiver_username
                 }
 
-                receiver_index = receivers.indexOf(data.receiver_username);
+                receiver_index = index_number(receivers,'username',newUser.receiver_username);
                 //if doctor/receiver busy
                 receiver_info = {
-                    username:data.username,
+                    username:newUser.receiver_username,
                     engaged:0,
                     conn:null
                 };
                 if (receiver_index !== -1 ){
                     receiver_info = receivers[receiver_index];
                 }
+
+
                 if (receiver_info.engaged){
                     sendData({
                         type: "busy",
@@ -76,7 +75,7 @@ webSocket.on('request', (req) => {
                         type: "busy",
                         status: 0,
                     }, connection);
-                    const user_index = index_number(users,'sender_username',data.sender_username);
+                    const user_index = index_number(users,'sender_username',newUser.sender_username);
                     if (user_index === -1){
                         users.push(newUser)
                     }
@@ -87,14 +86,10 @@ webSocket.on('request', (req) => {
                     if (receiver_info.conn){
                         sendData({
                             type:"incoming_calls",
-                            list: [data.sender_username]
+                            list: [newUser.sender_username]
                         },receiver_info.conn)
                     }
-
-
                 }
-                console.log(users.length);
-
                 break
             case "store_offer":
 
@@ -103,7 +98,7 @@ webSocket.on('request', (req) => {
                 user.offer = data.offer;
                 break
             case "store_receiver":
-                receiver_index = receivers.indexOf(data.username);
+                receiver_index = index_number(receivers,'username',data.username);
                 if (receiver_index === -1){
                     receivers.push({
                         username:data.username,
@@ -135,32 +130,52 @@ webSocket.on('request', (req) => {
                         incoming_list.push(item.sender_username);
                     }
                 }
-                console.log(users.length);
+
                 sendData({
                     type: "incoming_calls",
                     list: incoming_list,
                 }, connection)
-                console.log(users.length)
                 break
             case "call_ended":
                 receiver_info = null;
-                receiver_index = receivers.indexOf(user.receiver_username);
+                receiver_index = index_number(receivers,'username',user.receiver_username);
                 if (receiver_index !== -1){
                     receiver_info = receivers[receiver_index];
                 }
                 if (receiver_info && receiver_info.conn){
                     sendData({
                         type: "call_ended",
-                        from: "caller",
+                        from: "receiver",
                     }, receiver_info.conn);
                 }
+                if (receiver_info){
+                    receiver_info.engaged = 0;
+                }
+
 
                 sendData({
                     type: "call_ended",
-                    from: "receiver",
+                    from: "caller",
                 }, user.conn);
 
+                break
 
+            case "call_reject":
+                receiver_info = null;
+                receiver_index = index_number(receivers,'username',user.receiver_username);
+                if (receiver_index !== -1){
+                    receiver_info = receivers[receiver_index];
+                }
+                if (receiver_info && receiver_info.conn){
+                    sendData({
+                        type: "call_reject",
+                        from: "receiver",
+                    }, receiver_info.conn);
+                }
+                sendData({
+                    type: "call_reject",
+                    from: "caller",
+                }, user.conn);
                 break
 
             case "send_answer":
@@ -172,10 +187,11 @@ webSocket.on('request', (req) => {
                     type: "answer",
                     answer: data.answer
                 }, user.conn)
-                receiver_index = receivers.indexOf(data.receiver_username);
+                receiver_index = index_number(receivers,'username',user.receiver_username);
                 if (receiver_index !== -1){
                     receivers[receiver_index].engaged = 1;
                 }
+
                 break
             case "send_candidate":
                 if (user == null) {
@@ -211,7 +227,14 @@ webSocket.on('request', (req) => {
     connection.on('close', (reason, description) => {
         users.forEach(user => {
             if (user.conn == connection) {
-                users.splice(users.indexOf(user), 1)
+                users.splice(users.indexOf(user), 1);
+                let receiver_index = index_number(receivers,'username',user.receiver_username);
+                if (receiver_index !== -1){
+                    sendData({
+                        type: "call_ended",
+                        from: "caller",
+                    }, receivers[receiver_index].conn);
+                }
                 return
             }
         })

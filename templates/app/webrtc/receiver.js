@@ -38,9 +38,11 @@ function handleSignallingData(data) {
             peerConn.addIceCandidate(data.candidate)
             break
         case "call_ended":
-            peerConn.close();
-            document.getElementById("remote-video")
-                .srcObject = null;
+            if (peerConn !== undefined){
+                peerConn.close();
+            }
+            document.getElementById("remote-video").srcObject = null;
+
             break
 
     }
@@ -127,20 +129,56 @@ function receiveCall(user_id) {
 }
 
 let isAudio = true
-function muteAudio() {
+function muteAudio(element) {
     isAudio = !isAudio
     localStream.getAudioTracks()[0].enabled = isAudio
+    if (isAudio){
+        element.classList.remove("active");
+    }
+    else{
+        element.classList.add("active");
+    }
 }
 
 let isVideo = true
-function muteVideo() {
+function muteVideo(element) {
     isVideo = !isVideo
     localStream.getVideoTracks()[0].enabled = isVideo
+    if (isVideo){
+        element.classList.remove("active");
+    }
+    else{
+        element.classList.add("active");
+    }
+}
+function switchOffVideoAudio() {
+    if (localStream !== undefined){
+        localStream.getVideoTracks()[0].enabled = false;
+        localStream.getAudioTracks()[0].enabled = false;
+    }
 }
 
-function callEnd() {
+
+function callEnd(username) {
+    sender_username = username;
     sendData({
         type: "call_ended",
-        from: "receiver"
+        from: "receiver",
+
     })
+}
+function callReject(username) {
+    sender_username = username;
+    sendData({
+        type: "call_reject",
+        from: "receiver",
+    })
+}
+function connectionOff() {
+    if (peerConn !== undefined){
+        peerConn.close();
+    }
+    if (webSocket !== undefined){
+        webSocket.close();
+    }
 }

@@ -53,24 +53,25 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
     };
 
 
-
-
-    $scope.call_end = function(){
+    $scope.call_end = function(server_notify=true){
         $scope.player_on("disconnect",1);
         $scope.ringing = 0;
         $scope.call_on = 0;
         $scope.message = "Wating for incoming call...";
         $scope.stop_timer();
-        callEnd();
+        if (server_notify){
+            callEnd($scope.caller_id);
+        }
+
     };
-    $scope.call_reject = function(){
+    $scope.call_reject = function(server_notify=true){
         $scope.player_on("disconnect",1);
         $scope.ringing = 0;
         $scope.call_on = 0;
-        $scope.message = "";
-        // $timeout(function () {
-        //     $rootScope.previous_page();
-        // },2000);
+        $scope.message = "Wating for incoming call...";
+        if (server_notify){
+            callReject($scope.caller_id);
+        }
 
     };
 
@@ -104,20 +105,19 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
                 $timeout(function () {
                     $scope.video_area_assign();
                     socketInitiate(function (connection) {
-                        connection.send(JSON.stringify({
-                            username: $routeParams.doctor_id,
-                            type:'get_incoming_call'
-                        }));
-
                         // connection.send(JSON.stringify({
                         //     username: $routeParams.doctor_id,
-                        //     type:'store_receiver'
+                        //     type:'get_incoming_call'
                         // }));
+
+                        connection.send(JSON.stringify({
+                            username: $routeParams.doctor_id,
+                            type:'store_receiver'
+                        }));
 
                     },function (event) {
                         const response_data = JSON.parse(event.data);
                         if (response_data.type === "incoming_calls"){
-                            console.log(response_data);
                             const callers = response_data.list;
                             Models.request_sender($http,"get","controllers_by_member_id",function (response) {
                                 if (response.find_data !== undefined){
@@ -126,13 +126,25 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
                                         $scope.ringing = 1;
                                         $scope.player_on("receiving",50);
                                         $scope.caller_id = callers[0];
-                                        // receiveCall(callers[0]);
+                                        $scope.message = "Incoming call...";
                                     }
 
                                 }
                             },["'"+callers+"'"]);
 
                         }
+                        else if (response_data.type === "call_ended"){
+                            $scope.$apply(function () {
+                                $scope.call_end(false);
+                            });
+
+                        }
+                        else if (response_data.type === "call_reject"){
+                            $scope.$apply(function () {
+                                $scope.call_reject(false);
+                            });
+                        }
+
                     })
                 });
             })

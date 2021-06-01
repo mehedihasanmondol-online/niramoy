@@ -175,21 +175,24 @@
                     // email existence
                     try{
                         $email = $_REQUEST['email'];
-                        $sql = " where email = :email and active != :active ";
-                        $sql_data = array(
-                            ":email" => $email,
-                            ":active" => 2
-                        );
-                        /// editable is true email will be with not self user id
-                        if (isset($_REQUEST['edit'])){
-                            $sql .= " and user_id != :user_id";
-                            $sql_data[":user_id"] = $_REQUEST['user_id'];
+                        if ($email){
+                            $sql = " where email = :email and active != :active ";
+                            $sql_data = array(
+                                ":email" => $email,
+                                ":active" => 2
+                            );
+                            /// editable is true email will be with not self user id
+                            if (isset($_REQUEST['edit'])){
+                                $sql .= " and user_id != :user_id";
+                                $sql_data[":user_id"] = $_REQUEST['user_id'];
+                            }
+                            $check_email = $this->common->retriever("controllers","user_id",$sql,$sql_data,false);
+                            if ($check_email){
+                                $return_object['messages'][] = "Email already exist";
+                                $return_object['status'] = 0;
+                            }
                         }
-                        $check_email = $this->common->retriever("controllers","user_id",$sql,$sql_data,false);
-                        if ($check_email){
-                            $return_object['messages'][] = "Email already exist";
-                            $return_object['status'] = 0;
-                        }
+
                     }catch (Exception $exception){
                         $return_object['errors'][] = "Email check error for ".$exception->getMessage();
                     }

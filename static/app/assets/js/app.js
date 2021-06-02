@@ -253,6 +253,7 @@ app.config(['$interpolateProvider','$routeProvider','$locationProvider','$httpPr
 app.run(['$rootScope','$location','$http','service','$timeout',function ($rootScope,$location,$http,service,$timeout) {
    $rootScope.currency = "৳";
    $rootScope.cart_switch = 0;
+
    $rootScope.layout_design = 'user';
    $rootScope.landing_page_switch = 0;
    $rootScope.footer_switch = 0;
@@ -263,16 +264,32 @@ app.run(['$rootScope','$location','$http','service','$timeout',function ($rootSc
    $rootScope.footer_other_links = [];
    $rootScope.menu = [];
    $rootScope.cart = [];
-   $rootScope.require = function(){
+
+   $rootScope.call_switch = 0;
+   $rootScope.meeting_switch = 0;
+   $rootScope.caller_id = '';
+   $rootScope.receiver_id = '';
+   $rootScope.call_off = function(){
+       $rootScope.call_switch = 0;
+       $rootScope.meeting_switch = 0;
+       if (peerConn !== undefined){
+           peerConn.close();
+       }
+       if (webSocket !== undefined){
+           webSocket.close();
+       }
+       if (localStream !== undefined){
+           localStream.getVideoTracks()[0].stop();
+           localStream.getAudioTracks()[0].stop();
+       }
 
    };
+
+
    $rootScope.error_page = function(){
         let url = "/404";
         $location.path(url);
     };
-
-
-
 
    $rootScope.registration_complete = 0;
    $rootScope.rows_load = function(){};
@@ -985,12 +1002,29 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
         $(".grand-footer-div,footer").removeClass("uk-hidden");
     };
 
+
     $scope.basic_info_init = function(){
         $("#sidebar_main,#header_main,.message-box").removeClass("uk-hidden-small");
         $("#page_content").removeClass("left-margin-remove-small");
 
 
         Models.get_basic_info($http,$rootScope,function (data) {
+
+            $rootScope.call_on = function(caller_id,receiver_id){
+                Models.script_load("templates/app/scripts/call.js",function () {
+                    $rootScope.caller_id = caller_id;
+                    $rootScope.receiver_id = receiver_id;
+                    $rootScope.call_switch = 1;
+
+                });
+
+            };
+
+            $rootScope.meeting_on = function(){
+                $rootScope.meeting_switch = 1;
+            };
+
+
             // console.log(data);
             let offline_settings = Models.user_setting_by_key("offline",$rootScope);
 
@@ -1465,6 +1499,7 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
             $scope.redirect_link = $location.path();
             window.location = $scope.redirect_link;
         }
+        $rootScope.call_off();
 
 
 

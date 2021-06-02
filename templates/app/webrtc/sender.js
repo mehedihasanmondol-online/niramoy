@@ -8,8 +8,8 @@ function socketInitiate(sender_id,receiver_id,onOpen=function () {},onMessage=fu
         onOpen();
     }
     else{
-        // webSocket = new WebSocket("wss://localhost:3000");
-        webSocket = new WebSocket("wss://schools.care:3000");
+        webSocket = new WebSocket("wss://localhost:3000");
+        // webSocket = new WebSocket("wss://schools.care:3000");
         webSocket.onmessage = (event) => {
             handleSignallingData(JSON.parse(event.data));
             onMessage(event);
@@ -30,24 +30,19 @@ function handleSignallingData(data) {
             peerConn.addIceCandidate(data.candidate)
             break
         case "call_ended":
-            document.getElementById("remote-video")
-                .srcObject = null;
             switchOffVideoAudio();
-            // connectionOff();
+            connectionOff();
 
             break
         case "call_reject":
-            document.getElementById("remote-video")
-                .srcObject = null;
+            switchOffVideoAudio();
+            connectionOff();
             break
 
         case "busy":
             if (data.status){
-                webSocket.close();
-                document.getElementById("remote-video")
-                    .srcObject = null;
                 switchOffVideoAudio();
-                // connectionOff();
+                connectionOff();
             }
             break
 
@@ -173,7 +168,13 @@ function callReject(sender_username) {
         from: "caller",
     })
 }
+
 function switchOffVideoAudio() {
+    document.getElementById("remote-video")
+        .srcObject = null;
+    document.getElementById("local-video")
+        .srcObject = null;
+
     if (localStream !== undefined){
         localStream.getVideoTracks()[0].stop();
         localStream.getAudioTracks()[0].stop();

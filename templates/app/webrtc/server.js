@@ -3,11 +3,11 @@ const http = require("https")
 var fs = require('fs');
 let candidate_count = 0;
 var ssl_options = {
-    key: fs.readFileSync('ssl_certificates/linux/ssl.schools.care.key'),
-    cert: fs.readFileSync('ssl_certificates/linux/ssl.schools.care.crt'),
-
-    // key: fs.readFileSync('ssl_certificates/windows/server.key'),
-    // cert: fs.readFileSync('ssl_certificates/windows/server.crt'),
+    // key: fs.readFileSync('ssl_certificates/linux/ssl.schools.care.key'),
+    // cert: fs.readFileSync('ssl_certificates/linux/ssl.schools.care.crt'),
+    //
+    key: fs.readFileSync('ssl_certificates/windows/server.key'),
+    cert: fs.readFileSync('ssl_certificates/windows/server.crt'),
 
 };
 

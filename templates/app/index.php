@@ -57,7 +57,7 @@
     }
     $sub_domain_software_info = array();
 
-//    $compress = 0;
+    $compress = 0;
 ?>
 
 <!doctype html>
@@ -252,6 +252,14 @@
 
             </div>
         </div>
+
+        <div id="page_content" ng-if="call_switch" ng-include="'templates/app/pages/call.html'">
+
+        </div>
+        <div id="page_content" ng-if="meeing_switch" ng-include="'templates/app/pages/meeting.html'">
+
+        </div>
+
         <footer ng-if="footer_switch" class="uk-hidden">
             <div class="uk-width-9-10 uk-container-center">
                 <div class="uk-grid" data-uk-grid-margin="">

@@ -55,6 +55,37 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
         clearInterval(timerVar);
     };
 
+    $scope.call_session_off = function(){
+        $timeout(function () {
+            $rootScope.call_switch = 0;
+        },1000);
+    };
+
+    $scope.call_ringing = function(){
+        $scope.player_on("ringing",50);
+        startCall();
+        $scope.ringing = 1;
+    };
+
+    $scope.busy = function(){
+        $scope.message = "Doctor busy";
+        $scope.ringing = 1;
+        $scope.player_on("busy",3,function () {
+            $timeout(function () {
+                $scope.ringing = 0;
+                $scope.call_session_off();
+            },2000);
+        });
+    };
+
+    $scope.answer = function(){
+        $scope.ringing = 0;
+        $scope.call_on = 1;
+        $scope.message = "";
+        $scope.player_off();
+        $scope.player_on("vibration",1);
+        $scope.start_timer();
+    };
     $scope.call_end = function(server_notify=true){
         $scope.player_on("disconnect",1);
         $scope.stop_timer();
@@ -64,11 +95,7 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
         $scope.ringing = 0;
         $scope.call_on = 0;
         $scope.message = "Call ended";
-
-        $timeout(function () {
-            // $rootScope.previous_page();
-        },2000);
-        switchOffVideoAudio();
+        $scope.call_session_off();
 
     };
 
@@ -80,20 +107,14 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
         $scope.ringing = 0;
         $scope.call_on = 0;
         $scope.message = "Call rejected";
-        $timeout(function () {
-            // $rootScope.previous_page();
-        },2000);
-        switchOffVideoAudio();
+        $scope.call_session_off();
 
     };
 
     $rootScope.footer_switch = 0;
     $scope.video_area_assign = function () {
         let height_of_window = $(window).height();
-        let header_height = $("header").outerHeight();
-        let login_card_padding_height = 0;
-        let net_content_height = height_of_window - header_height - login_card_padding_height;
-        $("#video-call-div").height(net_content_height);
+        $("#video-call-div").height(height_of_window);
     };
 
     Models.get_basic_info($http,$rootScope,function () {
@@ -115,15 +136,7 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
                         function (event) {
                             const response_data = JSON.parse(event.data);
                             if (response_data.type === "answer"){
-                                $scope.$apply(function () {
-                                    $scope.ringing = 0;
-                                    $scope.call_on = 1;
-                                    $scope.message = "";
-                                    $scope.player_off();
-                                    $scope.player_on("vibration",1);
-                                    $scope.start_timer();
-                                });
-
+                                $scope.answer();
                             }
                             else if (response_data.type === "call_ended"){
                                 $scope.call_end(false);
@@ -131,22 +144,11 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
                             else if (response_data.type === "call_reject"){
                                 $scope.call_reject(false);
                             }
-
                             else if (response_data.type === "busy" && response_data.status){
-                                $scope.message = "Doctor busy";
-                                $scope.ringing = 1;
-                                $scope.player_on("busy",3,function () {
-                                    $timeout(function () {
-                                        $rootScope.previous_page();
-                                        $scope.ringing = 0;
-                                    },2000);
-                                });
-
+                                $scope.busy();
                             }
                             else if (response_data.type === "busy" && !response_data.status){
-                                $scope.player_on("ringing",50);
-                                startCall();
-                                $scope.ringing = 1;
+                                $scope.call_ringing();
                             }
 
                         })

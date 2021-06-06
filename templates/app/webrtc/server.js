@@ -12,8 +12,8 @@ if (typeof process.env.rtcHttpsCRT !== 'undefined'){
     https_crt = 'ssl_certificates/linux/ssl.schools.care.crt';
 }
 
-https_key = 'ssl_certificates/linux/ssl.schools.care.key';
-https_crt = 'ssl_certificates/linux/ssl.schools.care.crt';
+https_key = '/home/admin/web/schools.care/public_html/templates/app/webrtc/ssl_certificates/linux/ssl.schools.care.key';
+https_crt = '/home/admin/web/schools.care/public_html/templates/app/webrtc/ssl_certificates/linux/ssl.schools.care.crt';
 
 var ssl_options = {
     key: fs.readFileSync(https_key),

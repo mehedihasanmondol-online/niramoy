@@ -1,0 +1,14 @@
+[Unit]
+Description=webrtc video call
+After=network.target
+
+[Service]
+User=admin
+Group=admin
+WorkingDirectory=/home/admin/web/schools.care/public_html/templates/app/webrtc
+Environment=rtcHttpsKey=ssl_certificates/linux/ssl.schools.care.key rtcHttpsCRT=ssl_certificates/linux/ssl.schools.care.crt
+ExecStart=/usr/bin/node /home/admin/web/schools.care/public_html/templates/app/webrtc/server.js
+
+
+[Install]
+WantedBy=multi-user.target

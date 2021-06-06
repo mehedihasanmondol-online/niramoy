@@ -52,12 +52,13 @@
 //    if (strlen($common->index_number_in_list($local_servers,$server_name)) and $browser_name == "Mozilla Firefox"){
 
 
-    if (strlen($common->index_number_in_list($local_servers,$server_name)) and strtolower($protocol) != "https"){
+//    if (strlen($common->index_number_in_list($local_servers,$server_name)) and strtolower($protocol) != "https"){
+    if (strlen($common->index_number_in_list($local_servers,$server_name))){
         $compress = 0;
     }
     $sub_domain_software_info = array();
 
-    $compress = 0;
+//    $compress = 0;
 ?>
 
 <!doctype html>
@@ -256,7 +257,7 @@
         <div id="page_content" ng-if="call_switch" ng-include="'templates/app/pages/call.html'">
 
         </div>
-        <div id="page_content" ng-if="meeing_switch" ng-include="'templates/app/pages/meeting.html'">
+        <div id="page_content" ng-if="meeting_switch" ng-include="'templates/app/pages/meeting.html'">
 
         </div>
 

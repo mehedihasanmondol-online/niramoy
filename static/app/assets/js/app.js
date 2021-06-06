@@ -272,13 +272,13 @@ app.run(['$rootScope','$location','$http','service','$timeout',function ($rootSc
    $rootScope.call_off = function(){
        $rootScope.call_switch = 0;
        $rootScope.meeting_switch = 0;
-       if (peerConn !== undefined){
+       if (typeof peerConn !== 'undefined'){
            peerConn.close();
        }
-       if (webSocket !== undefined){
+       if (typeof webSocket !== 'undefined'){
            webSocket.close();
        }
-       if (localStream !== undefined){
+       if (typeof localStream !== 'undefined'){
            localStream.getVideoTracks()[0].stop();
            localStream.getAudioTracks()[0].stop();
        }
@@ -1012,16 +1012,24 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
 
             $rootScope.call_on = function(caller_id,receiver_id){
                 Models.script_load("templates/app/scripts/call.js",function () {
-                    $rootScope.caller_id = caller_id;
-                    $rootScope.receiver_id = receiver_id;
-                    $rootScope.call_switch = 1;
+                    $scope.$applyAsync(function () {
+                        $rootScope.caller_id = caller_id;
+                        $rootScope.receiver_id = receiver_id;
+                        $rootScope.call_switch = 1;
+                    });
+
 
                 });
 
             };
 
             $rootScope.meeting_on = function(){
-                $rootScope.meeting_switch = 1;
+                Models.script_load("templates/app/scripts/meeting.js",function () {
+                    $scope.$applyAsync(function () {
+                        $rootScope.meeting_switch = 1;
+                    });
+                });
+
             };
 
 

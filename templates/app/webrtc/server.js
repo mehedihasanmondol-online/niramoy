@@ -2,12 +2,23 @@ const Socket = require("websocket").server
 const http = require("https")
 var fs = require('fs');
 let candidate_count = 0;
+
+let https_key = 'ssl_certificates/windows/server.key';
+let https_crt = 'ssl_certificates/windows/server.crt';
+if (typeof process.env.rtcHttpsKey !== 'undefined'){
+    https_key = 'ssl_certificates/linux/ssl.schools.care.key';
+}
+if (typeof process.env.rtcHttpsCRT !== 'undefined'){
+    https_crt = 'ssl_certificates/linux/ssl.schools.care.crt';
+}
+
+
 var ssl_options = {
     // key: fs.readFileSync('ssl_certificates/linux/ssl.schools.care.key'),
     // cert: fs.readFileSync('ssl_certificates/linux/ssl.schools.care.crt'),
     //
-    key: fs.readFileSync('ssl_certificates/windows/server.key'),
-    cert: fs.readFileSync('ssl_certificates/windows/server.crt'),
+    key: fs.readFileSync(https_key),
+    cert: fs.readFileSync(https_crt),
 
 };
 
@@ -52,6 +63,7 @@ webSocket.on('request', (req) => {
                      receiver_username: data.receiver_username
                 }
 
+
                 receiver_index = index_number(receivers,'username',newUser.receiver_username);
                 //if doctor/receiver busy
                 receiver_info = {
@@ -87,8 +99,10 @@ webSocket.on('request', (req) => {
                         sendData({
                             type:"incoming_calls",
                             list: [newUser.sender_username]
-                        },receiver_info.conn)
+                        },receiver_info.conn);
+
                     }
+
                 }
                 break
             case "store_offer":

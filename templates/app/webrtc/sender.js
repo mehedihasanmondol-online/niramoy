@@ -1,22 +1,22 @@
 let webSocket;
 let sender_username;
 let receiver_username;
+let socket_url = "wss://localhost:3000";
 function socketInitiate(sender_id,receiver_id,onOpen=function () {},onMessage=function () {}) {
     sender_username = sender_id;
     receiver_username = receiver_id;
-    if (webSocket){
-        onOpen();
+
+    if (compress){
+        socket_url = "wss://schools.care:3000";
     }
-    else{
-        webSocket = new WebSocket("wss://localhost:3000");
-        // webSocket = new WebSocket("wss://schools.care:3000");
-        webSocket.onmessage = (event) => {
-            handleSignallingData(JSON.parse(event.data));
-            onMessage(event);
-        }
-        webSocket.onopen = function () {
-            onOpen(webSocket);
-        }
+    webSocket = new WebSocket(socket_url);
+    // webSocket = new WebSocket("wss://schools.care:3000");
+    webSocket.onmessage = (event) => {
+        handleSignallingData(JSON.parse(event.data));
+        onMessage(event);
+    }
+    webSocket.onopen = function () {
+        onOpen(webSocket);
     }
 
 }
@@ -175,7 +175,7 @@ function switchOffVideoAudio() {
     document.getElementById("local-video")
         .srcObject = null;
 
-    if (localStream !== undefined){
+    if (typeof localStream !== 'undefined'){
         localStream.getVideoTracks()[0].stop();
         localStream.getAudioTracks()[0].stop();
 
@@ -183,10 +183,10 @@ function switchOffVideoAudio() {
 }
 
 function connectionOff() {
-    if (peerConn !== undefined){
+    if (typeof peerConn !== 'undefined'){
         peerConn.close();
     }
-    if (webSocket !== undefined){
+    if (typeof webSocket !== 'undefined'){
         webSocket.close();
     }
 }

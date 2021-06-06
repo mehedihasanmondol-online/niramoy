@@ -22,7 +22,7 @@
 <div class="uk-navbar-flip" ng-if="layout_design == 'admin'">
     <ul class="uk-navbar-nav user_actions">
         <li><a href="#" ng-if="search_switch" id="main_search_btn" data-uk-tooltip="" title="Search product" class="user_action_icon allow-offline"><i class="material-icons md-24 md-light">&#xE8B6;</i></a></li>
-        <li><a href="meeting/((basic_info.logged_user.member_id))" ng-if="logged_user_type = 'seller' && basic_info.logged_user_id" data-uk-tooltip="" title="Meeting" class="user_action_icon allow-offline"><i class="material-icons md-24 md-light">phone</i></a></li>
+        <li><a data-ng-click="meeting_on()" href="#" ng-if="logged_user_type = 'seller' && basic_info.logged_user_id" data-uk-tooltip="" title="Meeting" class="user_action_icon allow-offline"><i class="material-icons md-24 md-light">phone</i></a></li>
 
         <li><a href="#" id="full_screen_toggle" data-uk-tooltip title="Full screen" class="allow-offline uk-visible-large"><i class="material-icons md-24 md-light">fullscreen</i></a></li>
         <li data-uk-dropdown="{mode:'click',pos:'bottom-right'}" ng-if="basic_info.logged_user_id">

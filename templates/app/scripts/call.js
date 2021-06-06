@@ -6,6 +6,7 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
     $scope.caller_id = null;
     $scope.message = "Outgoing call...";
     $scope.call_time = "00:00";
+    $scope.player_switch = 0;
     $scope.players = {
         ringing: document.getElementById("ringing"),
         busy: document.getElementById("busy"),
@@ -14,22 +15,32 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
         vibration: document.getElementById("vibration"),
     };
     $scope.player_off = function(){
+        $scope.player_switch = 0;
         for (let key in $scope.players){
             $scope.players[key].pause();
         }
     };
     $scope.player_on = function(player_name, repeat_time=1,call_back=function () {}){
         $scope.player_off();
+        $scope.player_switch = 1;
+
         let player = $scope.players[player_name];
         player.play();
         let total_play = 1;
         player.addEventListener("ended",function () {
             if (total_play < repeat_time){
-                player.play();
+                if ($scope.player_switch){
+                    player.play();
+                }
+
                 total_play++;
             }
             else{
                 call_back();
+                $scope.$applyAsync(function (){
+                    $scope.player_switch = 0;
+                });
+
             }
 
         });
@@ -82,7 +93,6 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
         $scope.ringing = 0;
         $scope.call_on = 1;
         $scope.message = "";
-        $scope.player_off();
         $scope.player_on("vibration",1);
         $scope.start_timer();
     };
@@ -124,31 +134,44 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
                 $timeout(function () {
                     $scope.video_area_assign();
                     $scope.ringing = 1;
-                    socketInitiate($scope.logged_user.member_id,$routeParams.doctor_id,function (connection) {
+                    socketInitiate($scope.logged_user.member_id,$rootScope.receiver_id,function (connection) {
                         Models.request_sender($http,"get","controllers_by_member_id",function (response) {
                             if (response.find_data !== undefined){
                                 $scope.receiver_info = response.find_data[0];
                             }
-                        },["'"+$routeParams.doctor_id+"'"]);
+                        },["'"+$rootScope.receiver_id+"'"]);
 
                         sendUsername();
                     },
                         function (event) {
                             const response_data = JSON.parse(event.data);
                             if (response_data.type === "answer"){
-                                $scope.answer();
+                                $scope.$applyAsync(function () {
+                                    $scope.answer();
+                                })
+
                             }
                             else if (response_data.type === "call_ended"){
-                                $scope.call_end(false);
+
+                                $scope.$applyAsync(function () {
+                                    $scope.call_end(false);
+                                })
                             }
                             else if (response_data.type === "call_reject"){
-                                $scope.call_reject(false);
+
+                                $scope.$applyAsync(function () {
+                                    $scope.call_reject(false);
+                                })
                             }
                             else if (response_data.type === "busy" && response_data.status){
-                                $scope.busy();
+                                $scope.$applyAsync(function () {
+                                    $scope.busy();
+                                })
                             }
                             else if (response_data.type === "busy" && !response_data.status){
-                                $scope.call_ringing();
+                                $scope.$applyAsync(function () {
+                                    $scope.call_ringing();
+                                })
                             }
 
                         })

@@ -5,8 +5,10 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
     $scope.call_on = 0;
     $scope.caller_info = {};
     $scope.caller_id = null;
+    $scope.meeting_off_switch = 0;
     $scope.message = "Incoming call...";
     $scope.call_time = "00:00";
+    $scope.player_switch = 0;
     $scope.players = {
         ringing: document.getElementById("ringing"),
         busy: document.getElementById("busy"),
@@ -14,19 +16,32 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
         receiving: document.getElementById("receiving"),
     };
     $scope.player_off = function(){
+        $scope.player_switch = 0;
         for (let key in $scope.players){
             $scope.players[key].pause();
         }
     };
-    $scope.player_on = function(player_name, repeat_time=1){
+    $scope.player_on = function(player_name, repeat_time=1,call_back=function () {}){
         $scope.player_off();
+        $scope.player_switch = 1;
+
         let player = $scope.players[player_name];
         player.play();
         let total_play = 1;
         player.addEventListener("ended",function () {
             if (total_play < repeat_time){
-                player.play();
+                if ($scope.player_switch){
+                    player.play();
+                }
+
                 total_play++;
+            }
+            else{
+                call_back();
+                $scope.$applyAsync(function (){
+                    $scope.player_switch = 0;
+                });
+
             }
 
         });
@@ -62,9 +77,27 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
         if (server_notify){
             callEnd($scope.caller_id);
         }
-        switchOffVideoAudio();
+        $scope.meeting_off_switch = 1;
 
     };
+
+    $scope.meeting_off = function(){
+        $scope.player_on("disconnect",1);
+        $scope.ringing = 0;
+        $scope.call_on = 0;
+        $scope.message = "Wating for incoming call...";
+        switchOffVideoAudio();
+        connectionOff();
+        $scope.meeting_off_switch = 0;
+        $rootScope.meeting_switch = 0;
+
+    };
+
+    $scope.start_meeting = function(){
+        $scope.message = "Wating for incoming call...";
+        $scope.meeting_off_switch = 1;
+    };
+
     $scope.call_reject = function(server_notify=true){
         $scope.player_on("disconnect",1);
         $scope.ringing = 0;
@@ -73,7 +106,7 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
         if (server_notify){
             callReject($scope.caller_id);
         }
-        switchOffVideoAudio();
+        $scope.meeting_off_switch = 1;
 
     };
 
@@ -86,6 +119,7 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
         receiveCall($scope.caller_id);
         $scope.message = "";
         $scope.start_timer();
+        $scope.meeting_off_switch = 0;
 
 
     };
@@ -94,10 +128,7 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
     $rootScope.footer_switch = 0;
     $scope.video_area_assign = function () {
         let height_of_window = $(window).height();
-        let header_height = $("header").outerHeight();
-        let login_card_padding_height = 0;
-        let net_content_height = height_of_window - header_height - login_card_padding_height;
-        $("#video-call-div").height(net_content_height);
+        $("#video-call-div").height(height_of_window);
     };
 
 
@@ -114,9 +145,14 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
                         // }));
 
                         connection.send(JSON.stringify({
-                            username: $routeParams.doctor_id,
+                            username: $scope.logged_user.member_id,
                             type:'store_receiver'
                         }));
+
+                        startMeeting();
+                        $scope.$applyAsync(function () {
+                            $scope.start_meeting();
+                        });
 
                     },function (event) {
                         const response_data = JSON.parse(event.data);
@@ -126,24 +162,26 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
                                 if (response.find_data !== undefined){
                                     $scope.caller_info = Models.filter_in_array(response.find_data,{member_id:callers[0]});
                                     if (callers.length === 1){
-                                        $scope.ringing = 1;
-                                        $scope.player_on("receiving",50);
-                                        $scope.caller_id = callers[0];
-                                        $scope.message = "Incoming call...";
+                                        $scope.$applyAsync(function () {
+                                            $scope.ringing = 1;
+                                            $scope.player_on("receiving",50);
+                                            $scope.caller_id = callers[0];
+                                            $scope.message = "Incoming call...";
+                                            $scope.meeting_off_switch = 0;
+                                        });
                                     }
-
                                 }
                             },["'"+callers+"'"]);
 
                         }
                         else if (response_data.type === "call_ended"){
-                            $scope.$apply(function () {
+                            $scope.$applyAsync(function () {
                                 $scope.call_end(false);
                             });
 
                         }
                         else if (response_data.type === "call_reject"){
-                            $scope.$apply(function () {
+                            $scope.$applyAsync(function () {
                                 $scope.call_reject(false);
                             });
                         }

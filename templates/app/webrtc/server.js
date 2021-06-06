@@ -12,13 +12,12 @@ if (typeof process.env.rtcHttpsCRT !== 'undefined'){
     https_crt = 'ssl_certificates/linux/ssl.schools.care.crt';
 }
 
+https_key = 'ssl_certificates/linux/ssl.schools.care.key';
+https_crt = 'ssl_certificates/linux/ssl.schools.care.crt';
 
 var ssl_options = {
-    key: fs.readFileSync('ssl_certificates/linux/ssl.schools.care.key'),
-    cert: fs.readFileSync('ssl_certificates/linux/ssl.schools.care.crt'),
-    //
-    // key: fs.readFileSync(https_key),
-    // cert: fs.readFileSync(https_crt),
+    key: fs.readFileSync(https_key),
+    cert: fs.readFileSync(https_crt),
 
 };
 
@@ -26,7 +25,8 @@ const server = http.createServer(ssl_options, (req, res) => {
     res.writeHead(200);
     res.end('hello world\n');
 })
-console.log(ssl_options);
+console.log(https_key);
+console.log(https_crt);
 server.listen(3000, () => {
     console.log("Listening on port 3000...")
 })

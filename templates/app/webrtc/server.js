@@ -14,11 +14,11 @@ if (typeof process.env.rtcHttpsCRT !== 'undefined'){
 
 
 var ssl_options = {
-    // key: fs.readFileSync('ssl_certificates/linux/ssl.schools.care.key'),
-    // cert: fs.readFileSync('ssl_certificates/linux/ssl.schools.care.crt'),
+    key: fs.readFileSync('ssl_certificates/linux/ssl.schools.care.key'),
+    cert: fs.readFileSync('ssl_certificates/linux/ssl.schools.care.crt'),
     //
-    key: fs.readFileSync(https_key),
-    cert: fs.readFileSync(https_crt),
+    // key: fs.readFileSync(https_key),
+    // cert: fs.readFileSync(https_crt),
 
 };
 

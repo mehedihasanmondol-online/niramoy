@@ -25,8 +25,7 @@ const server = http.createServer(ssl_options, (req, res) => {
     res.writeHead(200);
     res.end('hello world\n');
 })
-console.log(https_key);
-console.log(https_crt);
+
 server.listen(3000, () => {
     console.log("Listening on port 3000...")
 })

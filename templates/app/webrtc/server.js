@@ -6,14 +6,16 @@ let candidate_count = 0;
 let https_key = 'ssl_certificates/windows/server.key';
 let https_crt = 'ssl_certificates/windows/server.crt';
 if (typeof process.env.rtcHttpsKey !== 'undefined'){
-    https_key = '/home/admin/web/schools.care/public_html/templates/app/webrtc/ssl_certificates/linux/ssl.schools.care.key';
+    // https_key = '/home/admin/web/schools.care/public_html/templates/app/webrtc/ssl_certificates/linux/ssl.schools.care.key';
+    https_key = process.env.rtcHttpsKey;
 }
 if (typeof process.env.rtcHttpsCRT !== 'undefined'){
-    https_crt = '/home/admin/web/schools.care/public_html/templates/app/webrtc/ssl_certificates/linux/ssl.schools.care.crt';
+    // https_crt = '/home/admin/web/schools.care/public_html/templates/app/webrtc/ssl_certificates/linux/ssl.schools.care.crt';
+    https_crt = process.env.rtcHttpsCRT;
 }
 
-https_key = '/home/admin/web/schools.care/public_html/templates/app/webrtc/ssl_certificates/linux/ssl.schools.care.key';
-https_crt = '/home/admin/web/schools.care/public_html/templates/app/webrtc/ssl_certificates/linux/ssl.schools.care.crt';
+// https_key = '/home/admin/web/schools.care/public_html/templates/app/webrtc/ssl_certificates/linux/ssl.schools.care.key';
+// https_crt = '/home/admin/web/schools.care/public_html/templates/app/webrtc/ssl_certificates/linux/ssl.schools.care.crt';
 
 var ssl_options = {
     key: fs.readFileSync(https_key),

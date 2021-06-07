@@ -20,6 +20,7 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
         for (let key in $scope.players){
             $scope.players[key].pause();
             $scope.players[key].currentTime = 0;
+            $scope.players[key].load();
         }
     };
     $scope.player_on = function(player_name, repeat_time=1,call_back=function () {}){
@@ -33,6 +34,9 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
             if (total_play < repeat_time){
                 if ($scope.player_switch){
                     player.play();
+                }
+                else{
+                    $scope.player_off();
                 }
 
                 total_play++;

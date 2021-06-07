@@ -79,7 +79,7 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
     };
 
     $scope.call_ringing = function(){
-        $scope.player_on("ringing",50,function () {
+        $scope.player_on("ringing",20,function () {
             $scope.call_reject(true);
         });
         startCall();

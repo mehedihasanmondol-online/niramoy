@@ -13,9 +13,10 @@
     margin: 16px;
     border-radius: 16px;
     background: #ffffff;
-    height: 150px;
+    height: 70px;
+    margin-top: 30px;
+    max-width: 25%;
 }
-
 #remote-video {
     background: #818080;
     width: 100%;
@@ -72,6 +73,7 @@ button {
     top: 0;
     left: 0;
     padding: 10px;
+    margin-top: 0px;
 }
 .call-accept-button{
     margin-right: 20px;

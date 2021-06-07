@@ -19,7 +19,7 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
         for (let key in $scope.players){
             $scope.players[key].pause();
             $scope.players[key].currentTime = 0;
-            $scope.players[key].ended = true;
+            $scope.players[key].load();
         }
     };
     $scope.player_on = function(player_name, repeat_time=1,call_back=function () {}){
@@ -79,7 +79,9 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
     };
 
     $scope.call_ringing = function(){
-        $scope.player_on("ringing",50);
+        $scope.player_on("ringing",50,function () {
+            $scope.call_reject(true);
+        });
         startCall();
         $scope.ringing = 1;
     };

@@ -102,7 +102,11 @@ function receiveCall(user_id) {
             {
                 "urls": [
                     "stun:stun.l.google.com:19302",
-                    "turn:turn02.hubl.in?transport=tcp"
+                    {
+                        url: 'turn:numb.viagenie.ca',
+                        credential: 'muazkh',
+                        username: 'webrtc@live.com'
+                    }
                 ]
             }
         ]

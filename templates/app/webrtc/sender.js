@@ -91,6 +91,11 @@ function startCall() {
                     urls: 'turn:numb.viagenie.ca',
                     credential: 'muazkh',
                     username: 'webrtc@live.com'
+                },
+                {
+                    urls: [
+                        "stun:stun.l.google.com:19302",
+                    ]
                 }
             ]
         }

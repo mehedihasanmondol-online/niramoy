@@ -19,6 +19,7 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
         $scope.player_switch = 0;
         for (let key in $scope.players){
             $scope.players[key].pause();
+            $scope.players[key].currentTime = 0;
         }
     };
     $scope.player_on = function(player_name, repeat_time=1,call_back=function () {}){
@@ -41,6 +42,7 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
                 $scope.$applyAsync(function (){
                     $scope.player_switch = 0;
                 });
+                $scope.player_off();
 
             }
 

@@ -29,7 +29,7 @@ const server = http.createServer(ssl_options, (req, res) => {
 })
 
 server.listen(3000, () => {
-    // console.log("Listening on port 3000...")
+    console.log("Listening on port 3000...")
 })
 
 // function originIsAllowed(origin) {
@@ -47,7 +47,7 @@ let receivers = []
 webSocket.on('request', (req) => {
     const connection = req.accept()
     // console.log(req);
-    console.log('request comming....')
+    // console.log('request comming....')
     connection.on('message', (message) => {
         const data = JSON.parse(message.utf8Data)
 

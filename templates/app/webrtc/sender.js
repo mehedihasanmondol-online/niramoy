@@ -90,6 +90,7 @@ function startCall() {
                 {
                     "urls": [
                         "stun:stun.l.google.com:19302",
+                        "turn:turn02.hubl.in?transport=tcp"
                     ]
                 }
             ]

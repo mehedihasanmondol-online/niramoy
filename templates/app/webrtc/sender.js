@@ -97,7 +97,7 @@ function startCall() {
 
         peerConn = new RTCPeerConnection(configuration)
         peerConn.addStream(localStream)
-        console.log(peerConn);
+
         peerConn.onaddstream = (e) => {
             document.getElementById("remote-video")
             .srcObject = e.stream
@@ -124,7 +124,7 @@ function createAndSendOffer() {
             type: "store_offer",
             offer: offer
         })
-        console.log('store offer');
+
         peerConn.setLocalDescription(offer)
     }, (error) => {
         console.log(error)

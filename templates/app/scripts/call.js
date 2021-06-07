@@ -103,6 +103,7 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
         $scope.message = "";
         $scope.player_on("vibration",1);
         $scope.start_timer();
+        console.log('answer function call')
     };
     $scope.call_end = function(server_notify=true){
         $scope.player_on("disconnect",1);
@@ -156,6 +157,7 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
                             if (response_data.type === "answer"){
                                 $scope.$applyAsync(function () {
                                     $scope.answer();
+                                    console.log('answare');
                                 })
 
                             }

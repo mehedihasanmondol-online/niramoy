@@ -151,6 +151,7 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
                         },["'"+$rootScope.receiver_id+"'"]);
 
                         sendUsername();
+                        console.log('send username')
                     },
                         function (event) {
                             const response_data = JSON.parse(event.data);

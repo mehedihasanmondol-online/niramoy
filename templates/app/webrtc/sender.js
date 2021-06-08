@@ -67,13 +67,13 @@ let peerConn
 function startCall() {
     document.getElementById("video-call-div")
     // .style.display = "inline"
-    navigator.getUserMedia = ( navigator.getUserMedia ||
-        navigator.webkitGetUserMedia ||
-        navigator.mediaDevices.getUserMedia ||
-        navigator.mozGetUserMedia ||
-        navigator.msGetUserMedia);
+    // navigator.getUserMedia = ( navigator.getUserMedia ||
+    //     navigator.webkitGetUserMedia ||
+    //     navigator.mediaDevices.getUserMedia ||
+    //     navigator.mozGetUserMedia ||
+    //     navigator.msGetUserMedia);
 
-    navigator.getUserMedia({
+    navigator.mediaDevices.getUserMedia({
         video: {
             frameRate: 24,
             width: {
@@ -82,7 +82,7 @@ function startCall() {
             aspectRatio: 1.33333
         },
         audio: true
-    }, (stream) => {
+    }).then((stream) => {
         localStream = stream
         document.getElementById("local-video").srcObject = localStream
 
@@ -112,7 +112,7 @@ function startCall() {
 
         peerConn.ontrack = (e) => {
             document.getElementById("remote-video")
-            .srcObject = e.stream
+                .srcObject = e.stream
             console.log(e);
             console.log('stream geeting')
             // document.getElementById("remote-video")
@@ -135,9 +135,9 @@ function startCall() {
         })
 
         createAndSendOffer()
-    }, (error) => {
+    }).catch((error) => {
         console.log(error)
-    })
+    });
 }
 
 function createAndSendOffer() {

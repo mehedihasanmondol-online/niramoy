@@ -75,13 +75,13 @@ function startMeeting() {
 
     document.getElementById("video-call-div")
     // .style.display = "inline"
-    navigator.getUserMedia = ( navigator.getUserMedia ||
-        navigator.webkitGetUserMedia ||
-        navigator.mediaDevices.getUserMedia ||
-        navigator.mozGetUserMedia ||
-        navigator.msGetUserMedia);
+    // navigator.getUserMedia = ( navigator.getUserMedia ||
+    //     navigator.webkitGetUserMedia ||
+    //     navigator.mediaDevices.getUserMedia ||
+    //     navigator.mozGetUserMedia ||
+    //     navigator.msGetUserMedia);
 
-    navigator.getUserMedia({
+    navigator.mediaDevices.getUserMedia({
         video: {
             frameRate: 24,
             width: {
@@ -90,10 +90,10 @@ function startMeeting() {
             aspectRatio: 1.33333
         },
         audio: true
-    }, (stream) => {
+    }).then((stream) => {
         localStream = stream
         document.getElementById("local-video").srcObject = localStream
-    }, (error) => {
+    }).catch((error) => {
         console.log(error)
     })
 }

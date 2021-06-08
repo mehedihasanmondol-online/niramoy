@@ -67,13 +67,12 @@ let peerConn
 function startCall() {
     document.getElementById("video-call-div")
     // .style.display = "inline"
-    // navigator.getUserMedia = ( navigator.getUserMedia ||
-    //     navigator.webkitGetUserMedia ||
-    //     navigator.mediaDevices.getUserMedia ||
-    //     navigator.mozGetUserMedia ||
-    //     navigator.msGetUserMedia);
+    navigator.getUserMedia = ( navigator.getUserMedia ||
+        navigator.webkitGetUserMedia ||
+        navigator.mozGetUserMedia ||
+        navigator.msGetUserMedia);
 
-    navigator.mediaDevices.getUserMedia({
+    navigator.getUserMedia({
         video: {
             frameRate: 24,
             width: {
@@ -82,19 +81,19 @@ function startCall() {
             aspectRatio: 1.33333
         },
         audio: true
-    }).then((stream) => {
+    }, (stream) => {
         localStream = stream
         document.getElementById("local-video").srcObject = localStream
 
         let configuration = {
             iceServers: [
                 {
-                    urls: 'turn:192.158.29.39:3478?transport=udp',
+                    url: 'turn:192.158.29.39:3478?transport=udp',
                     credential: 'JZEOEt2V3Qb0y27GRntt2u2PAYA=',
                     username: '28224511:1379330808'
                 },
                 {
-                    urls: 'turn:192.158.29.39:3478?transport=tcp',
+                    url: 'turn:192.158.29.39:3478?transport=tcp',
                     credential: 'JZEOEt2V3Qb0y27GRntt2u2PAYA=',
                     username: '28224511:1379330808'
                 },
@@ -110,9 +109,9 @@ function startCall() {
         peerConn = new RTCPeerConnection(configuration)
         peerConn.addStream(localStream)
 
-        peerConn.ontrack = (e) => {
+        peerConn.onaddstream = (e) => {
             document.getElementById("remote-video")
-                .srcObject = e.stream
+            .srcObject = e.stream
             console.log(e);
             console.log('stream geeting')
             // document.getElementById("remote-video")
@@ -135,9 +134,9 @@ function startCall() {
         })
 
         createAndSendOffer()
-    }).catch((error) => {
+    }, (error) => {
         console.log(error)
-    });
+    })
 }
 
 function createAndSendOffer() {

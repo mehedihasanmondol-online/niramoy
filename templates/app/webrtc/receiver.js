@@ -75,12 +75,13 @@ function startMeeting() {
 
     document.getElementById("video-call-div")
     // .style.display = "inline"
-    navigator.getUserMedia = ( navigator.getUserMedia ||
-        navigator.webkitGetUserMedia ||
-        navigator.mozGetUserMedia ||
-        navigator.msGetUserMedia);
+    // navigator.getUserMedia = ( navigator.getUserMedia ||
+    //     navigator.webkitGetUserMedia ||
+    //     navigator.mediaDevices.getUserMedia ||
+    //     navigator.mozGetUserMedia ||
+    //     navigator.msGetUserMedia);
 
-    navigator.getUserMedia({
+    navigator.mediaDevices.getUserMedia({
         video: {
             frameRate: 24,
             width: {
@@ -89,10 +90,10 @@ function startMeeting() {
             aspectRatio: 1.33333
         },
         audio: true
-    }, (stream) => {
+    }).then((stream) => {
         localStream = stream
         document.getElementById("local-video").srcObject = localStream
-    }, (error) => {
+    }).catch((error) => {
         console.log(error)
     })
 }
@@ -101,12 +102,12 @@ function receiveCall(user_id) {
     let configuration = {
         iceServers: [
             {
-                url: 'turn:192.158.29.39:3478?transport=udp',
+                urls: 'turn:192.158.29.39:3478?transport=udp',
                 credential: 'JZEOEt2V3Qb0y27GRntt2u2PAYA=',
                 username: '28224511:1379330808'
             },
             {
-                url: 'turn:192.158.29.39:3478?transport=tcp',
+                urls: 'turn:192.158.29.39:3478?transport=tcp',
                 credential: 'JZEOEt2V3Qb0y27GRntt2u2PAYA=',
                 username: '28224511:1379330808'
             },
@@ -122,7 +123,7 @@ function receiveCall(user_id) {
     peerConn = new RTCPeerConnection(configuration)
     peerConn.addStream(localStream)
 
-    peerConn.onaddstream = (e) => {
+    peerConn.ontrack = (e) => {
         document.getElementById("remote-video")
             .srcObject = e.stream;
 

@@ -69,6 +69,7 @@ function startCall() {
     // .style.display = "inline"
     navigator.getUserMedia = ( navigator.getUserMedia ||
         navigator.webkitGetUserMedia ||
+        navigator.mediaDevices ||
         navigator.mozGetUserMedia ||
         navigator.msGetUserMedia);
 
@@ -88,12 +89,12 @@ function startCall() {
         let configuration = {
             iceServers: [
                 {
-                    url: 'turn:192.158.29.39:3478?transport=udp',
+                    urls: 'turn:192.158.29.39:3478?transport=udp',
                     credential: 'JZEOEt2V3Qb0y27GRntt2u2PAYA=',
                     username: '28224511:1379330808'
                 },
                 {
-                    url: 'turn:192.158.29.39:3478?transport=tcp',
+                    urls: 'turn:192.158.29.39:3478?transport=tcp',
                     credential: 'JZEOEt2V3Qb0y27GRntt2u2PAYA=',
                     username: '28224511:1379330808'
                 },
@@ -109,7 +110,7 @@ function startCall() {
         peerConn = new RTCPeerConnection(configuration)
         peerConn.addStream(localStream)
 
-        peerConn.onaddstream = (e) => {
+        peerConn.ontrack = (e) => {
             document.getElementById("remote-video")
             .srcObject = e.stream
             console.log(e);

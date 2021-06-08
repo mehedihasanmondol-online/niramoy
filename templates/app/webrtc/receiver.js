@@ -123,7 +123,17 @@ function receiveCall(user_id) {
 
     peerConn.onaddstream = (e) => {
         document.getElementById("remote-video")
-            .srcObject = e.stream
+            .srcObject = e.stream;
+
+
+        document.getElementById("remote-video")
+            .autoplay = true;
+        document.getElementById("remote-video")
+            .playsInline = true;
+        document.getElementById("remote-video")
+            .muted = true;
+
+
     }
 
     peerConn.onicecandidate = ((e) => {

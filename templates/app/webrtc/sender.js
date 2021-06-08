@@ -115,7 +115,7 @@ function startCall() {
                 .srcObject = stream
             // console.log(e);
             console.log('stream geeting')
-            // document.getElementById("remote-video")
+            document.getElementById("remote-video").play();
             //     .autoplay = true;
             // document.getElementById("remote-video")
             //     .playsInline = true;

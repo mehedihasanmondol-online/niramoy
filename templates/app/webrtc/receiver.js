@@ -131,6 +131,7 @@ function receiveCall(user_id) {
 
         console.log('stream added')
         // console.log(e);
+        document.getElementById("remote-video").play();
         // document.getElementById("remote-video")
         //     .autoplay = true;
         // document.getElementById("remote-video")

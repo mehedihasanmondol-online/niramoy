@@ -69,7 +69,7 @@ function startCall() {
     // .style.display = "inline"
     navigator.getUserMedia = ( navigator.getUserMedia ||
         navigator.webkitGetUserMedia ||
-        navigator.mediaDevices ||
+        navigator.mediaDevices.getUserMedia ||
         navigator.mozGetUserMedia ||
         navigator.msGetUserMedia);
 

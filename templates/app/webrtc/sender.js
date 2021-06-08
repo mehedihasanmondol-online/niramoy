@@ -109,7 +109,7 @@ function startCall() {
 
         peerConn = new RTCPeerConnection(configuration)
         localStream.getTracks().forEach(track => peerConn.addTrack(track, localStream));
-
+        console.log(localStream);
         peerConn.ontrack = ({ streams: [stream] }) => {
             document.getElementById("remote-video")
                 .srcObject = stream

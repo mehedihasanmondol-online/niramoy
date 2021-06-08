@@ -122,7 +122,7 @@ function receiveCall(user_id) {
 
     peerConn = new RTCPeerConnection(configuration)
     localStream.getTracks().forEach(track => peerConn.addTrack(track, localStream));
-
+    console.log(localStream);
     // peerConn.addStream(localStream)
 
     peerConn.ontrack = ({ streams: [stream] }) => {

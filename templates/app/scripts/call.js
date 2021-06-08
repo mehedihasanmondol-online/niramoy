@@ -139,7 +139,7 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
     Models.get_basic_info($http,$rootScope,function () {
         $scope.logged_user = Models.logged_user($rootScope);
         Models.css_load('templates/app/webrtc/style.css',function () {
-            Models.script_load('templates/app/webrtc/sender.js',function () {
+            Models.multiple_script_loader(['templates/app/webrtc/sender.js','static/app/assets/js/adapter-latest.js'],function () {
                 $timeout(function () {
                     $scope.video_area_assign();
                     $scope.ringing = 1;

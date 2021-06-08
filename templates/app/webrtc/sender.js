@@ -114,8 +114,8 @@ function startCall() {
             document.getElementById("remote-video")
                 .srcObject = stream
             // console.log(e);
-            console.log('stream geeting')
-            document.getElementById("remote-video").play();
+            // console.log('stream geeting')
+            // document.getElementById("remote-video").play();
             //     .autoplay = true;
             // document.getElementById("remote-video")
             //     .playsInline = true;
@@ -131,7 +131,7 @@ function startCall() {
                 type: "store_candidate",
                 candidate: e.candidate
             })
-            console.log('store candidate')
+            // console.log('store candidate')
         })
 
         createAndSendOffer()
@@ -148,7 +148,7 @@ function createAndSendOffer() {
         })
 
         peerConn.setLocalDescription(offer)
-        console.log('store offer')
+        // console.log('store offer')
     }, (error) => {
         console.log(error)
     })
@@ -212,4 +212,5 @@ function connectionOff() {
     if (typeof webSocket !== 'undefined'){
         webSocket.close();
     }
+    console.log('connection off')
 }

@@ -56,7 +56,7 @@ function createAndSendAnswer () {
             type: "send_answer",
             answer: answer
         })
-        console.log('create answere')
+        // console.log('create answere')
     }, error => {
         console.log(error)
     })
@@ -129,9 +129,9 @@ function receiveCall(user_id) {
         document.getElementById("remote-video")
             .srcObject = stream;
 
-        console.log('stream added')
+        // console.log('stream added')
         // console.log(e);
-        document.getElementById("remote-video").play();
+        // document.getElementById("remote-video").play();
         // document.getElementById("remote-video")
         //     .autoplay = true;
         // document.getElementById("remote-video")
@@ -150,7 +150,7 @@ function receiveCall(user_id) {
             type: "send_candidate",
             candidate: e.candidate
         })
-        console.log('candidate send')
+        // console.log('candidate send')
     })
 
     sendData({
@@ -220,10 +220,12 @@ function connectionOff() {
     if (typeof webSocket !== 'undefined'){
         webSocket.close();
     }
+    console.log('connection off')
 }
 
 function peerConnectionOff() {
     if (typeof peerConn !== 'undefined'){
         peerConn.close();
     }
+    console.log('connection off')
 }

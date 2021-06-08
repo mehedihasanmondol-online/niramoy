@@ -112,6 +112,7 @@ function startCall() {
         peerConn.onaddstream = (e) => {
             document.getElementById("remote-video")
             .srcObject = e.stream
+            console.log(e);
             console.log('stream geeting')
             // document.getElementById("remote-video")
             //     .autoplay = true;

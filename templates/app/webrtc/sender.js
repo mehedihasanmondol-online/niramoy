@@ -108,12 +108,12 @@ function startCall() {
         }
 
         peerConn = new RTCPeerConnection(configuration)
-        peerConn.addStream(localStream)
+        localStream.getTracks().forEach(track => peerConn.addTrack(track, localStream));
 
-        peerConn.ontrack = (e) => {
+        peerConn.ontrack = ({ streams: [stream] }) => {
             document.getElementById("remote-video")
-                .srcObject = e.stream
-            console.log(e);
+                .srcObject = stream
+            // console.log(e);
             console.log('stream geeting')
             // document.getElementById("remote-video")
             //     .autoplay = true;

@@ -56,6 +56,7 @@ function createAndSendAnswer () {
             type: "send_answer",
             answer: answer
         })
+        console.log('create answere')
     }, error => {
         console.log(error)
     })
@@ -125,13 +126,13 @@ function receiveCall(user_id) {
         document.getElementById("remote-video")
             .srcObject = e.stream;
 
-
-        document.getElementById("remote-video")
-            .autoplay = true;
-        document.getElementById("remote-video")
-            .playsInline = true;
-        document.getElementById("remote-video")
-            .muted = true;
+        console.log('stream added')
+        // document.getElementById("remote-video")
+        //     .autoplay = true;
+        // document.getElementById("remote-video")
+        //     .playsInline = true;
+        // document.getElementById("remote-video")
+        //     .muted = true;
 
 
     }
@@ -144,6 +145,7 @@ function receiveCall(user_id) {
             type: "send_candidate",
             candidate: e.candidate
         })
+        console.log('candidate send')
     })
 
     sendData({

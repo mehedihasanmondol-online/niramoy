@@ -1,4 +1,4 @@
-let $document_card,
+var $document_card,
     $document_preview,
     $document_form,
     $document_edit_form,

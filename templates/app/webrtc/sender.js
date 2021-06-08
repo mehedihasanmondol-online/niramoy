@@ -112,13 +112,13 @@ function startCall() {
         peerConn.onaddstream = (e) => {
             document.getElementById("remote-video")
             .srcObject = e.stream
-
-            document.getElementById("remote-video")
-                .autoplay = true;
-            document.getElementById("remote-video")
-                .playsInline = true;
-            document.getElementById("remote-video")
-                .muted = true;
+            console.log('stream geeting')
+            // document.getElementById("remote-video")
+            //     .autoplay = true;
+            // document.getElementById("remote-video")
+            //     .playsInline = true;
+            // document.getElementById("remote-video")
+            //     .muted = true;
 
         }
 
@@ -129,6 +129,7 @@ function startCall() {
                 type: "store_candidate",
                 candidate: e.candidate
             })
+            console.log('store candidate')
         })
 
         createAndSendOffer()
@@ -145,6 +146,7 @@ function createAndSendOffer() {
         })
 
         peerConn.setLocalDescription(offer)
+        console.log('store offer')
     }, (error) => {
         console.log(error)
     })

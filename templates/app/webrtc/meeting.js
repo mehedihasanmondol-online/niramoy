@@ -145,6 +145,8 @@ function receiveCall(join_id) {
 }
 function createAndSendOffer() {
     peerConn.createOffer((offer) => {
+        console.log('create offer');
+        console.log(offer);
         sendData({
             type: "store_offer",
             offer: offer

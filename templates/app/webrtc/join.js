@@ -50,6 +50,8 @@ function handleSignallingData(data) {
 
 function createAndSendAnswer (call_back=function () {}) {
     peerConn.createAnswer((answer) => {
+        console.log('create answare');
+        console.log(answer);
         peerConn.setLocalDescription(answer)
         sendData({
             type: "send_answer",

@@ -103,7 +103,6 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
         $scope.message = "";
         $scope.player_on("vibration",1);
         $scope.start_timer();
-        console.log('answer function call')
     };
     $scope.call_end = function(server_notify=true){
         $scope.player_on("disconnect",1);
@@ -139,7 +138,7 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
     Models.get_basic_info($http,$rootScope,function () {
         $scope.logged_user = Models.logged_user($rootScope);
         Models.css_load('templates/app/webrtc/style.css',function () {
-            Models.multiple_script_loader(['templates/app/webrtc/sender.js','static/app/assets/js/adapter-latest.js'],function () {
+            Models.multiple_script_loader(['templates/app/webrtc/join.js','static/app/assets/js/adapter-latest.js'],function () {
                 $timeout(function () {
                     $scope.video_area_assign();
                     $scope.ringing = 1;
@@ -150,15 +149,15 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
                             }
                         },["'"+$rootScope.receiver_id+"'"]);
 
-                        sendUsername();
-                        console.log('send username')
+                        $scope.$applyAsync(function () {
+                            $scope.call_ringing();
+                        })
                     },
                         function (event) {
                             const response_data = JSON.parse(event.data);
-                            if (response_data.type === "answer"){
+                            if (response_data.type === "offer"){
                                 $scope.$applyAsync(function () {
                                     $scope.answer();
-                                    console.log('answare');
                                 })
 
                             }
@@ -179,11 +178,7 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
                                     $scope.busy();
                                 })
                             }
-                            else if (response_data.type === "busy" && !response_data.status){
-                                $scope.$applyAsync(function () {
-                                    $scope.call_ringing();
-                                })
-                            }
+
 
                         })
 

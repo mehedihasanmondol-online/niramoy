@@ -1,10 +1,9 @@
 let webSocket;
-let sender_username;
-let receiver_username;
+let join_username;
+let meeting_username;
 let socket_url = "wss://localhost:3000";
-function socketInitiate(sender_id,receiver_id,onOpen=function () {},onMessage=function () {}) {
-    sender_username = sender_id;
-    receiver_username = receiver_id;
+function socketInitiate(meeting_id,onOpen=function () {},onMessage=function () {}) {
+    meeting_username = meeting_id;
 
     if (compress){
         socket_url = "wss://schools.care:3000";
@@ -30,21 +29,19 @@ function handleSignallingData(data) {
             peerConn.addIceCandidate(data.candidate)
             break
         case "call_ended":
-            switchOffVideoAudio();
-            connectionOff();
-
+            document.getElementById("remote-video").srcObject = null;
+            peerConnectionOff();
+            // reconnect by new peer
+            peerConnectionStart();
             break
         case "call_reject":
-            switchOffVideoAudio();
-            connectionOff();
+            document.getElementById("remote-video").srcObject = null;
+            peerConnectionOff();
+
+            // reconnect by new peer
+            peerConnectionStart();
             break
 
-        case "busy":
-            if (data.status){
-                switchOffVideoAudio();
-                connectionOff();
-            }
-            break
 
     }
 }
@@ -56,15 +53,65 @@ function sendUsername() {
 }
 
 function sendData(data) {
-    data.sender_username = sender_username
-    data.receiver_username = receiver_username
+    data.meeting_username = meeting_username
     webSocket.send(JSON.stringify(data))
 }
 
 
 let localStream
 let peerConn
-function startCall() {
+
+function peerConnectionStart() {
+    let configuration = {
+        iceServers: [
+            {
+                urls: 'turn:192.158.29.39:3478?transport=udp',
+                credential: 'JZEOEt2V3Qb0y27GRntt2u2PAYA=',
+                username: '28224511:1379330808'
+            },
+            {
+                urls: 'turn:192.158.29.39:3478?transport=tcp',
+                credential: 'JZEOEt2V3Qb0y27GRntt2u2PAYA=',
+                username: '28224511:1379330808'
+            },
+            {
+                urls: [
+                    "stun:stun1.l.google.com:19302",
+                    "stun:stun2.l.google.com:19302"
+                ]
+            }
+        ]
+    }
+
+    peerConn = new RTCPeerConnection(configuration)
+    localStream.getTracks().forEach(track => peerConn.addTrack(track, localStream));
+    peerConn.ontrack = ({ streams: [stream] }) => {
+        document.getElementById("remote-video")
+            .srcObject = stream
+        // console.log(e);
+        // console.log('stream geeting')
+        // document.getElementById("remote-video").play();
+        //     .autoplay = true;
+        // document.getElementById("remote-video")
+        //     .playsInline = true;
+        // document.getElementById("remote-video")
+        //     .muted = true;
+
+    }
+
+    peerConn.onicecandidate = ((e) => {
+        if (e.candidate == null)
+            return
+        sendData({
+            type: "store_candidate",
+            candidate: e.candidate
+        })
+        // console.log('store candidate')
+    })
+
+    createAndSendOffer()
+}
+function startMeeting() {
     document.getElementById("video-call-div")
     // .style.display = "inline"
     // navigator.getUserMedia = ( navigator.getUserMedia ||
@@ -85,60 +132,17 @@ function startCall() {
     }).then((stream) => {
         localStream = stream
         document.getElementById("local-video").srcObject = localStream
-
-        let configuration = {
-            iceServers: [
-                {
-                    urls: 'turn:192.158.29.39:3478?transport=udp',
-                    credential: 'JZEOEt2V3Qb0y27GRntt2u2PAYA=',
-                    username: '28224511:1379330808'
-                },
-                {
-                    urls: 'turn:192.158.29.39:3478?transport=tcp',
-                    credential: 'JZEOEt2V3Qb0y27GRntt2u2PAYA=',
-                    username: '28224511:1379330808'
-                },
-                {
-                    urls: [
-                        "stun:stun1.l.google.com:19302",
-                        "stun:stun2.l.google.com:19302"
-                    ]
-                }
-            ]
-        }
-
-        peerConn = new RTCPeerConnection(configuration)
-        localStream.getTracks().forEach(track => peerConn.addTrack(track, localStream));
-        peerConn.ontrack = ({ streams: [stream] }) => {
-            document.getElementById("remote-video")
-                .srcObject = stream
-            // console.log(e);
-            // console.log('stream geeting')
-            // document.getElementById("remote-video").play();
-            //     .autoplay = true;
-            // document.getElementById("remote-video")
-            //     .playsInline = true;
-            // document.getElementById("remote-video")
-            //     .muted = true;
-
-        }
-
-        peerConn.onicecandidate = ((e) => {
-            if (e.candidate == null)
-                return
-            sendData({
-                type: "store_candidate",
-                candidate: e.candidate
-            })
-            // console.log('store candidate')
-        })
-
-        createAndSendOffer()
+        peerConnectionStart();
     }).catch((error) => {
         console.log(error)
     });
 }
-
+function receiveCall(join_id) {
+    sendData({
+        type: "request_accept",
+        join_username:join_id
+    })
+}
 function createAndSendOffer() {
     peerConn.createOffer((offer) => {
         sendData({
@@ -178,16 +182,16 @@ function muteVideo(element) {
 }
 
 
-function callEnd(sender_username) {
+function callEnd() {
     sendData({
         type: "call_ended",
-        from: "caller",
+        from: "meeting",
     })
 }
-function callReject(sender_username) {
+function callReject() {
     sendData({
         type: "call_reject",
-        from: "caller",
+        from: "meeting",
     })
 }
 
@@ -211,5 +215,9 @@ function connectionOff() {
     if (typeof webSocket !== 'undefined'){
         webSocket.close();
     }
-    console.log('connection off')
+}
+function peerConnectionOff() {
+    if (typeof peerConn !== 'undefined'){
+        peerConn.close();
+    }
 }

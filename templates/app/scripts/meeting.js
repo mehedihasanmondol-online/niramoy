@@ -4,7 +4,7 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
     $scope.ringing = 0;
     $scope.call_on = 0;
     $scope.caller_info = {};
-    $scope.caller_id = null;
+    $scope.join_id = null;
     $scope.meeting_off_switch = 0;
     $scope.message = "Incoming call...";
     $scope.call_time = "00:00";
@@ -81,7 +81,7 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
         $scope.message = "Wating for incoming call...";
         $scope.stop_timer();
         if (server_notify){
-            callEnd($scope.caller_id);
+            callEnd($scope.join_id);
         }
         $scope.meeting_off_switch = 1;
 
@@ -100,6 +100,7 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
     };
 
     $scope.start_meeting = function(){
+        startMeeting();
         $scope.message = "Wating for incoming call...";
         $scope.meeting_off_switch = 1;
     };
@@ -110,7 +111,7 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
         $scope.call_on = 0;
         $scope.message = "Wating for incoming call...";
         if (server_notify){
-            callReject($scope.caller_id);
+            callReject($scope.join_id);
         }
         $scope.meeting_off_switch = 1;
 
@@ -122,7 +123,7 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
         $scope.player_off();
         $scope.ringing = 0;
         $scope.call_on = 1;
-        receiveCall($scope.caller_id);
+        receiveCall($scope.join_id);
         $scope.message = "";
         $scope.start_timer();
         $scope.meeting_off_switch = 0;
@@ -141,43 +142,35 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
     Models.get_basic_info($http,$rootScope,function () {
         $scope.logged_user = Models.logged_user($rootScope);
         Models.css_load('templates/app/webrtc/style.css',function () {
-            Models.multiple_script_loader(['templates/app/webrtc/receiver.js','static/app/assets/js/adapter-latest.js'],function () {
+            Models.multiple_script_loader(['templates/app/webrtc/meeting.js','static/app/assets/js/adapter-latest.js'],function () {
                 $timeout(function () {
                     $scope.video_area_assign();
-                    socketInitiate(function (connection) {
-                        // connection.send(JSON.stringify({
-                        //     username: $routeParams.doctor_id,
-                        //     type:'get_incoming_call'
-                        // }));
-
-                        connection.send(JSON.stringify({
-                            username: $scope.logged_user.member_id,
-                            type:'store_receiver'
-                        }));
-
-                        startMeeting();
-                        $scope.$applyAsync(function () {
-                            $scope.start_meeting();
-                        });
+                    socketInitiate($scope.logged_user.member_id,function (connection) {
+                        sendUsername();
 
                     },function (event) {
                         const response_data = JSON.parse(event.data);
-                        if (response_data.type === "incoming_calls"){
-                            const callers = response_data.list;
+                        if (response_data.type === "user_registered"){
+                            $scope.$applyAsync(function () {
+                                $scope.start_meeting();
+                            });
+                        }
+                        else if (response_data.type === "incoming_call"){
+                            const join_id = response_data.join_id;
                             Models.request_sender($http,"get","controllers_by_member_id",function (response) {
                                 if (response.find_data !== undefined){
-                                    $scope.caller_info = Models.filter_in_array(response.find_data,{member_id:callers[0]});
-                                    if (callers.length === 1){
+                                    $scope.caller_info = Models.filter_in_array(response.find_data,{member_id:join_id});
+                                    if ($scope.caller_info){
                                         $scope.$applyAsync(function () {
                                             $scope.ringing = 1;
                                             $scope.player_on("receiving",50);
-                                            $scope.caller_id = callers[0];
+                                            $scope.join_id = join_id;
                                             $scope.message = "Incoming call...";
                                             $scope.meeting_off_switch = 0;
                                         });
                                     }
                                 }
-                            },["'"+callers+"'"]);
+                            },["'"+join_id+"'"]);
 
                         }
                         else if (response_data.type === "call_ended"){
@@ -191,6 +184,8 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
                                 $scope.call_reject(false);
                             });
                         }
+
+
 
                     })
                 });

@@ -224,6 +224,13 @@ webSocket.on('request', (req) => {
                         offer:user.offer
                     }, receiver_info.conn)
 
+                    user.candidates.forEach(candidate => {
+                        sendData({
+                            type: "candidate",
+                            candidate: candidate
+                        }, receiver_info.conn)
+                    })
+
                 }
 
                 break

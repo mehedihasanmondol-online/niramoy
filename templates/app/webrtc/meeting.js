@@ -84,19 +84,11 @@ function peerConnectionStart() {
     }
 
     peerConn = new RTCPeerConnection(configuration)
-    localStream.getTracks().forEach(track => peerConn.addTrack(track, localStream));
-    peerConn.ontrack = ({ streams: [stream] }) => {
-        document.getElementById("remote-video")
-            .srcObject = stream
-        // console.log(e);
-        // console.log('stream geeting')
-        // document.getElementById("remote-video").play();
-        //     .autoplay = true;
-        // document.getElementById("remote-video")
-        //     .playsInline = true;
-        // document.getElementById("remote-video")
-        //     .muted = true;
+    peerConn.addStream(localStream)
 
+    peerConn.onaddstream = (e) => {
+        document.getElementById("remote-video")
+            .srcObject = e.stream
     }
 
     peerConn.onicecandidate = ((e) => {

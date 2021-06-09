@@ -142,7 +142,7 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
     Models.get_basic_info($http,$rootScope,function () {
         $scope.logged_user = Models.logged_user($rootScope);
         Models.css_load('templates/app/webrtc/style.css',function () {
-            Models.multiple_script_loader(['templates/app/webrtc/meeting.js','static/app/assets/js/adapter-latest.js'],function () {
+            Models.multiple_script_loader(['templates/app/webrtc/meeting.js'],function () {
                 $timeout(function () {
                     $scope.video_area_assign();
                     socketInitiate($scope.logged_user.member_id,function (connection) {

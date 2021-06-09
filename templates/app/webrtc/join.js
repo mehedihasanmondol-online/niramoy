@@ -9,7 +9,6 @@ function socketInitiate(join_id,meeting_id,onOpen=function () {},onMessage=funct
         socket_url = "wss://schools.care:3000";
     }
     webSocket = new WebSocket(socket_url);
-    // webSocket = new WebSocket("wss://schools.care:3000");
     webSocket.onmessage = (event) => {
         handleSignallingData(JSON.parse(event.data))
         onMessage(event);
@@ -50,15 +49,12 @@ function handleSignallingData(data) {
 
 function createAndSendAnswer (call_back=function () {}) {
     peerConn.createAnswer((answer) => {
-        console.log('create answare');
-        console.log(answer);
         peerConn.setLocalDescription(answer)
         sendData({
             type: "send_answer",
             answer: answer
         })
         call_back();
-        // console.log('create answere')
     }, error => {
         console.log(error)
     })
@@ -76,13 +72,6 @@ let peerConn
 
 function startCall() {
     document.getElementById("video-call-div")
-    // .style.display = "inline"
-    // navigator.getUserMedia = ( navigator.getUserMedia ||
-    //     navigator.webkitGetUserMedia ||
-    //     navigator.mediaDevices.getUserMedia ||
-    //     navigator.mozGetUserMedia ||
-    //     navigator.msGetUserMedia);
-
     navigator.mediaDevices.getUserMedia({
         video: {
             frameRate: 24,
@@ -119,24 +108,9 @@ function startCall() {
 
         peerConn = new RTCPeerConnection(configuration)
         localStream.getTracks().forEach(track => peerConn.addTrack(track, localStream));
-
-        // peerConn.addStream(localStream)
-
         peerConn.ontrack = ({ streams: [stream] }) => {
             document.getElementById("remote-video")
                 .srcObject = stream;
-
-            // console.log('stream added')
-            // console.log(e);
-            // document.getElementById("remote-video").play();
-            // document.getElementById("remote-video")
-            //     .autoplay = true;
-            // document.getElementById("remote-video")
-            //     .playsInline = true;
-            // document.getElementById("remote-video")
-            //     .muted = true;
-
-
         }
 
         peerConn.onicecandidate = ((e) => {
@@ -147,7 +121,6 @@ function startCall() {
                 type: "send_candidate",
                 candidate: e.candidate
             })
-            // console.log('candidate send')
         })
 
         sendData({

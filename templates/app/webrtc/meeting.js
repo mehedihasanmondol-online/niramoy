@@ -9,7 +9,6 @@ function socketInitiate(meeting_id,onOpen=function () {},onMessage=function () {
         socket_url = "wss://schools.care:3000";
     }
     webSocket = new WebSocket(socket_url);
-    // webSocket = new WebSocket("wss://schools.care:3000");
     webSocket.onmessage = (event) => {
         handleSignallingData(JSON.parse(event.data));
         onMessage(event);
@@ -88,15 +87,6 @@ function peerConnectionStart() {
     peerConn.ontrack = ({ streams: [stream] }) => {
         document.getElementById("remote-video")
             .srcObject = stream
-        // console.log(e);
-        // console.log('stream geeting')
-        // document.getElementById("remote-video").play();
-        //     .autoplay = true;
-        // document.getElementById("remote-video")
-        //     .playsInline = true;
-        // document.getElementById("remote-video")
-        //     .muted = true;
-
     }
 
     peerConn.onicecandidate = ((e) => {
@@ -106,20 +96,12 @@ function peerConnectionStart() {
             type: "store_candidate",
             candidate: e.candidate
         })
-        // console.log('store candidate')
     })
 
     createAndSendOffer()
 }
 function startMeeting() {
     document.getElementById("video-call-div")
-    // .style.display = "inline"
-    // navigator.getUserMedia = ( navigator.getUserMedia ||
-    //     navigator.webkitGetUserMedia ||
-    //     navigator.mediaDevices.getUserMedia ||
-    //     navigator.mozGetUserMedia ||
-    //     navigator.msGetUserMedia);
-
     navigator.mediaDevices.getUserMedia({
         video: {
             frameRate: 24,
@@ -145,15 +127,12 @@ function receiveCall(join_id) {
 }
 function createAndSendOffer() {
     peerConn.createOffer((offer) => {
-        console.log('create offer');
-        console.log(offer);
         sendData({
             type: "store_offer",
             offer: offer
         })
 
         peerConn.setLocalDescription(offer)
-        // console.log('store offer')
     }, (error) => {
         console.log(error)
     })

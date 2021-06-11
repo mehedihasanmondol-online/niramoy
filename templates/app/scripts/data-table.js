@@ -570,7 +570,7 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                 else if (page_name === "store-withdrawal-reconciliations"){
                     $scope.query_data = {
                     };
-                    $scope.page_title = "Store withdrawal reconciliations";
+                    $scope.page_title = "Doctor withdrawal reconciliations";
                     $scope.collection_name = "store_withdrawals";
                     $scope.columnDefs = [
                         {

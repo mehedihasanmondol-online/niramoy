@@ -21,6 +21,7 @@ let urls = {
     add_controller:{"url":"/add-controller/:controller_type","page":"add-controller"},
     controller_as_customer:{"url":"/customer-registration","page":"add-customer-controller","controllers":["add-controller"]},
     profile:{"url":"/profile/:member_id","page":"profile"},
+    doctor_profile:{"url":"/doctor-profile/:member_id","page":"doctor-profile","controllers":["profile","store-wallet-logs"]},
     doctor:{"url":"/doctor/:member_id","page":"doctor"},
     // recognition_slip:{"url":"/recognition-slip/:member_id","page":"recognition-slip"},
     edit_profile:{"url":"/edit-profile/:user_id","page":"edit-profile"},
@@ -290,6 +291,7 @@ app.run(['$rootScope','$location','$http','service','$timeout',function ($rootSc
         let url = "/404";
         $location.path(url);
     };
+
 
    $rootScope.registration_complete = 0;
    $rootScope.rows_load = function(){};
@@ -1001,6 +1003,118 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
     $scope.footer_load = function(){
         $(".grand-footer-div,footer").removeClass("uk-hidden");
     };
+    $rootScope.login_suggession = function(login_success=function () {}){
+        let template = $(".modal-login").html();
+        if (template !== undefined){
+            Models.confirm_positive(template,function (modal) {
+                let dialog = $(modal.dialog);
+                let tab_name = "Login";
+                let active_tab = dialog.find('#order_login li.uk-active:visible').children("a");
+                if (active_tab.length){
+                    tab_name = active_tab.text();
+                }
+                if (tab_name.toLowerCase() === 'login'){
+                    let elements = $("#header_main,#sidebar_main");
+                    let body = $("body");
+                    let page_content = $("#page_content");
+                    $rootScope.login($scope,page_content,elements,body,{
+                        form_name:dialog.find(".modal-login-form")
+                    },function () {
+                        Models.notify("You are now successfully logged in.");
+                        login_success();
+                        modal.hide();
+                    },false);
+                }
+                else{
+                    Models.request_sender($http,"get","controller_enrol_basic_info",function (data) {
+                        // console.log(data);
+                        if (data.status){
+                            let member_id = data.member_id;
+                            let others = {
+                                form_name:dialog.find(".modal-add-controller"),
+                                data:{
+                                    member_id:member_id
+                                }
+                            };
+                            others.data.login_schedule_switch = 0;
+                            others.data.login_schedule = "";
+
+                            Models.request_sender($http,'post',"customer_registration",function (data) {
+                                // console.log(data);
+                                if (data.status){
+                                    /// auto login
+                                    let elements = $("#header_main,#sidebar_main");
+                                    let body = $("body");
+                                    let page_content = $("#page_content");
+                                    Models.notify("Registration success");
+                                    $rootScope.login($scope,page_content,elements,body,others,function () {
+                                        login_success();
+                                        modal.hide();
+                                    },false);
+
+                                }
+
+                            },["'customer_controller'"],others)
+
+
+
+                        }
+
+                    },["'customer_controller'"],{
+                        data:{
+                            registration:true
+                        }
+                    });
+                }
+
+            },function () {
+
+            },{
+                labels:{Ok:"Ok",Cancel:"Cancel"},
+                font_size:"normal",
+                onModalShow:function (modal) {
+                    let dialog = $(modal.dialog);
+                    Models.init_requirement();
+                    let options = {
+                        type:"courier_area",
+                        class_name:".area-chooser",
+                        editable:false
+                    };
+                    Models.tag_chooser($http,$scope,function (element) {
+
+                    },options);
+                    Models.custom_selectize(".gender-selectize",{
+                        options:[
+                            {
+                                label:"Male",
+                                value:"male"
+                            },
+                            {
+                                label:"Female",
+                                value:"female"
+                            },
+                            {
+                                label:"Other",
+                                value:"other"
+                            },
+
+                        ],
+                        onInitialize:function () {
+                            let that = this;
+                        },
+
+                    });
+
+                    dialog.find("#order_login").on("change.uk.tab",function (event,active) {
+                        let tab_name = active.find("a").text();
+                    });
+
+
+
+                }
+            },true);
+        }
+    };
 
 
     $scope.basic_info_init = function(){
@@ -1011,15 +1125,23 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
         Models.get_basic_info($http,$rootScope,function (data) {
 
             $rootScope.call_on = function(caller_id,receiver_id){
-                Models.script_load("templates/app/scripts/call.js",function () {
-                    $scope.$applyAsync(function () {
-                        $rootScope.caller_id = caller_id;
-                        $rootScope.receiver_id = receiver_id;
-                        $rootScope.call_switch = 1;
+                if (!Models.logged_user_id($rootScope)){
+                    $rootScope.login_suggession(function () {
+                        $rootScope.call_on(caller_id,receiver_id);
                     });
+                }
+                else{
+                    Models.script_load("templates/app/scripts/call.js",function () {
+                        $scope.$applyAsync(function () {
+                            $rootScope.caller_id = caller_id;
+                            $rootScope.receiver_id = receiver_id;
+                            $rootScope.call_switch = 1;
+                        });
 
 
-                });
+                    });
+                }
+
 
             };
 
@@ -1062,6 +1184,7 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
                 $rootScope.branch_undo_switch = 1;
             }
             $rootScope.logged_user_type = Models.logged_user_type($rootScope);
+
             if ($rootScope.logged_user_type && $rootScope.logged_user_type !== "customer_controller"){
                 $rootScope.layout_design = "admin";
                 $rootScope.footer_switch = 0;
@@ -1181,6 +1304,9 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
                             else{
                                 $(instance.$control).removeClass("single-option-selectize");
                             }
+                            $scope.$applyAsync(function () {
+                                $rootScope.call_off();
+                            });
 
 
                         }

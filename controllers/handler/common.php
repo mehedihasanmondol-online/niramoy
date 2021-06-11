@@ -2237,7 +2237,7 @@
             return $object_data;
         }
 
-        function next_time($day=0,$hour=0,$minute=0,$format="Y-m-d H:i:s",$timestamp=null){
+        function next_time($day=0,$hour=0,$minute=0,$format="Y-m-d H:i:s",$timestamp=null,$second=0){
             if ($timestamp){
                 $explode = explode(" ",$timestamp);
                 $date = $explode[0];
@@ -2249,12 +2249,13 @@
                 $explode_time = explode(":",$time);
                 $hour = $explode_time[0] + $hour;
                 $minute = $explode_time[1] + $minute;
-                $next_time = date($format,mktime($hour,$minute,0,$month,$day,$year));
+                $second = $explode_time[2] + $second;
+                $next_time = date($format,mktime($hour,$minute,$second,$month,$day,$year));
                 return $next_time;
             }
 
 
-            $next_time=date($format,strtotime("+$day days  $hour hours $minute minutes"));
+            $next_time=date($format,strtotime("+$day days  $hour hours $minute minutes $second seconds "));
             return $next_time;
         }
 

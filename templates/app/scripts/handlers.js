@@ -22,6 +22,8 @@ app.register.controller("controllers-contact-list",['$scope','$http','$rootScope
         $scope.customer_controller_switch = 0;
     };
 
+
+
     let controller_type = $routeParams.controller_type;
     let speciality = $routeParams.speciality;
     $scope.controller_type = controller_type;
@@ -124,9 +126,39 @@ app.register.controller("controllers-contact-list",['$scope','$http','$rootScope
             $scope.query_data.popular_doctors = true;
         }
 
+        $scope.online_status_check = function (user_ids) {
+            Models.request_sender($http,"get","online_status_check",function (response) {
+                if (response.find_data !== undefined){
+                    for (let check_user of response.find_data){
+                        let index_number = Models.index_number($scope.rows,"user_id",check_user.user_id);
+                        if (index_number !== -1){
+                            $scope.rows[index_number].online = check_user.online;
+                        }
+                    }
+                }
+            },["'"+user_ids+"'"],{pre_loader:false});
+        };
+
+        $scope.doctor_online_interval = function(data){
+            if (controller_type === "seller"){
+                let user_ids = [];
+                for (let user of data){
+                    user_ids.push(user.user_id);
+                }
+                $scope.online_status_check(user_ids);
+                let checker = setInterval(function () {
+                    $scope.online_status_check(user_ids);
+                },10000);
+                Models.intervals.push({
+                    key:"online_status_check",
+                    id:checker
+                });
+            }
+        };
         $scope.contact_list_init = function(){
             Models.request_data_load($http,$scope,$rootScope,$timeout,function (data) {
                 // console.log(data);
+                $scope.doctor_online_interval(data.find_data || []);
                 $timeout(function () {
                     if (page_name !== "home"){
                         Models.scroll_finish(".handlers",function () {
@@ -144,6 +176,7 @@ app.register.controller("controllers-contact-list",['$scope','$http','$rootScope
         $scope.contact_list_load = function(call_back=function () {}){
             Models.request_data_load($http,$scope,$rootScope,$timeout,function (data) {
                 call_back(data);
+                $scope.doctor_online_interval(data.find_data || []);
             })
         };
         Models.total_counter($http,$scope,function (data) {

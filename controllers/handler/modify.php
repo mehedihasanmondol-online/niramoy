@@ -4095,6 +4095,12 @@
                         $sql .= ",commission = :commission";
                         $data[':commission'] = $commission;
                     }
+                    if (isset($_REQUEST['consultation_fee'])){
+                        $sql .= ",consultation_fee=:consultation_fee";
+                        $data[':consultation_fee'] = $_REQUEST['consultation_fee'];
+                    }
+
+
                     $sql .= " where branch_id=:branch_id";
 
                     $data[':banner'] = $banner_file_name;
@@ -4724,6 +4730,38 @@
 
             return $return_object;
         }
+        function online_status_assign($user_id){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+
+            require_once project_root."controllers/handler/security.php";
+            $common = $this->common;
+            $assign_sql = "online=:status,online_expire=:expire where user_id=:user_id";
+            $assign_sql_data = array(
+                ":status" => 1,
+                ":expire" => $this->common->next_time(0,0,0,"Y-m-d H:i:s",null,10),
+                ":user_id" => $user_id
+            );
+            try{
+                $assign = $common->modifier("controllers",$assign_sql,$assign_sql_data);
+                if ($assign){
+                    $return_object['status'] = 1;
+                }
+                else{
+                    $return_object['errors'][] = "online status assigned failed";
+                }
+            }catch (Exception $exception){
+                $return_object['errors'][] = $exception->getMessage();
+            }
+
+
+
+            return $return_object;
+        }
+
         function edit_special_item(){
             $return_object = array(
                 "status" => 0,

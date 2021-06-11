@@ -6669,6 +6669,11 @@
             }
             return $return_object;
         }
+
+
+
+
+
         function add_wallet_recharge($from_customer=false){
             $return_object = array(
                 "status" => 0,
@@ -6753,6 +6758,99 @@
             }
             return $return_object;
         }
+
+        function add_call_payment($from_customer=false){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $common = $this->common;
+            $retriever = $this->retriever;
+            $passed = $this;
+
+            $original_connection = $common->connection;
+
+            require_once project_root."controllers/handler/security.php";
+            if ($common->error_in_object($return_object)){
+                return $return_object;
+            }
+//            $return_object['data'] = $_REQUEST;
+
+
+            $user_cookies = $common->user_cookies_data();
+            $logged_user_id = $user_cookies['logged_user_id'];
+            $logged_user_row_id = $user_cookies['logged_user_row_id'];
+            $logged_branch_id = $common->logged_branch_id();
+            if (isset($_REQUEST['branch_id'])){
+                $logged_branch_id = $_REQUEST['branch_id'];
+            }
+            $device = $user_cookies['device'];
+            /// define some variable
+            $id_maker = $member_id_maker = $user_id = $member_id = "";
+            $update_amount = 0;
+            $document_type = "";
+            $_REQUEST['issue_date'] = date("Y-m-d");
+            $_REQUEST['receiver_id'] = $common->logged_customer_id();
+            $validation = $this->validator->sms_recharge_info_validator();
+            if (!$validation['status']){
+                $messages = $validation['messages'];
+                $errors = $validation['errors'];
+                $return_object['errors'] = $errors;
+                $return_object['messages'] = $messages;
+            }
+            else {
+                $sms_data = $validation['data'];
+                if (!$sms_data){
+                    $return_object['errors'][] = "Document data not set";
+                }
+                else{
+                    $call_sub_type = "one_time_service";
+
+                    $amount = $_REQUEST['amount'];
+                    $_REQUEST['amount'] = array();
+                    $_REQUEST['source'][] = "";
+                    $_REQUEST['category_name'][] = "Service income";
+                    $_REQUEST['account_id'][] = $this->retriever->wallet_recharge_account_id();
+                    $_REQUEST['amount'][] = $amount;
+
+                    $_REQUEST['note'] = "Call charge";
+                    $_REQUEST['document_type'] = "service";
+                    $_REQUEST['document_sub_type'] = $call_sub_type;
+                    $_REQUEST['user_balance_adjustment'] = 1;
+                    $service_generate = $this->add_service();
+                    if (!$service_generate['status']){
+                        $service_errors = $service_generate['errors'];
+                        $service_messages = $service_generate['messages'];
+                        $return_object['errors'] = array_merge($return_object['errors'],$service_errors);
+                        $return_object['messages'] = array_merge($return_object['messages'],$service_messages);
+                    }
+                    else{
+                        $_REQUEST['amount'] = $amount;
+                        $_REQUEST['bank_type'] = 'self';
+                        $_REQUEST['payment_mode'] = 'self';
+                        $self_bank = $retriever->self_payment_bank_cash();
+                        if ($self_bank){
+                            $_REQUEST['bank_id'] = $self_bank['bank_id'];
+                        }
+
+                        $_REQUEST['document_row_id'] = $service_generate['data']['id'];
+                        $payment = $this->payment();
+                        if (!$payment['status']){
+                            $return_object = $common->merge_return_objects($return_object,$payment);
+                        }
+                    }
+
+                }
+            }
+
+            //// if any error not found success status 1
+            if (!$common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+
         function add_store_wallet_withdrawal(){
             $return_object = array(
                 "status" => 0,
@@ -9462,6 +9560,12 @@
                             $values = ":branch_id,:member_id,:name,:contact_number,:country,:post_code,:email,
                             :web_address,:address,:since,:number_of_employee,:banner,:logo,:time,:active,:incharge_person,
                             :commission";
+                            if (isset($_REQUEST['consultation_fee'])){
+                                $columns .= ",consultation_fee";
+                                $values .= ",:consultation_fee";
+                                $data[':consultation_fee'] = $_REQUEST['consultation_fee'];
+                            }
+
                             $data[':commission'] = 10;
 
                             $send = $common->creator("branches",$columns,$values,$data);

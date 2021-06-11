@@ -60,6 +60,7 @@ webSocket.on('request', (req) => {
                 const newUser = {
                     conn: connection,
                     meeting_username: data.meeting_username,
+                    meeting_branch_id: data.meeting_branch_id,
                     receiver_info:null,
                     busy:false,
                     candidates:[]
@@ -221,7 +222,8 @@ webSocket.on('request', (req) => {
                     const receiver_info = joiners[join_index];
                     sendData({
                         type: "offer",
-                        offer:user.offer
+                        offer:user.offer,
+                        branch_id:user.meeting_branch_id
                     }, receiver_info.conn)
 
                     user.candidates.forEach(candidate => {

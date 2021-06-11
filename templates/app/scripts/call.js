@@ -79,11 +79,19 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
     };
 
     $scope.call_ringing = function(){
-        $scope.player_on("ringing",20,function () {
-            $scope.call_reject(true);
-        });
-        startCall();
-        $scope.ringing = 1;
+        Models.request_sender($http,"get","call_possibility_check",function (response) {
+            if (response.status){
+                $scope.player_on("ringing",20,function () {
+                    $scope.call_reject(true);
+                });
+                startCall();
+                $scope.ringing = 1;
+            }
+            else{
+                $rootScope.call_switch = 0;
+            }
+        },["'"+$rootScope.receiver_id+"'"]);
+
     };
 
     $scope.busy = function(){
@@ -143,7 +151,7 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
                     $scope.video_area_assign();
                     $scope.ringing = 1;
                     socketInitiate($scope.logged_user.member_id,$rootScope.receiver_id,function (connection) {
-                        Models.request_sender($http,"get","controllers_by_member_id",function (response) {
+                        Models.request_sender($http,"get","controllers_by_user_id",function (response) {
                             if (response.find_data !== undefined){
                                 $scope.receiver_info = response.find_data[0];
                             }

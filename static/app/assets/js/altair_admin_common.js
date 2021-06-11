@@ -1528,13 +1528,14 @@
         card_overlay: function(options={}) {
 
             var $md_card = $('[data-uk-grid] .md-card');
+            var padding_size = 15;
             let default_options = {
                 rearrange:function () {
                     $md_card.each(function() {
                         let card = $(this).closest('.md-card');
                         let overlay_header_height = card.find(".md-card-overlay-content .md-card-overlay-header").outerHeight();
                         let overlay_content_height = card.find(".md-card-overlay-content .truncate-text").outerHeight();
-                        let total_overlay_height = overlay_content_height + overlay_header_height;
+                        let total_overlay_height = overlay_content_height + overlay_header_height + padding_size;
                         if($(this).closest('.md-card').hasClass('md-card-overlay-active')) {
                             $(this)
                                 .css({height:total_overlay_height});
@@ -1560,7 +1561,7 @@
                 let card = $(this).closest('.md-card');
                 let overlay_header_height = card.find(".md-card-overlay-content .md-card-overlay-header").outerHeight();
                 let overlay_content_height = card.find(".md-card-overlay-content .truncate-text").outerHeight();
-                let total_overlay_height = overlay_content_height + overlay_header_height;
+                let total_overlay_height = overlay_content_height + overlay_header_height + padding_size;
                 if(!$(this).closest('.md-card').hasClass('md-card-overlay-active')) {
                     $(this)
                         .html('&#xE5CD;')

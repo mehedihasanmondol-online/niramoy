@@ -5979,6 +5979,7 @@ Models.request_sender = function ($http,type,function_name,call_back,parameteres
         images: [],
         fancy_tree:[],
         data_list: [],
+        pre_loader:true
     };
     Object.assign(options,other_feature);
     let method = function_name;
@@ -6024,7 +6025,7 @@ Models.request_sender = function ($http,type,function_name,call_back,parameteres
         // console.log(execution_time);
 
         call_back(response,status);
-    },true,"request",true,$scope);
+    },options.pre_loader,"request",true,$scope);
 };
 
 Models.object_text_to_json = function(object_string){

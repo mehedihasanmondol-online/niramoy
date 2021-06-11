@@ -7,7 +7,6 @@ app.register.controller("profile",['$scope','$http','$rootScope','service','$loc
             // console.log(data);
             // reformat joining date for date picker
             let joining_date = $scope.user.joining_date;
-            console.log(joining_date);
             let split = joining_date.split(" ");
             let date = split[0];
             $scope.user.joining_date = date;
@@ -16,117 +15,9 @@ app.register.controller("profile",['$scope','$http','$rootScope','service','$loc
             Models.image_size_adjustment();
             $scope.book_appointment = function (e) {
                 if (!Models.logged_user_id($rootScope)){
-                    let template = $(".modal-login").html();
-                    if (template !== undefined){
-                        Models.confirm_positive(template,function (modal) {
-                            let dialog = $(modal.dialog);
-                            let tab_name = "Login";
-                            let active_tab = dialog.find('#order_login li.uk-active:visible').children("a");
-                            if (active_tab.length){
-                                tab_name = active_tab.text();
-                            }
-                            if (tab_name.toLowerCase() === 'login'){
-                                let elements = $("#header_main,#sidebar_main");
-                                let body = $("body");
-                                let page_content = $("#page_content");
-                                $rootScope.login($scope,page_content,elements,body,{
-                                    form_name:dialog.find(".modal-login-form")
-                                },function () {
-                                    Models.notify("You are now successfully logged in.");
-                                    $scope.book_appointment(e);
-                                    modal.hide();
-                                },false);
-                            }
-                            else{
-                                Models.request_sender($http,"get","controller_enrol_basic_info",function (data) {
-                                    // console.log(data);
-                                    if (data.status){
-                                        let member_id = data.member_id;
-                                        let others = {
-                                            form_name:dialog.find(".modal-add-controller"),
-                                            data:{
-                                                member_id:member_id
-                                            }
-                                        };
-                                        others.data.login_schedule_switch = 0;
-                                        others.data.login_schedule = "";
-
-                                        Models.request_sender($http,'post',"customer_registration",function (data) {
-                                            // console.log(data);
-                                            if (data.status){
-                                                /// auto login
-                                                let elements = $("#header_main,#sidebar_main");
-                                                let body = $("body");
-                                                let page_content = $("#page_content");
-                                                Models.notify("Registration success");
-                                                $rootScope.login($scope,page_content,elements,body,others,function () {
-                                                    $scope.book_appointment(e);
-                                                    modal.hide();
-                                                },false);
-
-                                            }
-
-                                        },["'customer_controller'"],others)
-
-
-
-                                    }
-
-                                },["'customer_controller'"],{
-                                    data:{
-                                        registration:true
-                                    }
-                                });
-                            }
-
-                        },function () {
-
-                        },{
-                            labels:{Ok:"Ok",Cancel:"Cancel"},
-                            font_size:"normal",
-                            onModalShow:function (modal) {
-                                let dialog = $(modal.dialog);
-                                Models.init_requirement();
-                                let options = {
-                                    type:"courier_area",
-                                    class_name:".area-chooser",
-                                    editable:false
-                                };
-                                Models.tag_chooser($http,$scope,function (element) {
-
-                                },options);
-                                Models.custom_selectize(".gender-selectize",{
-                                    options:[
-                                        {
-                                            label:"Male",
-                                            value:"male"
-                                        },
-                                        {
-                                            label:"Female",
-                                            value:"female"
-                                        },
-                                        {
-                                            label:"Other",
-                                            value:"other"
-                                        },
-
-                                    ],
-                                    onInitialize:function () {
-                                        let that = this;
-                                    },
-
-                                });
-
-                                dialog.find("#order_login").on("change.uk.tab",function (event,active) {
-                                    let tab_name = active.find("a").text();
-                                });
-
-
-
-                            }
-                        },true);
-                    }
-
+                    $rootScope.login_suggession(function () {
+                        $scope.book_appointment(e);
+                    },e);
                     return;
                 }
                 else{

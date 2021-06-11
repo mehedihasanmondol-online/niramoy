@@ -11,8 +11,8 @@ app.register.controller("wallet_logs",['$scope','$http','$rootScope','service','
                 let branch_id = "first_branch";
                 let customer_payments = true;
                 $scope.customer_payments = customer_payments;
-                if ($(".customer-payment-method-selectize").length){
-                    Models.custom_selectize(".customer-payment-method-selectize",{
+                if ($(".payment-method-selectize").length){
+                    Models.custom_selectize(".payment-method-selectize",{
                         onInitialize: function () {
                             let selectize = this;
                             Models.get_bank_cashes($http,$rootScope,function (data) {
@@ -45,8 +45,9 @@ app.register.controller("wallet_logs",['$scope','$http','$rootScope','service','
 
 
                                 }
-                                $scope.timeout(function () {
+                                $timeout(function () {
                                     altair_uikit.reinitialize_grid_margin();
+                                    overlay.rearrange();
                                 },250);
                             },branch_id,customer_payments);
 
@@ -71,7 +72,10 @@ app.register.controller("wallet_logs",['$scope','$http','$rootScope','service','
                             else{
                                 // Models.notify("Bank type undefined");
                             }
-                            overlay.rearrange();
+                            $timeout(function () {
+                                altair_uikit.reinitialize_grid_margin();
+                                overlay.rearrange();
+                            },250);
 
 
                         },
@@ -106,7 +110,7 @@ app.register.controller("wallet_logs",['$scope','$http','$rootScope','service','
                 document_sub_type: "wallet_recharge"
             }
         };
-        let bank_id_selectize = $(".customer-payment-method-selectize").get(0).selectize;
+        let bank_id_selectize = $(".payment-method-selectize").get(0).selectize;
         let options = Models.get_list_from_selectize(bank_id_selectize);
         let bank_id = bank_id_selectize.getValue();
         // get this bank info

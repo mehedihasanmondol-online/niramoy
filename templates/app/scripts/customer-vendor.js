@@ -15,13 +15,16 @@ app.register.controller("customer_vendor",['$scope','$http','$rootScope','servic
     $scope.user_type = user_type;
     $scope.main_domain = false;
     $scope.business_category_switch = 0;
+    $scope.worker_wallet = 0;
     if (page_name === "company"){
         $scope.business_category_switch = 1;
     }
     Models.get_basic_info($http,$rootScope,function () {
         let member_id = $routeParams.member_id;
         Models.request_sender($http,"get","customer_vendor_info",function (data) {
-            console.log(data);
+            if (Models.logged_user_id($rootScope) === data.controller_id){
+                $scope.worker_wallet = 1;
+            }
             if (user_type === "company"){
                 if (Models.is_main_domain($rootScope)){
                     $scope.main_domain = true;

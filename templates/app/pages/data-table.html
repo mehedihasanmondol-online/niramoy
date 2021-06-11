@@ -1,27 +1,31 @@
+
 <div id="page_content_inner" ng-controller="data_table">
-    <h4 class="heading_a uk-margin-bottom">((page_title))</h4>
-    <div class="md-card uk-margin-medium-bottom">
-        <div class="md-card-content">
-            <div class="dt_colVis_buttons"></div>
-            <table id="dt_tableHeeshab" class="uk-table" cellspacing="0" width="100%">
-                <thead>
-                <tr>
-                    <th ng-repeat="item in table_columns_format">((item.name))</th>
-                </tr>
-                </thead>
+    <div class="((layout_design | if : 'uk-container-center uk-width-9-10' : 'user'))">
+        <h4 class="heading_a uk-margin-bottom">((page_title))</h4>
+        <div class="md-card uk-margin-medium-bottom">
+            <div class="md-card-content">
+                <div class="dt_colVis_buttons"></div>
+                <table id="dt_tableHeeshab" class="uk-table" cellspacing="0" width="100%">
+                    <thead>
+                    <tr>
+                        <th ng-repeat="item in table_columns_format">((item.name))</th>
+                    </tr>
+                    </thead>
 
-                <tfoot>
-                <tr>
-                    <th ng-repeat="item in table_columns_format">((item.name))</th>
-                </tr>
-                </tfoot>
+                    <tfoot>
+                    <tr>
+                        <th ng-repeat="item in table_columns_format">((item.name))</th>
+                    </tr>
+                    </tfoot>
 
-                <tbody>
+                    <tbody>
 
-                </tbody>
-            </table>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
+
 
     <!-- hidden content for data table -->
     <script class="chemist-action" type="dataTableData">

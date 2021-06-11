@@ -75,8 +75,12 @@
                                             <input class="md-input" type="text" id="mobile" name="contact_number" value="((branch.contact_number))"/>
                                         </div>
                                         <div class="uk-width-medium-1-2 ">
-                                            <label for="email">Email</label>
+                                            <label for="email">Email </label>
                                             <input class="md-input" type="text" id="email" name="email" value="((branch.email))"/>
+                                        </div>
+                                        <div class="uk-width-medium-1-2" ng-if="logged_user_type == 'admin' || logged_user_type == 'system_designer'">
+                                            <label for="consultation_fee">Consultation fee</label>
+                                            <input class="md-input" type="text" id="consultation_fee" name="consultation_fee" value="((branch.consultation_fee))"/>
                                         </div>
                                         
 

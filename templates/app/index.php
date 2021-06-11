@@ -181,6 +181,9 @@
                 display: none !important;
                 visibility: hidden !important;
             }
+            .full-layout-active #header_main nav ul .uk-dropdown a{
+                color: initial !important;
+            }
 
 
 

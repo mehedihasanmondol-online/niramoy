@@ -9,6 +9,7 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
     $scope.message = "Incoming call...";
     $scope.call_time = "00:00";
     $scope.player_switch = 0;
+    $scope.interval_action = null;
     $scope.players = {
         ringing: document.getElementById("ringing"),
         busy: document.getElementById("busy"),
@@ -96,13 +97,28 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
         connectionOff();
         $scope.meeting_off_switch = 0;
         $rootScope.meeting_switch = 0;
+        clearInterval($scope.interval_action);
+    };
 
+    $scope.online_status_assign = function(){
+        Models.request_sender($http,"update","online_status_assign",function (response) {
+
+        },[$scope.logged_user.user_id],{pre_loader:false});
     };
 
     $scope.start_meeting = function(){
         startMeeting();
         $scope.message = "Wating for incoming call...";
         $scope.meeting_off_switch = 1;
+        $scope.online_status_assign();
+        $scope.interval_action = setInterval(function () {
+            $scope.online_status_assign();
+        },10000);
+        Models.intervals.push({
+            key:"online_status_assign",
+            id:$scope.interval_action
+        });
+
     };
 
     $scope.call_reject = function(server_notify=true){
@@ -145,7 +161,7 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
             Models.multiple_script_loader(['templates/app/webrtc/meeting.js'],function () {
                 $timeout(function () {
                     $scope.video_area_assign();
-                    socketInitiate($scope.logged_user.member_id,function (connection) {
+                    socketInitiate($scope.logged_user.user_id,function (connection) {
                         sendUsername();
 
                     },function (event) {
@@ -157,7 +173,7 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
                         }
                         else if (response_data.type === "incoming_call"){
                             const join_id = response_data.join_id;
-                            Models.request_sender($http,"get","controllers_by_member_id",function (response) {
+                            Models.request_sender($http,"get","controllers_by_user_id",function (response) {
                                 if (response.find_data !== undefined){
                                     $scope.caller_info = Models.filter_in_array(response.find_data,{member_id:join_id});
                                     if ($scope.caller_info){

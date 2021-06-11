@@ -1998,6 +1998,7 @@
                 'name' => 'required',
                 'address' => 'required',
                 'commission' => 'numeric|positive_number',
+                'consultation_fee' => 'numeric|positive_number',
             ];
 
             if (isset($_REQUEST['registration'])){
@@ -2018,6 +2019,7 @@
                 if (isset($_REQUEST['active'])){
                     $active = $_REQUEST['active'];
                 }
+
                 // check branch existence
                 $sql = "where name=:name and active != :active";
                 $sql_data = array(

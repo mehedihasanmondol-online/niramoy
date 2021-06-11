@@ -9280,6 +9280,68 @@
             return $return_object;
 
         }
+        function controllers_by_user_id($user_ids){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            try{
+                if(gettype($user_ids) != "array"){
+                    $user_ids = explode(",",$user_ids);
+                }
+                $join_user_ids = $this->common->sql_in_maker($user_ids);
+                $sql = "  where controllers.user_id in($join_user_ids) 
+                 
+                ";
+
+                $sql_data = array();
+
+
+
+
+                $columns = "controllers.name,controllers.image,controllers.user_id";
+                $controllers = $this->common->retriever("controllers",$columns,$sql,$sql_data,true);
+
+                $return_object['find_data'] = $controllers;
+                $return_object['status'] = 1;
+            }catch (Exception $exception){
+                $return_object['errors'][] = $exception->getMessage();
+            }
+            return $return_object;
+
+        }
+        
+        function online_status_check($user_ids){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            try{
+                if(gettype($user_ids) != "array"){
+                    $user_ids = explode(",",$user_ids);
+                }
+                $join_user_ids = $this->common->sql_in_maker($user_ids);
+                $sql = "  where controllers.user_id in($join_user_ids) and 
+                 controllers.online_expire >= :current_time
+                ";
+
+                $sql_data = array(
+                    ":current_time" => $this->common->custom_time()
+                );
+
+                $columns = "controllers.user_id,controllers.online";
+                $controllers = $this->common->retriever("controllers",$columns,$sql,$sql_data,true);
+
+                $return_object['find_data'] = $controllers;
+                $return_object['status'] = 1;
+            }catch (Exception $exception){
+                $return_object['errors'][] = $exception->getMessage();
+            }
+            return $return_object;
+
+        }
 
 
         function ware_houses(){
@@ -10274,6 +10336,27 @@
             return $info;
         }
 
+        function call_possibility_check($doctor_id){
+            $info = array(
+                'status' => 0,
+                'errors' => array(),
+                'messages' => array(),
+            );
+            $logged_user_id = $this->common->logged_user_id();
+            $account_info = $this->get_customer_by_controller($logged_user_id);
+            if ($account_info){
+                $info['balance'] = $account_info['balance'];
+                $doctor_info = $this->simple_controller_info($doctor_id,'consultation_fee');
+                if ($doctor_info){
+                    if ($doctor_info['consultation_fee'] <= $account_info['balance']){
+                        $info['status'] = 1;
+                    }
+                }
+            }
+            return $info;
+        }
+
+
         function store_wallet_data(){
             $info = array(
                 'bank_reconciliation' => 0,
@@ -10347,6 +10430,29 @@
 
             return $account_id;
         }
+
+        function call_account_id(){
+            $account_id = 0;
+            if (isset($_SESSION['call_account_id'])){
+                $account_id = $_SESSION['call_account_id'];
+            }
+            else{
+                $accounts_types_data = $this->accounts_types_data(false);
+                if (isset($accounts_types_data['find_data'])){
+                    foreach ($accounts_types_data['find_data'] as $account){
+                        if (strtolower($account['grand_parent_name']) == 'income' and strtolower($account['parent_name']) == 'service income' and strtolower($account['name']) == 'call'){
+                            $account_id = $account['id'];
+                            $_SESSION['call_account_id'] = $account_id;
+                            break;
+                        }
+                    }
+                }
+
+            }
+
+            return $account_id;
+        }
+
         function store_withdrawal_account_id(){
             $account_id = 0;
             if (isset($_SESSION['store_withdrawal_account_id'])){

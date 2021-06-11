@@ -1,9 +1,11 @@
 let webSocket;
 let join_username;
 let meeting_username;
+let meeting_branch_id;
 let socket_url = "wss://localhost:3000";
-function socketInitiate(meeting_id,onOpen=function () {},onMessage=function () {}) {
+function socketInitiate(meeting_id,branch_id,onOpen=function () {},onMessage=function () {}) {
     meeting_username = meeting_id;
+    meeting_branch_id = branch_id;
 
     if (compress){
         socket_url = "wss://schools.care:3000";
@@ -53,6 +55,7 @@ function sendUsername() {
 
 function sendData(data) {
     data.meeting_username = meeting_username
+    data.meeting_branch_id = meeting_branch_id
     webSocket.send(JSON.stringify(data))
 }
 

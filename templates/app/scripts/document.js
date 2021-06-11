@@ -285,7 +285,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                                 this.removeOption("transferred_bill_memo");
                                                 this.removeOption("bill_delete");
                                                 this.removeOption("return_bill_delete");
-                                                this.removeOption("collection");
+                                                // this.removeOption("collection");
                                                 this.removeOption("tax_payment");
                                                 this.removeOption("receipt_memo");
                                                 this.removeOption("one_time_service");

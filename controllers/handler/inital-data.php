@@ -79,7 +79,7 @@
                 ),
                 array(
                     "id" => 34,
-                    "menu_name" => "Bank reconciliations",
+                    "menu_name" => "Bank",
                     "parent_id" => 146,
                     "link" => "bank-reconciliations",
                     "icon" => "",
@@ -662,19 +662,19 @@
 //                    "worker" => 1,
 //                    "system_designer" => 1
 //                ),
-//                array(
-//                    "id" => 146,
-//                    "menu_name" => "Requests",
-//                    "parent_id" => 0,
-//                    "link" => "",
-//                    "icon" => "<i class='material-icons'>alarm_on</i>",
-//                    "active" => 1,
-//                    "menu_type" => "multiple",
-//                    "admin" => 1,
-//                    "seller" => 0,
-//                    "worker" => 0,
-//                    "system_designer" => 1
-//                ),
+                array(
+                    "id" => 146,
+                    "menu_name" => "Requests",
+                    "parent_id" => 0,
+                    "link" => "",
+                    "icon" => "<i class='material-icons'>alarm_on</i>",
+                    "active" => 1,
+                    "menu_type" => "multiple",
+                    "admin" => 1,
+                    "seller" => 0,
+                    "worker" => 0,
+                    "system_designer" => 1
+                ),
 //                array(
 //                    "id" => 145,
 //                    "menu_name" => "Receipt",
@@ -1070,19 +1070,19 @@
 //                    "worker" => 0,
 //                    "system_designer" => 1
 //                ),
-//                array(
-//                    "id" => 144,
-//                    "menu_name" => "Withdrawal reconciliations",
-//                    "parent_id" => 146,
-//                    "link" => "store-withdrawal-reconciliations",
-//                    "icon" => "",
-//                    "active" => 1,
-//                    "menu_type" => "single",
-//                    "admin" => 1,
-//                    "seller" => 0,
-//                    "worker" => 0,
-//                    "system_designer" => 1
-//                ),
+                array(
+                    "id" => 144,
+                    "menu_name" => "Withdrawal",
+                    "parent_id" => 146,
+                    "link" => "store-withdrawal-reconciliations",
+                    "icon" => "",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 1,
+                    "seller" => 0,
+                    "worker" => 0,
+                    "system_designer" => 1
+                ),
 //                array(
 //                    "id" => 140,
 //                    "menu_name" => "Courier",
@@ -2533,7 +2533,9 @@
                     "options" => array(
                         array(
                             "name" => "Collection",
-                            "label" => "collection"
+                            "label" => "collection",
+                            "type" => "in",
+                            "category_name" => "Payment/collection"
                         ),
                         array(
                             "name" => "1 Referral bonus",
@@ -2547,6 +2549,7 @@
                             "name" => "3 Referral bonus",
                             "label" => "3_referral_bonus"
                         ),
+
 
                     )
 

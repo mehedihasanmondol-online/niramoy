@@ -143,7 +143,13 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
         $scope.message = "";
         $scope.start_timer();
         $scope.meeting_off_switch = 0;
-
+        $timeout(function () {
+            Models.request_sender($http,"post","add_call_payment",function (response) {
+                if (!response.status){
+                    $scope.call_end(true);
+                }
+            },["'"+$scope.join_id+"'"])
+        },30000);
 
     };
 
@@ -161,7 +167,7 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
             Models.multiple_script_loader(['templates/app/webrtc/meeting.js'],function () {
                 $timeout(function () {
                     $scope.video_area_assign();
-                    socketInitiate($scope.logged_user.user_id,function (connection) {
+                    socketInitiate($scope.logged_user.user_id,Models.logged_branch_id($rootScope), function (connection) {
                         sendUsername();
 
                     },function (event) {

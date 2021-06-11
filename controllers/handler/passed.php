@@ -6759,7 +6759,7 @@
             return $return_object;
         }
 
-        function add_call_payment($from_customer=false){
+        function add_call_payment($patient_id){
             $return_object = array(
                 "status" => 0,
                 "errors" => array(),
@@ -6791,7 +6791,7 @@
             $update_amount = 0;
             $document_type = "";
             $_REQUEST['issue_date'] = date("Y-m-d");
-            $_REQUEST['receiver_id'] = $common->logged_customer_id();
+            $_REQUEST['receiver_id'] = $retriever->get_customer_id_by_controller_id($patient_id);
             $validation = $this->validator->sms_recharge_info_validator();
             if (!$validation['status']){
                 $messages = $validation['messages'];
@@ -6811,7 +6811,7 @@
                     $_REQUEST['amount'] = array();
                     $_REQUEST['source'][] = "";
                     $_REQUEST['category_name'][] = "Service income";
-                    $_REQUEST['account_id'][] = $this->retriever->wallet_recharge_account_id();
+                    $_REQUEST['account_id'][] = $this->retriever->call_account_id();
                     $_REQUEST['amount'][] = $amount;
 
                     $_REQUEST['note'] = "Call charge";

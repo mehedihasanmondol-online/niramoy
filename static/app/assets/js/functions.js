@@ -10479,7 +10479,11 @@ Models.drug_finder = function ($http,$rootScope,options = {}) {
         element:".drug-finder",
         onChange:function () {
 
+        },
+        onInitialize:function () {
+
         }
+
     };
     Object.assign(default_options,options);
     if ($rootScope[default_options.key_name] === undefined){
@@ -10523,6 +10527,7 @@ Models.drug_finder = function ($http,$rootScope,options = {}) {
                     item.value = item.drug_id;
                     that.addOption(item);
                 }
+
                 call_back();
 
             }
@@ -10557,8 +10562,9 @@ Models.drug_finder = function ($http,$rootScope,options = {}) {
         },
         onInitialize:function () {
             let that = this;
+            default_options.onInitialize(this);
             let default_value = $(that.$input).attr("data-default-value");
-            let items  = $rootScope[default_options.key_name];
+            let items  = $rootScope[default_options.key_name].items;
             if (!items.length){
                 if (default_value !== undefined){
                     search(that,"",function () {
@@ -10693,7 +10699,7 @@ Models.controller_finder = function ($http,$rootScope,options = {}) {
         onInitialize:function () {
             let that = this;
             let default_value = $(that.$input).attr("data-default-value");
-            let items  = $rootScope[default_options.key_name];
+            let items  = $rootScope[default_options.key_name].items;
             if (!items.length){
                 if (default_value !== undefined){
                     search(that,"",function () {

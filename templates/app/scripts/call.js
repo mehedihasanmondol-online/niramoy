@@ -13,6 +13,7 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
         disconnect: document.getElementById("disconnect"),
         receiving: document.getElementById("receiving"),
         vibration: document.getElementById("vibration"),
+        balance: document.getElementById("balance"),
     };
     $scope.player_off = function(){
         $scope.player_switch = 0;
@@ -20,6 +21,7 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
             $scope.players[key].pause();
             $scope.players[key].currentTime = 0;
             $scope.players[key].load();
+            
         }
     };
     $scope.player_on = function(player_name, repeat_time=1,call_back=function () {}){
@@ -78,7 +80,7 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
         },1000);
     };
 
-    $scope.call_ringing = function(){
+    $scope.call_ringing = function(branch_id){
         Models.request_sender($http,"get","call_possibility_check",function (response) {
             if (response.status){
                 $scope.player_on("ringing",20,function () {
@@ -88,9 +90,13 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
                 $scope.ringing = 1;
             }
             else{
-                $rootScope.call_switch = 0;
+                $scope.message = "Insufficient balance!";
+                $scope.player_on("balance",1,function () {
+                    $scope.call_reject(false);
+                });
+
             }
-        },["'"+$rootScope.receiver_id+"'"]);
+        },["'"+$rootScope.receiver_id+"'","'"+branch_id+"'"]);
 
     };
 
@@ -150,16 +156,17 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
                 $timeout(function () {
                     $scope.video_area_assign();
                     $scope.ringing = 1;
-                    socketInitiate($scope.logged_user.member_id,$rootScope.receiver_id,function (connection) {
+                    socketInitiate($scope.logged_user.user_id,$rootScope.receiver_id,function (connection) {
                         Models.request_sender($http,"get","controllers_by_user_id",function (response) {
                             if (response.find_data !== undefined){
                                 $scope.receiver_info = response.find_data[0];
                             }
                         },["'"+$rootScope.receiver_id+"'"]);
 
-                        $scope.$applyAsync(function () {
-                            $scope.call_ringing();
-                        })
+                        sendData({
+                            type:'get_branch',
+                        });
+
                     },
                         function (event) {
                             const response_data = JSON.parse(event.data);
@@ -175,6 +182,12 @@ app.register.controller("call",['$scope','$http','$rootScope','service','$locati
                                     $scope.call_end(false);
                                 })
                             }
+                            else if (response_data.type === "branch"){
+                                $scope.$applyAsync(function () {
+                                    $scope.call_ringing(response_data.branch_id);
+                                })
+                            }
+
                             else if (response_data.type === "call_reject"){
 
                                 $scope.$applyAsync(function () {

@@ -7,6 +7,7 @@ var $document_card,
     $invoice_add_btn,
     $invoice_edit_btn,
     $rootScope;
+
 altair_documents  = {
     init: function($http,$scope,copy_list_side_bar=function () {}) {
         $rootScope = $scope.root;
@@ -249,7 +250,6 @@ altair_documents  = {
                         first_complain.find("[name='complain[]']").eq(0).focus();
 
                         Models.request_sender($http,"get","get_user_documents",function (response) {
-                            console.log(response);
                             if (response.find_data !== undefined){
                                 if (response.find_data.length){
                                     $(".number-of-suggest").text(response.find_data.length);
@@ -347,6 +347,37 @@ altair_documents  = {
         function load_drug_selectize(){
             Models.drug_finder($http,$rootScope,{
                 key_name:"document_drug",
+                onInitialize:function(instance){
+                    let service_item_elem = $(instance.$input).closest(".service-item");
+                    let tag_create_rule = function(input) {
+                        if (!this.items.length){
+                            return {
+                                value: input,
+                                label: input
+                            }
+                        }
+                        else{
+                            return false;
+                        }
+
+                    };
+
+                    Models.tags_maker(service_item_elem.find("[name='drug_type[]']"),{
+                        "placeholder": "Drug type",
+                        create: tag_create_rule,
+                        maxItems:1
+                    });
+                    Models.tags_maker(service_item_elem.find("[name='strength[]']"),{
+                        "placeholder": "Strength",
+                        create: tag_create_rule,
+                        maxItems:1
+                    });
+                    Models.tags_maker(service_item_elem.find("[name='serving_type[]']"),{
+                        "placeholder": "Serving type",
+                        create: tag_create_rule,
+                        maxItems:1
+                    });
+                },
                 onChange:function (value,instance) {
                     let service_item_elem = $(instance.$input).closest(".service-item");
                     let options = Models.get_list_from_selectize(instance);
@@ -365,38 +396,56 @@ altair_documents  = {
                             item.value = item.drug_type;
                             drug_type_sources.push(item);
                         }
+                        let serving_types = [
+                            {
+                                value:"Day",
+                                label:"Day",
+                            },
+                            {
+                                value:"Month",
+                                label:"Month",
+                            },
+                            {
+                                value:"To be continue",
+                                label:"To be continue",
+                            },
+
+                        ];
 
                         service_item_elem.find("[name='drug_name[]']").val(filter.name);
-                        UIkit.autocomplete(service_item_elem.find("[name='drug_type[]']").closest("div").addClass("uk-autocomplete"),{
-                            source:drug_type_sources,
-                            minLength:1,
-                            delay:1
-                        });
-                        UIkit.autocomplete(service_item_elem.find("[name='strength[]']").closest("div").addClass("uk-autocomplete"),{
-                            source:strengths,
-                            minLength:1,
-                            delay:1
-                        });
-                        UIkit.autocomplete(service_item_elem.find("[name='serving_type[]']").closest("div").addClass("uk-autocomplete"),{
-                            source:[
-                                {
-                                    value:"Day",
-                                },
-                                {
-                                    value:"Month",
-                                },
-                                {
-                                    value:"To be continue",
-                                },
 
-                            ],
-                            minLength:1,
-                            delay:1
-                        });
+                        let drug_type_instance = Models.get_selectize_instance(service_item_elem.find("[name='drug_type[]']"));
+                        let strength_instance = Models.get_selectize_instance(service_item_elem.find("[name='strength[]']"));
+                        let serving_type_instance = Models.get_selectize_instance(service_item_elem.find("[name='serving_type[]']"));
 
+                        if (drug_type_instance){
+                            drug_type_instance.clearOptions();
+                            for (let item of drug_type_sources) {
+                                drug_type_instance.addOption(item);
+                            }
+
+                            drug_type_instance.setValue(filter.last_update['drug_type']);
+                        }
+                        if (strength_instance){
+                            strength_instance.clearOptions();
+                            for (let item of strengths) {
+                                strength_instance.addOption(item);
+                            }
+                            strength_instance.setValue(filter.last_update['strength']);
+                        }
+
+                        if (serving_type_instance){
+                            serving_type_instance.clearOptions();
+                            for (let item of serving_types) {
+                                serving_type_instance.addOption(item);
+                            }
+                            serving_type_instance.setValue(filter.last_update['serving_type']);
+                        }
+                        console.log(filter.last_update);
                         let filed_names = [
-                            "strength","drug_type","frequency","serving","serving_type","note"
+                            "frequency","note",'serving'
                         ];
+
                         for (let key of filed_names){
                             service_item_elem.find("[name='"+key+"[]']").val(filter.last_update[key]);
                         }

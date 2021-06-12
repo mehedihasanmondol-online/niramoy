@@ -3513,10 +3513,35 @@
                             ":creator" => $logged_user_id,
                         );
 
+                        $join_new_names = $common->sql_in_maker($_REQUEST['drug_name']);
+                        $new_check_sql = " where name in($join_new_names) and (drugs.user_id = :user_id or drugs.global = :global) and active != :delete";
+                        $new_check_data = $common->retriever("drugs","name,drug_id",$new_check_sql,array(
+                            ":user_id" => $logged_user_id,
+                            ":global" => 1,
+                            ":delete" => 2,
+                        ),true);
+
+                        foreach($_REQUEST['drug_id'] as $index => $drug_id){
+                            $drug_name = $_REQUEST['drug_name'][$index];
+                            $check = $common->filter_in_array($new_check_data,array(
+                                "name" => $drug_name
+                            ),false,false,false,true);
+                            if ($check){
+                                $_REQUEST['drug_id'][$index] = $check['drug_id'];
+                            }
+                        }
+
                         $new_items = array();
+
+                        $new_item_names = array();
 
                         $new_drug_types = array();
                         $new_drug_strengths = array();
+
+                        $old_drug_types = array();
+                        $old_drug_strengths = array();
+                        $old_drugs = array();
+
                         /// prescription new items entries data
                         foreach ($_REQUEST['drug_id'] as $index => $drug_id){
                             $strength = $_REQUEST['strength'][$index];
@@ -3548,11 +3573,163 @@
                                 );
                                 $new_drug_types[] = $drug_type;
                                 $new_drug_strengths[] = $strength;
+                                $new_item_names[] = $drug_name;
+                            }
+                            else{
+                                $old_drug_types[] = $drug_type;
+                                $old_drug_strengths[] = $strength;
+                                $old_drugs[] = array(
+                                    "drug_id" => $drug_id,
+                                    "drug_type" => $drug_type,
+                                    "strength" => $strength
+                                );
                             }
                         }
 
+                        /// old drug new type,strength add
+                        $tag_types = $common->sql_in_maker(array("drug_type","strength"));
+                        $join_tags = $common->sql_in_maker(array_merge($old_drug_types,$old_drug_strengths));
+                        $before_tag_for_old_drugs = $common->retriever("tags","*","where type in($tag_types) and tag in($join_tags) and active != :delete",array(
+                            ":delete" => 2
+                        ),true);
+
+                        $new_tag_entries = array();
+
+                        foreach ($old_drugs as $index => $drug){
+                            $drug_type = $drug['drug_type'];
+                            $strength = $drug['strength'];
+                            $filter = $common->filter_in_array($before_tag_for_old_drugs,array(
+                                "type" => "drug_type",
+                                "tag" => $drug_type
+                            ),false);
+                            if (!$filter){
+                                $new_tag_entries[] = array(
+                                    ":tag" => $drug_type,
+                                    ":type" => "drug_type",
+                                    ":user_id" => $logged_user_id,
+                                    ":active" => 1,
+                                    ":time" => $time,
+
+                                );
+                            }
+
+                            $filter = $common->filter_in_array($before_tag_for_old_drugs,array(
+                                "type" => "strength",
+                                "tag" => $strength
+                            ),false);
+                            if (!$filter){
+                                $new_tag_entries[] = array(
+                                    ":tag" => $strength,
+                                    ":type" => "strength",
+                                    ":user_id" => $logged_user_id,
+                                    ":active" => 1,
+                                    ":time" => $time,
+
+                                );
+                            }
+
+                        }
+                        $new_tag_columns = "tag,type,user_id,active,time";
+                        $new_tag_values = ":tag,:type,:user_id,:active,:time";
+
+                        if ($new_tag_entries){
+                            $send = $common->creator("tags",$new_tag_columns,$new_tag_values,$new_tag_entries,true);
+                            if ($send){
+                                $before_tag_for_old_drugs = $common->retriever("tags","*","where type in($tag_types) and tag in($join_tags) and active != :delete",array(
+                                    ":delete" => 2
+                                ),true);
+
+                            }
+                            else{
+                                $return_object['errors'][] = "New data send failed";
+                            }
+                        }
+
+                        $new_drug_type_entries = array();
+                        $new_drug_strength_entries = array();
+                        $join_drug_ids = $common->sql_in_maker($_REQUEST['drug_id']);
+                        $before_old_drug_types = $common->retriever("drug_types","tags.id,tags.tag","
+                        left join tags on tags.id = drug_types.drug_type 
+                        where drug_types.drug_id in($join_drug_ids) and drug_types.active != :delete",array(
+                            ":delete" => 2,
+                        ),true);
+
+                        $before_old_drug_strengths = $common->retriever("drug_strengths","tags.id,tags.tag","
+                        left join tags on tags.id = drug_strengths.strength 
+                        where drug_strengths.drug_id in($join_drug_ids) and drug_strengths.active != :delete",array(
+                            ":delete" => 2,
+                        ),true);
+
+                        foreach ($old_drugs as $index => $drug){
+                            $drug_id = $drug['drug_id'];
+                            $drug_type = $drug['drug_type'];
+                            $strength = $drug['strength'];
+                            $exist = $common->filter_in_array($before_old_drug_strengths,array(
+                                "tag" => $drug['drug_type'],
+                                "drug_id" => $drug_id
+                            ),false);
+                            if (!$exist){
+                                $filter = $common->filter_in_array($before_tag_for_old_drugs,array(
+                                    "type" => "drug_type",
+                                    "tag" => $drug_type
+                                ),false);
+                                if ($filter){
+                                    $new_drug_type_entries[] = array(
+                                        ":drug_id" => $drug_id,
+                                        ":time" => $time,
+                                        ":drug_type" => $filter['id'],
+                                        ":active" => 1,
+
+                                    );
+                                }
+                            }
+
+
+                            $exist = $common->filter_in_array($before_old_drug_types,array(
+                                "tag" => $drug['strength'],
+                                "drug_id" => $drug_id
+                            ),false);
+
+
+                            if (!$exist){
+                                $filter = $common->filter_in_array($before_tag_for_old_drugs,array(
+                                    "type" => "strength",
+                                    "tag" => $strength
+                                ),false);
+                                if ($filter){
+                                    $new_drug_strength_entries[] = array(
+                                        ":drug_id" => $drug_id,
+                                        ":time" => $time,
+                                        ":strength" => $filter['id'],
+                                        ":active" => 1,
+
+                                    );
+                                }
+                            }
+                        }
+
+                        if($new_drug_strength_entries){
+                            $columns = "drug_id,time,active,strength";
+                            $values = ":drug_id,:time,:active,:strength";
+                            $send = $common->creator("drug_strengths",$columns,$values,$new_drug_strength_entries,true);
+
+                        }
+
+
+
+                        if($new_drug_type_entries){
+                            $columns = "drug_id,time,active,drug_type";
+                            $values = ":drug_id,:time,:active,:drug_type";
+                            $send = $common->creator("drug_types",$columns,$values,$new_drug_type_entries,true);
+
+                        }
+
+                        /// end old drug new type,strength add
+
+
 //                        echo "<pre>";
 //                        print_r($new_items);
+
                         if ($new_items){
                             $tag_types = $common->sql_in_maker(array("drug_type","strength"));
                             $join_tags = $common->sql_in_maker(array_merge($new_drug_strengths,$new_drug_types));
@@ -6775,6 +6952,9 @@
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
+
+
+
 //            $return_object['data'] = $_REQUEST;
 
 
@@ -6785,13 +6965,30 @@
             if (isset($_REQUEST['branch_id'])){
                 $logged_branch_id = $_REQUEST['branch_id'];
             }
+
             $device = $user_cookies['device'];
             /// define some variable
             $id_maker = $member_id_maker = $user_id = $member_id = "";
             $update_amount = 0;
             $document_type = "";
+
+            $chamber_info = $this->common->retriever('branches',"consultation_fee",
+                "where incharge_person=:incharge_person and branch_id=:branch_id",
+                array(
+                    ":branch_id" => $logged_branch_id,
+                    ":incharge_person" => $logged_user_id
+                ));
+
+            $payment_amount = 0;
+            if ($chamber_info){
+                $payment_amount = $chamber_info['consultation_fee'];
+            }
+
             $_REQUEST['issue_date'] = date("Y-m-d");
             $_REQUEST['receiver_id'] = $retriever->get_customer_id_by_controller_id($patient_id);
+            $_REQUEST['document_type'] = "service";
+            $_REQUEST['document_sub_type'] = 'one_time_service';
+            $_REQUEST['amount'] = $payment_amount;
             $validation = $this->validator->sms_recharge_info_validator();
             if (!$validation['status']){
                 $messages = $validation['messages'];
@@ -6805,7 +7002,7 @@
                     $return_object['errors'][] = "Document data not set";
                 }
                 else{
-                    $call_sub_type = "one_time_service";
+                    $call_sub_type = $_REQUEST['document_sub_type'];
 
                     $amount = $_REQUEST['amount'];
                     $_REQUEST['amount'] = array();
@@ -6813,10 +7010,7 @@
                     $_REQUEST['category_name'][] = "Service income";
                     $_REQUEST['account_id'][] = $this->retriever->call_account_id();
                     $_REQUEST['amount'][] = $amount;
-
                     $_REQUEST['note'] = "Call charge";
-                    $_REQUEST['document_type'] = "service";
-                    $_REQUEST['document_sub_type'] = $call_sub_type;
                     $_REQUEST['user_balance_adjustment'] = 1;
                     $service_generate = $this->add_service();
                     if (!$service_generate['status']){
@@ -6825,22 +7019,6 @@
                         $return_object['errors'] = array_merge($return_object['errors'],$service_errors);
                         $return_object['messages'] = array_merge($return_object['messages'],$service_messages);
                     }
-                    else{
-                        $_REQUEST['amount'] = $amount;
-                        $_REQUEST['bank_type'] = 'self';
-                        $_REQUEST['payment_mode'] = 'self';
-                        $self_bank = $retriever->self_payment_bank_cash();
-                        if ($self_bank){
-                            $_REQUEST['bank_id'] = $self_bank['bank_id'];
-                        }
-
-                        $_REQUEST['document_row_id'] = $service_generate['data']['id'];
-                        $payment = $this->payment();
-                        if (!$payment['status']){
-                            $return_object = $common->merge_return_objects($return_object,$payment);
-                        }
-                    }
-
                 }
             }
 

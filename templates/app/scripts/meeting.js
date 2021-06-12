@@ -15,6 +15,7 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
         busy: document.getElementById("busy"),
         disconnect: document.getElementById("disconnect"),
         receiving: document.getElementById("receiving"),
+        balance: document.getElementById("balance"),
     };
     $scope.player_off = function(){
         $scope.player_switch = 0;
@@ -103,7 +104,7 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
     $scope.online_status_assign = function(){
         Models.request_sender($http,"update","online_status_assign",function (response) {
 
-        },[$scope.logged_user.user_id],{pre_loader:false});
+        },["'"+$scope.logged_user.user_id+"'"],{pre_loader:false});
     };
 
     $scope.start_meeting = function(){
@@ -144,12 +145,15 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
         $scope.start_timer();
         $scope.meeting_off_switch = 0;
         $timeout(function () {
-            Models.request_sender($http,"post","add_call_payment",function (response) {
-                if (!response.status){
-                    $scope.call_end(true);
-                }
-            },["'"+$scope.join_id+"'"])
-        },30000);
+            if ($scope.call_on){
+                Models.request_sender($http,"post","add_call_payment",function (response) {
+                    if (!response.status){
+                        $scope.call_end(true);
+                    }
+                },["'"+$scope.join_id+"'"])
+            }
+
+        },5000);
 
     };
 
@@ -180,8 +184,8 @@ app.register.controller("meeting",['$scope','$http','$rootScope','service','$loc
                         else if (response_data.type === "incoming_call"){
                             const join_id = response_data.join_id;
                             Models.request_sender($http,"get","controllers_by_user_id",function (response) {
-                                if (response.find_data !== undefined){
-                                    $scope.caller_info = Models.filter_in_array(response.find_data,{member_id:join_id});
+                                if (response.find_data !== undefined && response.find_data.length){
+                                    $scope.caller_info = response.find_data[0];
                                     if ($scope.caller_info){
                                         $scope.$applyAsync(function () {
                                             $scope.ringing = 1;

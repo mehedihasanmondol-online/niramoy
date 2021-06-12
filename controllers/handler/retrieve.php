@@ -2030,7 +2030,7 @@
                                         ":delete" => 2
                                     ),true);
 
-
+                                    $time = $common->custom_time();
                                     foreach ($get_data as $index => $user){
                                         $sps = array();
                                         $filter = $common->filter_in_array($specialities,array(
@@ -2042,6 +2042,9 @@
                                         }
 
                                         $get_data[$index]['speciality'] = join(", ",$sps);
+                                        if ($user['online_expire'] < $time){
+                                            $get_data[$index]['online'] = 0;
+                                        }
                                     }
 
                                 }
@@ -10336,7 +10339,7 @@
             return $info;
         }
 
-        function call_possibility_check($doctor_id){
+        function call_possibility_check($doctor_id,$branch_id){
             $info = array(
                 'status' => 0,
                 'errors' => array(),
@@ -10346,7 +10349,12 @@
             $account_info = $this->get_customer_by_controller($logged_user_id);
             if ($account_info){
                 $info['balance'] = $account_info['balance'];
-                $doctor_info = $this->simple_controller_info($doctor_id,'consultation_fee');
+                $doctor_info = $this->common->retriever('branches',"consultation_fee",
+                    "where incharge_person=:incharge_person and branch_id=:branch_id",
+                    array(
+                        ":branch_id" => $branch_id,
+                        ":incharge_person" => $doctor_id
+                    ));
                 if ($doctor_info){
                     if ($doctor_info['consultation_fee'] <= $account_info['balance']){
                         $info['status'] = 1;

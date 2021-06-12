@@ -129,11 +129,19 @@ app.register.controller("controllers-contact-list",['$scope','$http','$rootScope
         $scope.online_status_check = function (user_ids) {
             Models.request_sender($http,"get","online_status_check",function (response) {
                 if (response.find_data !== undefined){
-                    for (let check_user of response.find_data){
+                    for (let user_id of user_ids){
+                        let check_user = Models.filter_in_array(response.find_data,{user_id:user_id}) || {
+                            user_id:user_id,
+                            online:0
+                        };
                         let index_number = Models.index_number($scope.rows,"user_id",check_user.user_id);
                         if (index_number !== -1){
                             $scope.rows[index_number].online = check_user.online;
                         }
+                        else{
+                            $scope.rows[index_number].online = 0;
+                        }
+
                     }
                 }
             },["'"+user_ids+"'"],{pre_loader:false});

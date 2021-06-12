@@ -1,23 +1,22 @@
 const Socket = require("websocket").server
 const http = require("https")
-var fs = require('fs');
+const fs = require('fs');
 let candidate_count = 0;
 
 let https_key = 'ssl_certificates/windows/server.key';
 let https_crt = 'ssl_certificates/windows/server.crt';
+let dataRecordServer = 'http://niramoy-localhost.com/';
 if (typeof process.env.rtcHttpsKey !== 'undefined'){
-    // https_key = '/home/admin/web/schools.care/public_html/templates/app/webrtc/ssl_certificates/linux/ssl.schools.care.key';
     https_key = process.env.rtcHttpsKey;
 }
 if (typeof process.env.rtcHttpsCRT !== 'undefined'){
-    // https_crt = '/home/admin/web/schools.care/public_html/templates/app/webrtc/ssl_certificates/linux/ssl.schools.care.crt';
     https_crt = process.env.rtcHttpsCRT;
 }
+if (typeof process.env.dataRecordServer !== 'undefined'){
+    dataRecordServer = process.env.dataRecordServer;
+}
 
-// https_key = '/home/admin/web/schools.care/public_html/templates/app/webrtc/ssl_certificates/linux/ssl.schools.care.key';
-// https_crt = '/home/admin/web/schools.care/public_html/templates/app/webrtc/ssl_certificates/linux/ssl.schools.care.crt';
-
-var ssl_options = {
+const ssl_options = {
     key: fs.readFileSync(https_key),
     cert: fs.readFileSync(https_crt),
 
@@ -36,6 +35,9 @@ server.listen(3000, () => {
 //     // put logic here to detect whether the specified origin is allowed.
 //     return true;
 // }
+const agent = new http.Agent({
+    rejectUnauthorized: false
+});
 
 const webSocket = new Socket({
     httpServer: server,
@@ -164,6 +166,7 @@ webSocket.on('request', (req) => {
                 }, user.conn)
 
                 break
+
             case "send_candidate":
                 if (user == null) {
                     return
@@ -173,6 +176,18 @@ webSocket.on('request', (req) => {
                     type: "candidate",
                     candidate: data.candidate
                 }, user.conn);
+                break
+
+            case "get_branch":
+                if (user == null) {
+                    return
+                }
+
+                sendData({
+                    type: "branch",
+                    branch_id: user.meeting_branch_id
+                }, connection)
+
                 break
 
             case "join_request":
@@ -270,4 +285,23 @@ function findUser(meeting_username) {
 }
 function index_number(obj,key_name,value){
     return obj.map(function(e) { return e[key_name]; }).indexOf(value);
+}
+
+async function postData(url = '', data = {}) {
+    // Default options are marked with *
+    const response = await fetchApi(url, {
+        method: 'POST', // *GET, POST, PUT, DELETE, etc.
+        mode: 'cors', // no-cors, *cors, same-origin
+        cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+        credentials: 'same-origin', // include, *same-origin, omit
+        headers: {
+            'Content-Type': 'application/json'
+            // 'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        httpsAgent: agent,
+        redirect: 'follow', // manual, *follow, error
+        referrerPolicy: 'no-referrer', // no-referrer, *no-referrer-when-downgrade, origin, origin-when-cross-origin, same-origin, strict-origin, strict-origin-when-cross-origin, unsafe-url
+        body: JSON.stringify(data) // body data type must match "Content-Type" header
+    });
+    return response.json(); // parses JSON response into native JavaScript objects
 }

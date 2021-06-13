@@ -2721,7 +2721,8 @@ footer h3 {
 		font-size: 25px;
 	}
 	.categories .item h3 {
-		font-size: 30px !important;
+		font-size: 20px !important;
+		line-height: 20px;
 	}
 	.grand-footer-div .uk-navbar-flip {
 		float: none;

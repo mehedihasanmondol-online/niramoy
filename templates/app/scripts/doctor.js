@@ -2,8 +2,33 @@
 app.register.controller("profile",['$scope','$http','$rootScope','service','$location','$route','$timeout','$routeParams',function ($scope,$http,$rootScope,service,$location,$route,$timeout,$routeParams) {
     Models.get_basic_info($http,$rootScope,function () {
         let member_id = $routeParams.member_id;
+
+
         Models.request_sender($http,"get","controller_info",function (data) {
             $scope.user = data;
+
+            $scope.online_status_check = function (user_id) {
+                Models.request_sender($http,"get","online_status_check",function (response) {
+                    if (response.find_data !== undefined){
+                        let check_user = Models.filter_in_array(response.find_data,{user_id:user_id}) || {
+                            user_id:user_id,
+                            online:0
+                        };
+                        $scope.user.online = check_user.online;
+                    }
+                },["'"+user_id+"'"],{pre_loader:false});
+            };
+
+            $scope.online_status_check($scope.user.user_id);
+            let checker = setInterval(function () {
+                $scope.online_status_check($scope.user.user_id);
+            },5000);
+            Models.intervals.push({
+                key:"online_status_check",
+                id:checker
+            });
+
+
             // console.log(data);
             // reformat joining date for date picker
             let joining_date = $scope.user.joining_date;

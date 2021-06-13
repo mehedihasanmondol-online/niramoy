@@ -21,6 +21,7 @@
                             </div>
                             <div class="uk-width-medium-1-2">
                                 <h1 class="heading_b uk-text-uppercase">((user.name))</h1>
+                                <a href="#" data-ng-click="call_on( ((basic_info.logged_user.user_id)),((user.user_id)) )" class="md-btn uk-margin-top-30 default-bg theme-round-border ((user.online | if : '' : '1' : 'disabled'))" style="" ><i class="material-icons default-icon-color">videocam</i> Call now</a>
                                 <span class="uk-text-muted" ng-if="user.expert !== ''">((user.expert))</span>
 
                                 <div class="uk-margin-large-top">

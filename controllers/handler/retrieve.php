@@ -316,7 +316,7 @@
                         $branch_ids[] = $branch['value'];
                     }
                     $join_branch_ids = $this->common->sql_in_maker($branch_ids);
-                    $branches = $this->common->retriever("branches","branch_id,name,address,contact_number,banner,logo","where branch_id in($join_branch_ids) and active = :active",array(
+                    $branches = $this->common->retriever("branches","branch_id,name,address,contact_number,banner,logo,consultation_fee","where branch_id in($join_branch_ids) and active = :active",array(
                         ":active" => 1
                     ),true);
                     $service_times = $this->common->retriever("branch_service_times","*","where branch_id in($join_branch_ids) and user_id = :user_id and active != :delete order by start_time asc",array(

@@ -60,6 +60,7 @@
                                     <div class="uk-width-medium-10-10">
 
                                         ((time_info.start_time_12_format)) to ((time_info.end_time_12_format))
+                                        <p class="uk-text-success uk-margin-top">Consultation fee: ((row.consultation_fee)) ((currency))</p>
                                     </div>
                                     <div class="uk-width-medium-10-10">
                                         <button class="md-btn md-btn-primary ((time_info.available | if : '' : '' : 'disabled'))"   data-ng-click="book_appointment($event)" data-branch-id="((row.branch_id))" data-user-id="((user.user_id))" data-time-range="((time_info.start_time))to((time_info.end_time))">

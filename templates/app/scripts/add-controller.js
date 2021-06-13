@@ -53,7 +53,7 @@ app.register.controller("add_controller",['$scope','$http','$rootScope','service
             if ($scope.controller_type === "admin"){
                 $scope.access_menus_switch = 1;
                 $scope.permission_parts_switch = 1;
-                $scope.permission_branches_switch = 1;
+                // $scope.permission_branches_switch = 1;
                 $scope.device_permission = 1;
             }
             else if ($scope.controller_type === "worker"){
@@ -94,7 +94,7 @@ app.register.controller("add_controller",['$scope','$http','$rootScope','service
                             Models.tree_script_loader(function () {
                                 altair_tree.tree_a();
                                 altair_tree.tree_a(".access-permission-parts");
-                                altair_tree.tree_a(".access-permission-branches");
+                                // altair_tree.tree_a(".access-permission-branches");
                             });
 
                         });
@@ -267,7 +267,7 @@ app.register.controller("add_controller",['$scope','$http','$rootScope','service
                     ];
                     others.fancy_tree = tree;
                 }
-                if ($scope.controller_type === "worker" || $scope.controller_type === "admin"){
+                if ($scope.controller_type === "worker"){
                     // if multiple branch switch off . the branch selector hidden
                     let multiple_branch_setting = Models.software_setting_by_key("multiple_branch",$rootScope);
                     if(multiple_branch_setting){

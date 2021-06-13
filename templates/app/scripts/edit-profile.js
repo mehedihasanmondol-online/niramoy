@@ -170,7 +170,7 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
                 if ($scope.controller_type === "admin"){
                     $scope.access_menus_switch = 1;
                     $scope.permission_parts_switch = 1;
-                    $scope.permission_branches_switch = 1;
+                    // $scope.permission_branches_switch = 1;
                     if (Models.permission_of_part("reset_device_information",$rootScope)){
                         $scope.device_permission = 1;
                     }
@@ -230,18 +230,20 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
                                         }
 
                                     }
+                                    if ($scope.controller_type !== "admin"){
+                                        //// initial checked items for access menus
+                                        let permission_branches = $scope.user.permission_branches;
 
-                                    //// initial checked items for access menus
-                                    let permission_branches = $scope.user.permission_branches;
+                                        let tree = $(".access-permission-branches").fancytree("getTree");
+                                        for (let x of permission_branches) {
+                                            let node = tree.getNodeByKey(x.value);
+                                            if (node && !node.children){
+                                                node.setSelected(true);
+                                            }
 
-                                    let tree = $(".access-permission-branches").fancytree("getTree");
-                                    for (let x of permission_branches) {
-                                        let node = tree.getNodeByKey(x.value);
-                                        if (node && !node.children){
-                                            node.setSelected(true);
                                         }
-
                                     }
+
 
 
                                 }
@@ -318,7 +320,7 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
                 }
 
                 // if ($scope.controller_type === "worker" || $scope.controller_type === "admin" || $scope.controller_type === "seller"){
-                if ($scope.controller_type === "worker" || $scope.controller_type === "admin"){
+                if ($scope.controller_type === "worker"){
                     // if multiple branch switch off . the branch selector hidden
                     let multiple_branch_setting = Models.software_setting_by_key("multiple_branch",$rootScope);
                     if(multiple_branch_setting){

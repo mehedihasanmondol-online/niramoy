@@ -454,8 +454,9 @@
                     $return_object['permission_branches'] = $data_for_entry;
                 }
             }
+
             //// check branch or access menu available or not
-            if($controller_type == "admin" or $controller_type == "worker"){
+            if($controller_type == "worker"){
                 if (!$same_user){
                     $multiple_branch = $software_info['multiple_branch'];
                     if ($multiple_branch){

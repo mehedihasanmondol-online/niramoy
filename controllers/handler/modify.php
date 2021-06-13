@@ -540,82 +540,85 @@
                                                 }
                                             }
 
-                                            $software_info = $this->retriever->software_info();
-                                            $multiple_branch = $software_info['multiple_branch'];
-                                            if ($multiple_branch){
-                                                /// permission parts
-                                                if (isset($validation['permission_branches'])){
-                                                    $parts_data = $validation['permission_branches'];
-                                                    // set the user id in permission parts
-                                                    $i = 0;
-                                                    $selected_ids = array();
-                                                    foreach ($parts_data as $item){
-                                                        $selected_ids[] = "'".$item[':value']."'";
-                                                        $parts_data[$i][":user_id"] = $user_id;
-                                                        $i++;
-                                                    }
-
-                                                    /// check all menu id exist/assigned in permission parts
-                                                    /// send new data for not existence accesses
-                                                    $join = join(",",$selected_ids);
-                                                    $check_sql = "where user_id=:user_id and type=:type and type_option=:type_option and value in ($join)";
-                                                    $check_sql_data = array(
-                                                        ":user_id" => $user_id,
-                                                        ":type" => "permission_branch",
-                                                        ":type_option" => "admin"
-                                                    );
-                                                    $check_finder = $this->common->retriever("accesses","value",$check_sql,$check_sql_data,true);
-                                                    $new_entries = array();
-                                                    foreach ($parts_data as $menu_info){
-                                                        $menu_id = $menu_info[":value"];
-                                                        $filter_keys = array(
-                                                            "value" => $menu_id
-                                                        );
-                                                        $check_in_finder = $common->filter_in_array($check_finder,$filter_keys,false);
-                                                        if (!$check_in_finder){
-
-                                                            $new_object = array(
-                                                                ":user_id" => $user_id,
-                                                                ":type" => "permission_branch",
-                                                                ":type_option" => "admin",
-                                                                ":value" => $menu_id,
-                                                                ":active" => 0,
-                                                                ":time" => $common->custom_time()
-                                                            );
-                                                            $new_entries[] = $new_object;
+                                            if ($controller_type != "admin"){
+                                                $software_info = $this->retriever->software_info();
+                                                $multiple_branch = $software_info['multiple_branch'];
+                                                if ($multiple_branch){
+                                                    /// permission parts
+                                                    if (isset($validation['permission_branches'])){
+                                                        $parts_data = $validation['permission_branches'];
+                                                        // set the user id in permission parts
+                                                        $i = 0;
+                                                        $selected_ids = array();
+                                                        foreach ($parts_data as $item){
+                                                            $selected_ids[] = "'".$item[':value']."'";
+                                                            $parts_data[$i][":user_id"] = $user_id;
+                                                            $i++;
                                                         }
-                                                    }
-                                                    if ($new_entries){
-                                                        $columns = "user_id,type,type_option,value,time,active";
-                                                        $values = ":user_id,:type,:type_option,:value,:time,:active";
+
+                                                        /// check all menu id exist/assigned in permission parts
+                                                        /// send new data for not existence accesses
+                                                        $join = join(",",$selected_ids);
+                                                        $check_sql = "where user_id=:user_id and type=:type and type_option=:type_option and value in ($join)";
+                                                        $check_sql_data = array(
+                                                            ":user_id" => $user_id,
+                                                            ":type" => "permission_branch",
+                                                            ":type_option" => "admin"
+                                                        );
+                                                        $check_finder = $this->common->retriever("accesses","value",$check_sql,$check_sql_data,true);
+                                                        $new_entries = array();
+                                                        foreach ($parts_data as $menu_info){
+                                                            $menu_id = $menu_info[":value"];
+                                                            $filter_keys = array(
+                                                                "value" => $menu_id
+                                                            );
+                                                            $check_in_finder = $common->filter_in_array($check_finder,$filter_keys,false);
+                                                            if (!$check_in_finder){
+
+                                                                $new_object = array(
+                                                                    ":user_id" => $user_id,
+                                                                    ":type" => "permission_branch",
+                                                                    ":type_option" => "admin",
+                                                                    ":value" => $menu_id,
+                                                                    ":active" => 0,
+                                                                    ":time" => $common->custom_time()
+                                                                );
+                                                                $new_entries[] = $new_object;
+                                                            }
+                                                        }
+                                                        if ($new_entries){
+                                                            $columns = "user_id,type,type_option,value,time,active";
+                                                            $values = ":user_id,:type,:type_option,:value,:time,:active";
+                                                            try{
+                                                                $send = $common->creator("accesses",$columns,$values,$new_entries,true);
+                                                                if (!$send){
+                                                                    $return_object['errors'][] = "New entry failed for permission branches";
+                                                                }
+                                                            }catch (Exception $exception){
+                                                                $return_object['errors'][] = "permission branches new entry failed for ".$exception->getMessage();
+                                                            }
+
+                                                        }
+                                                        $sql = "active=:active,time=:time where user_id=:user_id and type=:type and type_option=:type_option 
+                                                    and value=:value";
                                                         try{
-                                                            $send = $common->creator("accesses",$columns,$values,$new_entries,true);
+                                                            $send = $common->modifier("accesses",$sql,$parts_data,true);
                                                             if (!$send){
-                                                                $return_object['errors'][] = "New entry failed for permission branches";
+                                                                $return_object['errors'][] = "permission branches data send fail!";
                                                             }
                                                         }catch (Exception $exception){
-                                                            $return_object['errors'][] = "permission branches new entry failed for ".$exception->getMessage();
+                                                            $return_object['errors'][] = "permission branches error for ".$exception->getMessage();
+                                                        }
+                                                    }
+                                                    else{
+                                                        if ($controller_type != "seller"){
+                                                            $return_object['errors'][] = "permission branches not set";
                                                         }
 
                                                     }
-                                                    $sql = "active=:active,time=:time where user_id=:user_id and type=:type and type_option=:type_option 
-                                                    and value=:value";
-                                                    try{
-                                                        $send = $common->modifier("accesses",$sql,$parts_data,true);
-                                                        if (!$send){
-                                                            $return_object['errors'][] = "permission branches data send fail!";
-                                                        }
-                                                    }catch (Exception $exception){
-                                                        $return_object['errors'][] = "permission branches error for ".$exception->getMessage();
-                                                    }
-                                                }
-                                                else{
-                                                    if ($controller_type != "seller"){
-                                                        $return_object['errors'][] = "permission branches not set";
-                                                    }
-
                                                 }
                                             }
+
 
 
                                         }

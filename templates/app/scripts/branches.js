@@ -6,10 +6,12 @@ app.register.controller("branches",['$scope','$http','$rootScope','service','$lo
     $scope.query_data = {};
     $scope.collection_name = "branches";
     $scope.rows = [];
+    $scope.incharge_person = $routeParams.incharge_person;
     Models.get_basic_info($http,$rootScope,function (data) {
         // console.log(Models.id_types);
-        let sql = "";
+        let sql = "where branches.incharge_person = :incharge_person";
         let sql_data = {};
+        sql_data[":incharge_person"] = $scope.incharge_person;
         $scope.query_data.sql = sql;
         $scope.query_data.sql_data = sql_data;
         $scope.contact_list_init = function(){
@@ -48,15 +50,17 @@ app.register.controller("branches",['$scope','$http','$rootScope','service','$lo
                 let search_sql_data = {};
                 if (sql === ""){
                     if (!joining){
-                        search_sql = "where branches.name like :name";
+                        search_sql = "where branches.name like :name and branches.incharge_person = :incharge_person";
                     }
                     search_sql_data[":name"] = "%"+$scope.search_value+"%";
+                    search_sql_data[":incharge_person"] = $scope.incharge_person;
                 }
                 else{
                     if (!joining){
-                        search_sql = " and branches.name like :name";
+                        search_sql = " and branches.name like :name and branches.incharge_person = :incharge_person";
                     }
                     search_sql_data[":name"] = "%"+$scope.search_value+"%";
+                    search_sql_data[":incharge_person"] = $scope.incharge_person;
                 }
                 joining = 1;
                 sql = sql+search_sql;

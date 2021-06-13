@@ -106,7 +106,7 @@ let urls = {
     edit_my_company:{"url":"/edit-my-company/:branch_id","page":"edit-branch"},
     branch:{"url":"/branch/:member_id","page":"branch","controllers":["branch","store-wallet-logs"]},
     show_room:{"url":"/show-room/:member_id","page":"show-room"},
-    branches:{"url":"/branches","page":"branches"},
+    branches:{"url":"/branches/:incharge_person","page":"branches"},
     show_rooms:{"url":"/show-rooms","page":"show-rooms"},
     add_transport:{"url":"/add-transport","page":"add-transport"},
     add_courier:{"url":"/add-courier","page":"add-courier"},
@@ -1123,7 +1123,6 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
 
 
         Models.get_basic_info($http,$rootScope,function (data) {
-
             $rootScope.call_on = function(caller_id,receiver_id){
                 if (!Models.logged_user_id($rootScope)){
                     $rootScope.login_suggession(function () {
@@ -1245,6 +1244,7 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
                                 let last_activate_branch = basic_info.last_activate_branch;
                                 instance.setValue(last_activate_branch);
                             }
+                            Models.selectize_height_reinitialized(instance);
 
                         },
                         onChange:function (value) {
@@ -1307,9 +1307,35 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
                             $scope.$applyAsync(function () {
                                 $rootScope.call_off();
                             });
+                            Models.selectize_height_reinitialized(instance);
 
 
-                        }
+                        },
+                        render: {
+                            option: function(data, escape) {
+                                let incharge_person_name = "";
+                                if ($rootScope.logged_user_type !== "seller"){
+                                    incharge_person_name = data.incharge_person_name;
+                                }
+                                return  '<div class="option">' +
+                                    '' + escape(data.label) +
+                                    '<span class="uk-display-block select-option-extra">' + incharge_person_name  +'</span>' +
+                                    '</div>';
+
+                            },
+                            item: function(data, escape) {
+                                let incharge_person_name = "";
+                                if ($rootScope.logged_user_type !== "seller"){
+                                    incharge_person_name = data.incharge_person_name;
+                                }
+
+                                return '<div class="item">' +
+                                    '' + escape(data.label) +
+                                    '<span class="uk-display-block select-option-extra">' + incharge_person_name + '</span>' +
+                                    '</div>';
+
+                            }
+                        },
                     });
                 }
                 else{

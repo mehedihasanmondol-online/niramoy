@@ -645,9 +645,10 @@
             }
 
 
-            //next 151
+            //next 152
             $common->aasort($list,"menu_name");
 
+            $branches_param = $common->logged_user_type() == 'seller' ? "/".$common->logged_user_id() : '';
             $top_menus = array(
 //                array(
 //                    "id" => 95,
@@ -990,17 +991,31 @@
                     "system_designer" => 1
                 ),
                 array(
-                    "id" => 36,
-                    "menu_name" => "Chamber",
+                    "id" => 151,
+                    "menu_name" => "Doctor",
                     "parent_id" => 100,
-                    "link" => "branches",
+                    "link" => "handlers/seller",
                     "icon" => "",
                     "active" => 1,
                     "menu_type" => "single",
                     "admin" => 1,
-                    "seller" => 1,
+                    "seller" => 0,
                     "worker" => 0,
                     "system_designer" => 1
+                ),
+
+                array(
+                    "id" => 36,
+                    "menu_name" => "Chamber",
+                    "parent_id" => 100,
+                    "link" => "branches". $branches_param ,
+                    "icon" => "",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 0,
+                    "seller" => 1,
+                    "worker" => 0,
+                    "system_designer" => 0
                 ),
 //                array(
 //                    "id" => 103,

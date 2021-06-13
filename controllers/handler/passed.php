@@ -368,33 +368,36 @@
 
                                         }
 
-                                        $software_info = $this->retriever->software_info();
-                                        $multiple_branch = $software_info['multiple_branch'];
-                                        if ($multiple_branch){
-                                            /// permission parts
-                                            if (isset($validation['permission_branches'])){
-                                                $parts_data = $validation['permission_branches'];
-                                                // set the user id in permission parts
-                                                $i = 0;
-                                                foreach ($parts_data as $item){
-                                                    $parts_data[$i][":user_id"] = $user_id;
-                                                    $i++;
-                                                }
-                                                $columns = "user_id,type,type_option,value,active,time";
-                                                $values = ":user_id,:type,:type_option,:value,:active,:time";
-                                                try{
-                                                    $send = $common->creator("accesses",$columns,$values,$parts_data,true);
-                                                    if (!$send){
-                                                        $return_object['errors'][] = "Permission parts data send fail!";
+                                        if ($controller_type != "admin"){
+                                            $software_info = $this->retriever->software_info();
+                                            $multiple_branch = $software_info['multiple_branch'];
+                                            if ($multiple_branch){
+                                                /// permission parts
+                                                if (isset($validation['permission_branches'])){
+                                                    $parts_data = $validation['permission_branches'];
+                                                    // set the user id in permission parts
+                                                    $i = 0;
+                                                    foreach ($parts_data as $item){
+                                                        $parts_data[$i][":user_id"] = $user_id;
+                                                        $i++;
                                                     }
-                                                }catch (Exception $exception){
-                                                    $return_object['errors'][] = "Permission of branches error for ".$exception->getMessage();
+                                                    $columns = "user_id,type,type_option,value,active,time";
+                                                    $values = ":user_id,:type,:type_option,:value,:active,:time";
+                                                    try{
+                                                        $send = $common->creator("accesses",$columns,$values,$parts_data,true);
+                                                        if (!$send){
+                                                            $return_object['errors'][] = "Permission parts data send fail!";
+                                                        }
+                                                    }catch (Exception $exception){
+                                                        $return_object['errors'][] = "Permission of branches error for ".$exception->getMessage();
+                                                    }
                                                 }
-                                            }
-                                            else{
-                                                $return_object['messages'][] = "Permission of branches not set ";
+                                                else{
+                                                    $return_object['messages'][] = "Permission of branches not set ";
+                                                }
                                             }
                                         }
+
 
 
                                     }

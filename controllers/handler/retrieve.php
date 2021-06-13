@@ -110,16 +110,18 @@
 
 
             /// estimate branches for controller switch option
-            $sql = " where branches.active = :active";
+            $sql = " left join controllers on controllers.user_id = branches.incharge_person 
+             where branches.active = :active";
             $sql_data = array(
                 ":active" => 1
             );
             if ($logged_user_id){
                 $user_id_type = $this->common->id_type_name($logged_user_id);
-                if ($user_id_type != "system_designer"){
+                if ($user_id_type != "system_designer" && $user_id_type != "admin"){
                     if ($software_info['multiple_branch']){
 
                         $sql = "inner join accesses on accesses.value = branches.branch_id 
+                        left join controllers on controllers.user_id = branches.incharge_person 
                         where branches.active = :active and accesses.user_id = :logged_user_id and 
                         accesses.type=:access_type and accesses.active=:access_active";
 //                      echo $sql;
@@ -134,8 +136,7 @@
                 }
             }
 
-            $branches = $this->common->retriever("branches","branch_id,name",$sql,$sql_data,true);
-
+            $branches = $this->common->retriever("branches","branches.branch_id,branches.name,controllers.name as incharge_person_name",$sql,$sql_data,true);
             //if multiple branch switch off then first branch automatic select
             if ($branches and !$this->common->logged_branch_id() and $logged_user_id and !$software_info['multiple_branch']){
                 $first_branch = $branches[0];
@@ -1600,7 +1601,7 @@
 
                     elseif ($table_name == "branches"){
                         $logged_user_type = $this->common->logged_user_type();
-                        if ($logged_user_type and $logged_user_type != "system_designer"){
+                        if ($logged_user_type and ($logged_user_type != "system_designer" and  $logged_user_type != "admin")){
 
                             ///get permission branches
                             $permission_sql = "where user_id=:user_id and type=:type and type_option=:type_option and active=:active";
@@ -7664,19 +7665,23 @@
         }
 
         function branches($columns="*",$connection_object=null){
+            if ($columns == "*"){
+                $columns = "branches.*,controllers.name as incharge_person_name";
+            }
             $return_object = array(
                 "status" => 0,
                 "errors" => array(),
                 "messages" => array()
             );
             try{
-                $sql = " where active != :active";
+                $sql = "left join controllers on controllers.user_id = branches.incharge_person 
+                 where branches.active != :active";
                 $sql_data = array(
                     ":active" => 2
                 );
 
                 $logged_user_type = $this->common->logged_user_type();
-                if ($logged_user_type and $logged_user_type != "system_designer"){
+                if ($logged_user_type and ($logged_user_type != "system_designer" and $logged_user_type != "admin")){
                     $user_id = $this->common->logged_user_id();
                     ///get permission branches
                     $permission_sql = "where user_id=:user_id and type=:type and type_option=:type_option and active=:active";

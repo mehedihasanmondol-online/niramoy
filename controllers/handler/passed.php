@@ -199,6 +199,12 @@
                         $data[':token_user'] = $_REQUEST['token_user'];
                         $data[':authorize_token'] = $_REQUEST['authorize_token'];
                     }
+                    if(isset($_REQUEST['workspace'])){
+                        $columns .= ",workspace";
+                        $values .= ",:workspace";
+                        $data[':workspace'] = $_REQUEST['workspace'];
+                    }
+
                     
                     if(isset($_REQUEST['maximum_device_allow'])){
                         $columns .= ",maximum_device_allow";

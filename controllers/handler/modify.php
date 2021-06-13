@@ -232,6 +232,13 @@
                         $data[':maximum_device_allow'] = $maximum_device_allow;
                     }
 
+                    if (isset($_REQUEST['workspace'])){
+                        $workspace = $_REQUEST['workspace'];
+                        $more_sql .= ",workspace=:workspace";
+                        $data[':workspace'] = $workspace;
+                    }
+
+
                     $sql = "member_id=:member_id,name=:name,mobile=:mobile,email=:email$more_sql,
                     active=:active,joining_date=:joining_date,nid=:nid,basic_salary=:basic_salary,designation=:designation,
                     second_contact=:second_contact,blood_group=:blood_group,time=:time,image=:image,department=:department,address=:address,

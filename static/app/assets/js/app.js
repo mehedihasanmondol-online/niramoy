@@ -1244,7 +1244,10 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
                                 let last_activate_branch = basic_info.last_activate_branch;
                                 instance.setValue(last_activate_branch);
                             }
-                            Models.selectize_height_reinitialized(instance);
+                            if($rootScope.logged_user_type !== "seller"){
+                                Models.selectize_height_reinitialized(instance);
+                            }
+
 
                         },
                         onChange:function (value) {
@@ -1307,7 +1310,10 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
                             $scope.$applyAsync(function () {
                                 $rootScope.call_off();
                             });
-                            Models.selectize_height_reinitialized(instance);
+                            if($rootScope.logged_user_type !== "seller"){
+                                Models.selectize_height_reinitialized(instance);
+                            }
+
 
 
                         },

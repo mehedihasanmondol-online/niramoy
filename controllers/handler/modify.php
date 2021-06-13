@@ -248,11 +248,15 @@
                             $data[":active"] = $_REQUEST['before_active'];
                         }
                     }
+
                     if (!$return_object['errors'] and !$return_object['messages']){
+
                         if ($data){
                             try{
+
 //                                print_r($data);
                                 $send = $common->modifier("controllers",$sql,$data);
+
                                 if ($send){
                                     // delete before files
                                     if ($before_image_delete_path){
@@ -275,10 +279,13 @@
                                         }
                                     }
 
+
                                     /// if logged user id and editable user id is be same
                                     $logged_user_id = $_SESSION['logged_user_id'];
                                     if ($logged_user_id == $user_id){
+
                                         $this_profile_info = $this->retriever->controller_info($user_id);
+
                                         if ($this_profile_info){
                                             $return_object['profile_info'] = $this_profile_info;
                                         }
@@ -287,6 +294,8 @@
                                         }
 
                                     }
+
+
                                     /// if profile type is mpo then worker territory entry enabled
                                     if (isset($_REQUEST['territory'])){
                                         $territories = $_REQUEST['territory'];
@@ -305,6 +314,7 @@
                                     /// record for activities this task
                                     $activity_type = "edit_".$controller_type;
 
+
                                     try{
                                         $activity_description = "";
                                         if ($original_user_info){
@@ -322,6 +332,7 @@
                                         $return_object['errors'][] = "Record activities failed for ".$exception->getMessage();
                                     }
                                     //speciality update
+
                                     if ($controller_type == "seller"){
                                         if (isset($_REQUEST['speciality'])){
                                             // set the user id in permission parts
@@ -394,6 +405,7 @@
 
                                         }
                                     }
+
                                     /// access menu and permission part access data entry
                                     if ($_REQUEST['user_id'] !=$_SESSION['logged_user_id']){
                                         if ($controller_type == "admin" or $controller_type == "worker" or $controller_type == "seller"){

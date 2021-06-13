@@ -111,7 +111,7 @@
 
             /// estimate branches for controller switch option
             $sql = " left join controllers on controllers.user_id = branches.incharge_person 
-             where branches.active = :active";
+             where branches.active = :active ";
             $sql_data = array(
                 ":active" => 1
             );
@@ -345,7 +345,7 @@
 
                         $service_times[$index]['available'] = $available;
                     }
-                    $_REQUEST = [];
+//                    $_REQUEST = [];
 
                     foreach ($branches as $index => $branch){
                         $branches[$index]['service_times'] = $this->common->filter_in_array($service_times,array(
